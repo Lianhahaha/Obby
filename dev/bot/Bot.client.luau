@@ -195,12 +195,13 @@ play["The Warm House"] = function(origin)
 				local floor = house.Floor
 				local door = floor.CFrame * Vector3.new(0, 0, -15)
 				if inside ~= house then
+					if flat(root.Position - middle).Magnitude <= 34 then inside = nil end -- out of the last house
 					-- Out to the middle first, then to the new door.
 					if flat(root.Position - middle).Magnitude > 34 and flat(root.Position - door).Magnitude > 5 and (inside or away(door).Magnitude > 26) then
 						walk(away(middle))
 					elseif flat(root.Position - floor.Position).Magnitude < 4 then
 						inside = house
-					elseif flat(root.Position - door).Magnitude < 5 or floor.CFrame:PointToObjectSpace(root.Position).Z > -13 and math.abs(floor.CFrame:PointToObjectSpace(root.Position).X) < 4 then
+					elseif flat(root.Position - door).Magnitude < 1.5 or math.abs(floor.CFrame:PointToObjectSpace(root.Position).Z) < 15 and math.abs(floor.CFrame:PointToObjectSpace(root.Position).X) < 2.2 then
 						walk(away(floor.Position))
 					else
 						-- A lamp stands in the middle, so go round it.
@@ -249,7 +250,8 @@ local function lose(name)
 	return CFrame.lookAt(root.Position + Vector3.new(9, 9, 17), root.Position)
 end
 
-local wins = 0
+local wins, traceAt = 0, 0
+local lastSpot = nil -- where it was in the stop, before it was put back in the sleigh
 local function ride(losing)
 	local aboard = board()
 	check(aboard, "hopping in with the prompt")
@@ -299,6 +301,7 @@ local function ride(losing)
 							print("[LastLight] note The Slope: rolled this time")
 						else
 							check(won, name .. ": survived")
+							if not won then print("[LastLight] lost with", title(), "last place", lastSpot) end
 						end
 					end
 				end)
@@ -307,6 +310,11 @@ local function ride(losing)
 				humanoid:Move(Vector3.zero)
 				shot = CFrame.lookAt(root.Position + Vector3.new(12, 10, 18), root.Position)
 			elseif title() ~= "Back to the sleigh" and title() ~= name then
+				lastSpot = origin:PointToObjectSpace(root.Position)
+				if workspace:GetAttribute("OnlyStop") and os.clock() > traceAt then
+					traceAt = os.clock() + 1
+					print(string.format("[LastLight] at %.0f %.0f %.0f, %.0f studs a second, %s", lastSpot.X, lastSpot.Y, lastSpot.Z, flat(root.AssemblyLinearVelocity).Magnitude, title()))
+				end
 				shot = (if losing then lose else play[name])(if losing then name else origin)
 			else
 				-- Onto the ice before it starts, otherwise wait.
