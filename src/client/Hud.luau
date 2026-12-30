@@ -23,7 +23,7 @@ local function label(parent: Instance, text: string, size: number, position: UDi
 	l.FontFace = SERIF
 	l.TextColor3 = CREAM
 	l.TextStrokeColor3 = Color3.fromRGB(40, 22, 12)
-	l.TextStrokeTransparency = 0.75
+	l.TextStrokeTransparency = 0.5
 	l.TextSize = size
 	l.Text = text
 	l.TextWrapped = true
@@ -55,6 +55,20 @@ function Hud.run()
 	bar.BackgroundTransparency = 0.55
 	bar.BorderSizePixel = 0
 	bar.Parent = gui
+
+	-- A soft dark backing, so the line reads against a bright sky.
+	local back = Instance.new("Frame")
+	back.AnchorPoint = Vector2.new(0.5, 0)
+	back.Position = UDim2.new(0.5, 0, 0, 14)
+	back.Size = UDim2.fromOffset(206, 52)
+	back.BackgroundColor3 = Color3.fromRGB(38, 24, 16)
+	back.BackgroundTransparency = 0.55
+	back.BorderSizePixel = 0
+	back.ZIndex = 0
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 14)
+	round.Parent = back
+	back.Parent = gui
 
 	local function dot(size: number, color: Color3): Frame
 		local f = Instance.new("Frame")
