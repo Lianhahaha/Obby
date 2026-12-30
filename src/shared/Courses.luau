@@ -1,5 +1,5 @@
 --!strict
--- The three courses. Each step says how it differs from the one before it; positions are worked out here.
+-- The course. Each step says how it differs from the one before it; positions are worked out here.
 local Land = require("./Land")
 
 local Courses = {}
@@ -12,10 +12,9 @@ export type Step = {
 	z: number,
 	sx: number, -- size along the heading
 	sz: number, -- size across it
-	heading: number, -- degrees: 180 walks at the sun, 0 walks away from it
+	heading: number, -- degrees: 180 walks at the glow, 0 walks away from it
 	gap: number,
 	rise: number,
-	lift: boolean, -- reached by an updraft, not a jump
 	lantern: number?,
 }
 export type Course = { name: string, steps: { Step } }
@@ -28,7 +27,7 @@ local SIZE: { [string]: { number } } = {
 	lantern = { 15, 15 },
 }
 
--- kind, gap, rise, turn, lift
+-- kind, gap, rise, turn
 type Row = { any }
 
 local ONE: { Row } = {
@@ -39,31 +38,6 @@ local ONE: { Row } = {
 	{ "dusk", 5.5, 1, 90 }, { "dusk", 6, 1 }, { "stone", 5.5, 1 }, { "dusk", 6, 1 }, { "dusk", 6, 1 },
 	{ "lantern", 5, 1 },
 	{ "beam", 4, 1, -90 }, { "sun", 6, 1 }, { "stone", 6, 1.5 }, { "dusk", 6, 1.5 },
-	{ "lantern", 5.5, 1 },
-}
-
-local TWO: { Row } = {
-	{ "stone", 0, 0 }, { "stone", 5.5, 2.5 }, { "stone", 5.5, 2 },
-	{ "sun", 5.5, 1.5 }, { "stone", 5.5, 1 }, { "dusk", 5.5, 1 }, { "stone", 5.5, 1 },
-	{ "sun", 5.5, 1 }, { "dusk", 5, 0.5 },
-	{ "lantern", 5, 1 },
-	{ "sun", 6, 1, 35 }, { "dusk", 5.5, 0.5, -20 }, { "stone", 6, 1, -20 }, { "beam", 4.5, 1 },
-	{ "dusk", 6, 1 }, { "sun", 5.5, 0.5 }, { "dusk", 5.5, 0.5 },
-	{ "lantern", 5.5, 1 },
-	{ "stone", 6, 1.5, -30 }, { "sun", 6, 1, 25 }, { "dusk", 6, 1, 25 }, { "sun", 6, 1, -25 }, { "dusk", 6, 1, -25 },
-	{ "beam", 5, 1 }, { "sun", 6, 1 },
-	{ "lantern", 5.5, 1 },
-}
-
-local THREE: { Row } = {
-	{ "stone", 0, 0 }, { "stone", 5.5, 2.5 }, { "beam", 4.5, 1.5 },
-	{ "stone", 9, 18, 0, true }, { "beam", 5, 1, 25 }, { "beam", 6, 1, 25 },
-	{ "lantern", 5.5, 1 },
-	{ "sun", 6, 1 }, { "dusk", 6, 1 }, { "stone", 9, 16, 30, true }, { "beam", 5.5, 1, 30 },
-	{ "dusk", 6, 1 }, { "sun", 6, 1 },
-	{ "lantern", 5.5, 1 },
-	{ "beam", 5, 1, 30 }, { "sun", 6, 1 }, { "sun", 9, 20, 0, true }, { "dusk", 6.5, 1 }, { "beam", 5.5, 1 },
-	{ "stone", 9, 16, 30, true },
 	{ "lantern", 5.5, 1 },
 }
 
@@ -98,7 +72,7 @@ local function lay(name: string, x: number, z: number, heading: number, rows: { 
 		end
 		table.insert(steps, {
 			kind = kind, x = x, y = y, z = z, sx = size[1], sz = size[2],
-			heading = heading, gap = gap, rise = rise, lift = row[5] == true, lantern = id,
+			heading = heading, gap = gap, rise = rise, lantern = id,
 		})
 	end
 	return { name = name, steps = steps }
@@ -106,8 +80,6 @@ end
 
 Courses.List = {
 	lay("The Way Out", 28, -66, 180, ONE),
-	lay("Half Turn", -44, 100, 90, TWO),
-	lay("The Lift", 180, 118, 45, THREE),
 }
 Courses.LanternCount = lanternCount
 

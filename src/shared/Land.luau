@@ -8,11 +8,13 @@ type Bump = { x: number, z: number, r: number, h: number }
 
 Land.Spawn = { x = 70, z = 0 }
 Land.Tree = { x = -150, z = 20 }
+Land.Station = { x = 137, z = 130, flat = 52, blend = 100, y = 9 } -- the sleigh stands here
+Land.Fire = { x = -62, z = 58 }
 Land.Pond = { x = -330, z = -70, r = 62 }
 
 local BUMPS: { Bump } = {
 	{ x = 70, z = 0, r = 70, h = 9 },
-	{ x = -150, z = 20, r = 75, h = 17 },
+	{ x = -150, z = 20, r = 120, h = 16 },
 	{ x = 240, z = 60, r = 90, h = 13 },
 	{ x = 180, z = -260, r = 100, h = 18 },
 	{ x = -80, z = -330, r = 110, h = 15 },
@@ -24,12 +26,15 @@ local BUMPS: { Bump } = {
 	{ x = -500, z = 60, r = 90, h = 9 },
 }
 
+-- Firs round the clearing. The row of cars and the way it flies out (z = 130) stays open.
+Land.Firs = { { 74, 158 }, { 196, 100 }, { 204, 160 }, { 168, 186 }, { 112, 182 }, { 178, 82 }, { 88, 84 } }
+
 Land.Paths = {
 	{ { 70, 0 }, { 45, -35 }, { 32, -60 } },
-	{ { 70, 0 }, { 10, 40 }, { -40, 95 } },
-	{ { 70, 0 }, { 130, 45 }, { 175, 110 } },
-	{ { 10, 40 }, { -60, 35 }, { -138, 28 } },
-	{ { -138, 28 }, { -210, 0 }, { -268, -50 } },
+	{ { 70, 0 }, { 98, 48 }, { 122, 96 } },
+	{ { 70, 0 }, { 10, 30 }, { -50, 52 } },
+	{ { -74, 56 }, { -100, 44 }, { -112, 36 } },
+	{ { -186, -4 }, { -225, -30 }, { -268, -50 } },
 }
 
 function Land.height(x: number, z: number): number
@@ -39,6 +44,10 @@ function Land.height(x: number, z: number): number
 		h += b.h * math.exp(-(dx * dx + dz * dz) * 1.6)
 	end
 	h = math.max(h, 1.5)
+
+	local sx, sz = x - Land.Station.x, z - Land.Station.z
+	local t = math.clamp((Land.Station.blend - math.sqrt(sx * sx + sz * sz)) / (Land.Station.blend - Land.Station.flat), 0, 1)
+	h += (Land.Station.y - h) * t * t * (3 - 2 * t)
 
 	local px, pz = (x - Land.Pond.x) / Land.Pond.r, (z - Land.Pond.z) / Land.Pond.r
 	h -= 24 * math.exp(-(px * px + pz * pz) * 1.8)
