@@ -1,24 +1,21 @@
 --!strict
--- Which lanterns each player has lit, saved between visits. The server decides; the client only shows it.
+-- Gifts and lanterns, saved between visits. Every gift also lights the world tree. The server decides; the client only shows it.
 local CollectionService = game:GetService("CollectionService")
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Courses = require(Shared.Courses)
-local Sun = require(script.Parent.Sun)
 
 local Progress = {}
 
-type Record = { lit: { [number]: boolean }, lifted: { [number]: number }, loaded: boolean, lastReturn: number }
+type Record = { lit: { [number]: boolean }, gifts: number, loaded: boolean, lastReturn: number }
 local records: { [Player]: Record } = {}
 
 local store: DataStore? = nil
 do
 	-- Fails in a place that has not been published yet. The game still works, it just forgets.
 	local ok, result = pcall(function()
-		return DataStoreService:GetDataStore("Lanterns1")
+		return DataStoreService:GetDataStore("Player1")
 	end)
 	if ok and game.PlaceId ~= 0 then
 		store = result
@@ -34,7 +31,18 @@ local function publish(player: Player, record: Record)
 		player:SetAttribute("Lit" .. id, true)
 	end
 	player:SetAttribute("Lanterns", count)
-	player:SetAttribute("Kite", count >= Courses.LanternCount)
+	player:SetAttribute("Gifts", record.gifts)
+	local board = player:FindFirstChild("leaderstats")
+	if not board then
+		local made = Instance.new("Folder")
+		made.Name = "leaderstats"
+		local gifts = Instance.new("IntValue")
+		gifts.Name = "Gifts"
+		gifts.Parent = made
+		made.Parent = player
+		board = made
+	end
+	((board :: Instance):FindFirstChild("Gifts") :: IntValue).Value = record.gifts
 end
 
 local function save(player: Player, record: Record)
@@ -48,7 +56,7 @@ local function save(player: Player, record: Record)
 	end
 	local ok, problem = pcall(function()
 		open:UpdateAsync(tostring(player.UserId), function()
-			return ids
+			return { lit = ids, gifts = record.gifts }
 		end)
 	end)
 	if not ok then
@@ -62,19 +70,24 @@ local function rootOf(player: Player): BasePart?
 	return if root and root:IsA("BasePart") then root else nil
 end
 
+function Progress.gift(player: Player, amount: number)
+	local record = records[player]
+	if record then
+		record.gifts += amount
+		publish(player, record)
+	end
+	workspace:SetAttribute("TreeLights", (workspace:GetAttribute("TreeLights") or 0) :: number + amount)
+end
+
 local function light(player: Player, id: number)
 	local record = records[player]
 	if not record then
 		return
 	end
 	player:SetAttribute("Checkpoint", id)
-	if record.lifted[id] ~= Sun.Cycle then
-		record.lifted[id] = Sun.Cycle
-		Sun.lift()
-	end
 	if not record.lit[id] then
 		record.lit[id] = true
-		publish(player, record)
+		Progress.gift(player, 1)
 	end
 end
 
@@ -82,7 +95,7 @@ local function join(player: Player)
 	if records[player] then
 		return
 	end
-	local record: Record = { lit = {}, lifted = {}, loaded = false, lastReturn = 0 }
+	local record: Record = { lit = {}, gifts = 0, loaded = false, lastReturn = 0 }
 	records[player] = record
 	publish(player, record)
 	if store then
@@ -91,11 +104,12 @@ local function join(player: Player)
 		end)
 		record.loaded = ok
 		if ok and type(saved) == "table" then
-			for _, id in saved do
+			for _, id in saved.lit or {} do
 				if type(id) == "number" and lanterns[id] then
 					record.lit[id] = true
 				end
 			end
+			record.gifts += if type(saved.gifts) == "number" then saved.gifts else 0
 		end
 	end
 	if records[player] then
@@ -113,7 +127,7 @@ function Progress.run()
 	goBack.OnServerEvent:Connect(function(player)
 		local record = records[player]
 		local root = rootOf(player)
-		if not record or not root or os.clock() - record.lastReturn < 1 then
+		if not record or not root or os.clock() - record.lastReturn < 1 or player:GetAttribute("Riding") then
 			return
 		end
 		record.lastReturn = os.clock()
