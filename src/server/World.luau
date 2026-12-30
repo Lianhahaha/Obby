@@ -8,57 +8,27 @@ local Config = require(Shared.Config)
 local Courses = require(Shared.Courses)
 local Land = require(Shared.Land)
 
+local Build = require(script.Parent.Build)
+local Trees = require(script.Parent.Trees)
+local part, rod, ground, group = Build.part, Build.rod, Build.ground, Build.group
+
 local World = {}
 
-local GOLD, BLUE = Color3.fromRGB(255, 176, 74), Color3.fromRGB(96, 150, 255)
-local WOOD, BARK, IRON = Color3.fromRGB(116, 82, 56), Color3.fromRGB(70, 52, 40), Color3.fromRGB(52, 48, 46)
-local STONE = Color3.fromRGB(126, 116, 106)
-
-local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material): Part
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Anchored = true
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	p.Size = size
-	p.CFrame = cf
-	p.Color = color
-	p.Material = material
-	p.Parent = parent
-	return p
-end
-
--- A round post between two points.
-local function rod(parent: Instance, name: string, a: Vector3, b: Vector3, width: number, color: Color3, material: Enum.Material): Part
-	local length = (b - a).Magnitude
-	local up = if math.abs((b - a).Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
-	local cf = CFrame.lookAt(a:Lerp(b, 0.5), b, up) * CFrame.Angles(0, math.rad(90), 0)
-	local p = part(parent, name, Vector3.new(length, width, width), cf, color, material)
-	p.Shape = Enum.PartType.Cylinder
-	return p
-end
-
-local function ground(x: number, z: number): Vector3
-	return Vector3.new(x, Land.height(x, z), z)
-end
-
-local function group(parent: Instance, name: string): Model
-	local m = Instance.new("Model")
-	m.Name = name
-	m.Parent = parent
-	return m
-end
+local GOLD, BLUE = Build.Gold, Build.Blue
+local WOOD, BARK, IRON, STONE = Build.Wood, Build.Bark, Build.Iron, Build.Stone
 
 local function terrain()
 	local t = workspace.Terrain
 	t:Clear()
-	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(124, 126, 62))
-	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(104, 78, 54))
+	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(96, 122, 88))
+	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
 	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(150, 122, 82))
+	t:SetMaterialColor(Enum.Material.Snow, Color3.fromRGB(150, 164, 194))
 	t:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(104, 95, 86))
 
 	local cells = 40 -- a chunk is 160 studs across
 	local bottom = -20
+	local RISE = 2 -- Roblox draws the surface half a cell above the filled part (measured)
 	for cx = -Config.HalfSize, Config.HalfSize - 1, cells * 4 do
 		for cz = -Config.HalfSize, Config.HalfSize - 1, cells * 4 do
 			local heights: { number } = {}
@@ -82,15 +52,20 @@ local function terrain()
 					local x, z = cx + i * 4 - 2, cz + k * 4 - 2
 					local h = heights[(i - 1) * cells + k]
 					local skin = Enum.Material.Grass
-					if h < Config.WaterLevel + 3.4 then
+					local sx, sz = x - Land.Station.x, z - Land.Station.z
+					if math.sqrt(sx * sx + sz * sz) < 66 + math.noise(x / 17, z / 17, 4) * 22 then
+						skin = Enum.Material.Snow
+					elseif h < Config.WaterLevel + 3.4 then
 						skin = Enum.Material.Sand
+					elseif math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) < 15 + math.noise(x / 9, z / 9, 2) * 4 then
+						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
 					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 then
 						skin = Enum.Material.Ground
 					end
 					for j = 1, layers do
 						local y = bottom + (j - 1) * 4
-						local solid = math.clamp((h - y) / 4, 0, 1)
-						local wet = math.clamp((Config.WaterLevel - y) / 4, 0, 1)
+						local solid = math.clamp((h - RISE - y) / 4, 0, 1)
+						local wet = math.clamp((Config.WaterLevel - RISE - y) / 4, 0, 1)
 						if solid <= 0 and wet > 0 then
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Water, wet
 						elseif solid > 0 then
@@ -119,18 +94,6 @@ local function terrain()
 	end
 end
 
-local function seat(parent: Instance, cf: CFrame, size: Vector3): Seat
-	local s = Instance.new("Seat")
-	s.Name = "Sit"
-	s.Anchored = true
-	s.Transparency = 1
-	s.CanCollide = false
-	s.Size = size
-	s.CFrame = cf
-	s.Parent = parent
-	return s
-end
-
 -- Faces along the CFrame's look direction. Origin is on the ground under the middle.
 local function bench(parent: Instance, cf: CFrame)
 	local m = group(parent, "Bench")
@@ -144,51 +107,8 @@ local function bench(parent: Instance, cf: CFrame)
 		part(m, "Leg", Vector3.new(0.3, 1.7, 1.9), cf * CFrame.new(side, 0.8, 0), IRON, Enum.Material.Metal)
 		part(m, "Arm", Vector3.new(0.3, 2.2, 0.3), cf * CFrame.new(side, 2.5, 1.3) * CFrame.Angles(math.rad(9), 0, 0), IRON, Enum.Material.Metal)
 	end
-	seat(m, cf * CFrame.new(-1.4, 1.85, 0), Vector3.new(2, 0.2, 2))
-	seat(m, cf * CFrame.new(1.4, 1.85, 0), Vector3.new(2, 0.2, 2))
-end
-
-local function tree(parent: Instance, x: number, z: number, height: number, seed: number)
-	local random = Random.new(seed)
-	local m = group(parent, "Tree")
-	local function leaves(at: Vector3, amount: number)
-		for _ = 1, amount do
-			local offset = random:NextUnitVector() * random:NextNumber(0.5, height * 0.11)
-			local length = random:NextNumber(1.7, 3.2)
-			local leaf = part(m, "Leaf", Vector3.new(length, 0.08, length * 0.3),
-				CFrame.new(at + offset) * CFrame.Angles(random:NextNumber(-0.7, 0.7), random:NextNumber(0, 6.28), random:NextNumber(-0.7, 0.7)),
-				Color3.fromRGB(random:NextInteger(96, 140), random:NextInteger(92, 112), 42), Enum.Material.LeafyGrass)
-			local mesh = Instance.new("SpecialMesh")
-			mesh.MeshType = Enum.MeshType.Sphere
-			mesh.Parent = leaf
-			leaf.CanCollide = false
-			leaf.CastShadow = random:NextNumber() < 0.4
-			leaf.CanTouch = false
-			leaf.CanQuery = false
-			CollectionService:AddTag(leaf, "WindShake")
-		end
-	end
-	local function branch(from: Vector3, direction: Vector3, length: number, width: number, depth: number)
-		local bend = (direction + random:NextUnitVector() * 0.16).Unit
-		local to = from + bend * length
-		local limb = rod(m, "Wood", from, to, width, BARK, Enum.Material.Wood)
-		limb.CanCollide = width > height * 0.04
-		if depth == 0 then
-			leaves(to, 13)
-			return
-		end
-		if depth == 1 then
-			leaves(to, 6)
-		end
-		local count = if depth >= 3 then 4 else 3
-		local spin = random:NextNumber(0, 6.28)
-		for i = 1, count do
-			local angle = spin + i / count * math.pi * 2
-			local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
-			branch(to, (bend * 0.75 + out * random:NextNumber(0.6, 0.95)).Unit, length * random:NextNumber(0.58, 0.74), width * 0.6, depth - 1)
-		end
-	end
-	branch(ground(x, z) - Vector3.new(0, 1.5, 0), Vector3.yAxis, height * 0.4, height * 0.075, 3)
+	Build.seat(m, "Sit", cf * CFrame.new(-1.4, 1.85, 0), Vector3.new(2, 0.2, 2))
+	Build.seat(m, "Sit", cf * CFrame.new(1.4, 1.85, 0), Vector3.new(2, 0.2, 2))
 end
 
 local function swing(parent: Instance, cf: CFrame)
@@ -328,39 +248,147 @@ local function course(parent: Instance, data: Courses.Course, courseIndex: numbe
 				bench(m, CFrame.lookAt(here, here - Vector3.xAxis))
 			end
 		end
+	end
+end
 
-		if s.lift then
-			local before = data.steps[i - 1]
-			local back = cf * CFrame.new(-s.sx / 2 - s.gap / 2, 0, 0)
-			local low = Land.height(back.X, back.Z)
-			local tall = s.y + 6 - low
-			local column = part(m, "Updraft", Vector3.new(tall, Config.LiftRadius * 2, Config.LiftRadius * 2),
-				CFrame.new(back.X, low + tall / 2, back.Z) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
-			column.Shape = Enum.PartType.Cylinder
-			column.Transparency = 1
-			column.CanCollide = false
-			column.CanQuery = false
-			column.CastShadow = false
-			column:SetAttribute("Top", s.y + 5)
-			column:SetAttribute("Bottom", before.y - 8)
-			local mouth = part(m, "Mouth", Vector3.new(6, 0.2, 6), CFrame.new(back.X, math.max(before.y - 7, low + 0.5), back.Z), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
-			mouth.Transparency = 1
-			mouth.CanCollide = false
-			mouth.CanQuery = false
-			local dust = Instance.new("ParticleEmitter")
-			dust.Rate = 34
-			dust.Speed = NumberRange.new(20, 28)
-			dust.Lifetime = NumberRange.new((s.y - before.y + 12) / 26)
-			dust.SpreadAngle = Vector2.new(4, 4)
-			dust.Size = NumberSequence.new(0.35, 0.1)
-			dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.25), NumberSequenceKeypoint.new(1, 1) })
-			dust.Color = ColorSequence.new(Color3.fromRGB(255, 232, 190))
-			dust.LightEmission = 0.6
-			dust.EmissionDirection = Enum.NormalId.Top
-			dust.Parent = mouth
-			CollectionService:AddTag(column, "Updraft")
+-- Logs round a fire, close enough to hear each other.
+local function campfire(parent: Instance)
+	local m = group(parent, "Campfire")
+	local middle = ground(Land.Fire.x, Land.Fire.z)
+	for i = 1, 11 do
+		local a = i / 11 * math.pi * 2
+		local at = ground(middle.X + math.cos(a) * 3, middle.Z + math.sin(a) * 3)
+		Build.egg(m, "Stone", Vector3.new(1.9, 1.3, 1.5), CFrame.new(at + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, a * 3, 0), STONE, Enum.Material.Slate)
+	end
+	for i = 1, 5 do
+		local a = i / 5 * math.pi * 2
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		rod(m, "Wood", middle + out * 1.7 + Vector3.new(0, 0.2, 0), middle + out * 0.2 + Vector3.new(0, 2.3, 0), 0.5, BARK, Enum.Material.Wood)
+	end
+	local ember = part(m, "Ember", Vector3.new(1.6, 0.5, 1.6), CFrame.new(middle + Vector3.new(0, 0.4, 0)), Color3.fromRGB(255, 120, 50), Enum.Material.Neon)
+	ember.CanCollide = false
+	local fire = Instance.new("Fire")
+	fire.Size, fire.Heat = 11, 14
+	fire.Color, fire.SecondaryColor = Color3.fromRGB(255, 164, 82), Color3.fromRGB(214, 70, 34)
+	fire.Parent = ember
+	local light = Build.glow(ember, 44, 1.6, Color3.fromRGB(255, 158, 84))
+	light.Shadows = true
+	light.Name = "FireLight"
+	CollectionService:AddTag(light, "FireLight")
+	for i = 1, 6 do
+		local a = (i - 0.5) / 6 * math.pi * 2
+		local at = ground(middle.X + math.cos(a) * 9, middle.Z + math.sin(a) * 9)
+		local cf = CFrame.lookAt(at, Vector3.new(middle.X, at.Y, middle.Z))
+		rod(m, "Log", cf * Vector3.new(-2.9, 0.9, 0), cf * Vector3.new(2.9, 0.9, 0), 1.7, WOOD, Enum.Material.Wood)
+		for _, x in { -1.4, 1.4 } do
+			Build.seat(m, "Sit", cf * CFrame.new(x, 1.85, 0), Vector3.new(2, 0.2, 1.6))
 		end
 	end
+end
+
+-- Lamps along the paths, so warm light always leads to people.
+local function pathLamps(parent: Instance)
+	for _, path in Land.Paths do
+		local side = 1
+		for i = 1, #path - 1 do
+			local a, b = Vector3.new(path[i][1], 0, path[i][2]), Vector3.new(path[i + 1][1], 0, path[i + 1][2])
+			local along = (b - a).Unit
+			local across = Vector3.new(-along.Z, 0, along.X)
+			local steps = math.max(1, math.floor((b - a).Magnitude / 32))
+			for j = 1, steps do
+				local p = a:Lerp(b, (j - 0.4) / steps) + across * side * 7
+				side = -side
+				Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, 34)
+			end
+		end
+	end
+end
+
+local function sign(parent: Instance, at: Vector3, toward: Vector3, words: string, small: string)
+	local cf = CFrame.lookAt(at, Vector3.new(toward.X, at.Y, toward.Z))
+	local m = group(parent, "Sign")
+	for _, x in { -2.9, 2.9 } do
+		rod(m, "Post", cf * Vector3.new(x, -1.5, 0), cf * Vector3.new(x, 6.4, 0), 0.5, BARK, Enum.Material.Wood)
+	end
+	local board = part(m, "Board", Vector3.new(7.4, 3, 0.4), cf * CFrame.new(0, 4.8, 0), WOOD, Enum.Material.WoodPlanks)
+	local face = Instance.new("SurfaceGui")
+	face.Face = Enum.NormalId.Front
+	face.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	face.PixelsPerStud = 44
+	face.LightInfluence = 0.25
+	face.Parent = board
+	for i, text in { words, small } do
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Position = UDim2.fromScale(0.04, if i == 1 then 0.08 else 0.54)
+		l.Size = UDim2.fromScale(0.92, 0.4)
+		l.FontFace = Font.new("rbxasset://fonts/families/Merriweather.json", if i == 1 then Enum.FontWeight.Bold else Enum.FontWeight.Regular)
+		l.TextSize = if i == 1 then 46 else 25
+		l.TextWrapped = true
+		l.TextColor3 = Color3.fromRGB(255, 236, 206)
+		l.Text = text
+		l.Parent = face
+	end
+end
+
+local function station(parent: Instance)
+	local m = group(parent, "Station")
+	local x, z = Land.Station.x, Land.Station.z
+	for i = -2, 2 do
+		Build.lamp(m, CFrame.new(ground(x + i * 19, z - 15)), 8, Build.Warm, 36)
+		Build.lamp(m, CFrame.new(ground(x + i * 19, z + 17)), 8, Build.Warm, 36)
+	end
+	sign(m, ground(108, 104), Vector3.new(80, 0, 40), "Santa's sleigh", "Hop in. It stops where it wants to.")
+	-- Small firs, bent by snow.
+	local random = Random.new(9)
+	for _, spot in Land.Firs do
+		local at = ground(spot[1], spot[2])
+		local tall = random:NextNumber(17, 27)
+		rod(m, "Fir", at - Vector3.new(0, 1, 0), at + Vector3.new(0, tall, 0), tall * 0.045, BARK, Enum.Material.Wood)
+		for ring = 0, 7 do
+			local up, reach = tall * (0.16 + ring * 0.105), tall * 0.27 * (1 - ring / 8.6)
+			for k = 1, 9 do
+				local a = k / 9 * math.pi * 2 + ring * 0.7
+				local cf = CFrame.new(at + Vector3.new(0, up, 0)) * CFrame.Angles(0, a, 0) * CFrame.Angles(math.rad(-19), 0, 0) * CFrame.new(0, 0, -reach / 2)
+				Build.egg(m, "Fir", Vector3.new(reach * 0.5, 0.55, reach * 1.15), cf, Color3.fromRGB(40, 68, 62), Enum.Material.LeafyGrass)
+				Build.egg(m, "Fir", Vector3.new(reach * 0.4, 0.4, reach * 0.95), cf * CFrame.new(0, 0.26, -reach * 0.06), Build.Snow, Enum.Material.Snow).CastShadow = false
+			end
+		end
+	end
+end
+
+-- Warm air between the roots carries you up to the crown.
+local function draught(parent: Instance)
+	local x, z = Land.Tree.x + 58, Land.Tree.z - 34
+	local low = Land.height(x, z)
+	local top = low + 118
+	local column = part(parent, "Updraft", Vector3.new(top + 6 - low, Config.LiftRadius * 2, Config.LiftRadius * 2),
+		CFrame.new(x, (low + top + 6) / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
+	column.Shape = Enum.PartType.Cylinder
+	column.Transparency = 1
+	column.CanCollide, column.CanQuery, column.CastShadow = false, false, false
+	column:SetAttribute("Top", top)
+	column:SetAttribute("Bottom", low + 3.4)
+	CollectionService:AddTag(column, "Updraft")
+	for i = 1, 9 do
+		local a = i / 9 * math.pi * 2
+		local at = ground(x + math.cos(a) * 7.5, z + math.sin(a) * 7.5)
+		Build.egg(parent, "Stone", Vector3.new(2, 1.2, 1.6), CFrame.new(at + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, a * 2, 0), Color3.fromRGB(150, 196, 206), Enum.Material.Slate)
+	end
+	local mouth = part(parent, "Mouth", Vector3.new(9, 0.2, 9), CFrame.new(x, low + 0.6, z), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
+	mouth.Transparency = 1
+	mouth.CanCollide, mouth.CanQuery = false, false
+	local dust = Instance.new("ParticleEmitter")
+	dust.Rate = 40
+	dust.Speed = NumberRange.new(22, 30)
+	dust.Lifetime = NumberRange.new(4.4)
+	dust.SpreadAngle = Vector2.new(3, 3)
+	dust.Size = NumberSequence.new(0.4, 0.1)
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	dust.Color = ColorSequence.new(Color3.fromRGB(150, 232, 240))
+	dust.LightEmission = 0.8
+	dust.EmissionDirection = Enum.NormalId.Top
+	dust.Parent = mouth
 end
 
 function World.build(): Folder
@@ -380,20 +408,27 @@ function World.build(): Folder
 		course(world, data, i)
 	end
 
-	tree(props, Land.Tree.x, Land.Tree.z, 46, 5)
-	for i, spot in { { -235, 150, 26 }, { -360, 40, 24 }, { 250, 40, 30 }, { 190, -250, 34 }, { -70, -320, 28 }, { 390, -90, 26 }, { -450, -240, 30 }, { 340, 290, 32 }, { 120, -140, 22 } } do
-		tree(props, spot[1], spot[2], spot[3], 40 + i)
+	Trees.grow(props, Land.Tree.x, Land.Tree.z, { height = 185, trunk = 15, strands = 7, leaves = 30, seed = 5, lights = 72, veins = true })
+	for i, spot in { { -330, 130, 92 }, { -20, -330, 100 }, { 250, 10, 74 }, { 300, 250, 96 }, { -400, -230, 88 }, { 40, 270, 80 }, { 215, -230, 90 } } do
+		Trees.grow(props, spot[1], spot[2], { height = spot[3], trunk = spot[3] * 0.062, strands = 4, leaves = 11, seed = 40 + i })
 	end
 
-	local function facingSun(x: number, z: number): CFrame
+	local function west(x: number, z: number): CFrame
 		local at = ground(x, z)
 		return CFrame.lookAt(at, at - Vector3.xAxis)
 	end
-	swing(props, facingSun(-190, 62))
-	bench(props, facingSun(52, 14))
-	bench(props, facingSun(-262, -62))
-	bench(props, facingSun(-128, 0))
-	bench(props, facingSun(228, 66))
+	swing(props, west(-72, -34))
+	-- Benches come in pairs that face each other.
+	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -118, 78 } } do
+		local a, c = ground(spot[1], spot[2]), ground(spot[1], spot[2] + 9)
+		bench(props, CFrame.lookAt(a, Vector3.new(c.X, a.Y, c.Z)))
+		bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))
+	end
+	campfire(props)
+	pathLamps(props)
+	station(props)
+	draught(props)
+	sign(props, ground(38, -46), Vector3.new(52, 0, -30), "The way out", "Gold holds if you face the glow. Blue if you do not.")
 	poles(props)
 
 	local spawnPoint = Instance.new("SpawnLocation")
@@ -404,7 +439,7 @@ function World.build(): Folder
 	spawnPoint.CanCollide = false
 	spawnPoint.Neutral = true
 	spawnPoint.Duration = 0
-	spawnPoint.CFrame = facingSun(Land.Spawn.x, Land.Spawn.z) + Vector3.new(0, 1, 0)
+	spawnPoint.CFrame = west(Land.Spawn.x, Land.Spawn.z) + Vector3.new(0, 1, 0)
 	spawnPoint.Parent = world
 
 	local wall = Instance.new("Folder")
