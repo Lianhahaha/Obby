@@ -7,11 +7,13 @@ lune run tests/courses.luau
 rojo sourcemap default.project.json -o sourcemap.json
 rojo build default.project.json -o build/LastLight.rbxlx
 python3 - <<'P'
-import json
+import json, os
 d = json.load(open("default.project.json"))
 t = d["tree"]
 d["name"] = "Last Light Test"
 t["Workspace"]["$attributes"]["AutoTest"] = True
+if os.environ.get("SHOTS"):
+    t["Workspace"]["$attributes"]["ShotsOnly"] = True
 t["ServerScriptService"]["Judge"] = {"$path": "dev/bot/Judge.server.luau"}
 t["StarterPlayer"]["StarterPlayerScripts"]["Bot"] = {"$path": "dev/bot/Bot.client.luau"}
 json.dump(d, open("test.project.json", "w"))

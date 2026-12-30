@@ -70,8 +70,8 @@ check(gold.Slab.CanCollide and not blue.Slab.CanCollide, "looking at the sun: go
 face("dusk") task.wait(0.7)
 check(blue.Slab.CanCollide and not gold.Slab.CanCollide, "looking away: blue holds, gold does not")
 
-local worst = 0
-for c, course in Courses.List do
+local shotsOnly = workspace:GetAttribute("ShotsOnly")
+for c, course in if shotsOnly then {} else Courses.List do
 	local clean = 0
 	character:PivotTo(CFrame.new(top(course.steps[1]) + Vector3.new(0, 4, 0)))
 	task.wait(0.8)
@@ -109,27 +109,57 @@ for c, course in Courses.List do
 	check(clean == #course.steps - 1, string.format("%s: %d of %d jumps made", course.name, clean, #course.steps - 1))
 	task.wait(0.5)
 end
+if not shotsOnly then
 check(player:GetAttribute("Lanterns") == 9, "nine lanterns lit, got " .. tostring(player:GetAttribute("Lanterns")))
 check(player:GetAttribute("Kite") == true, "the kite is given")
 
 character:PivotTo(CFrame.new(300, 60, 0)) task.wait(1)
 ReplicatedStorage.ReturnToLantern:FireServer() task.wait(1)
 check(flat(root.Position - top(Courses.List[3].steps[#Courses.List[3].steps])).Magnitude < 6, "Back returns to the last lantern")
+end
 
 local frames, begin = 0, os.clock()
 while os.clock() - begin < 3 do RunService.RenderStepped:Wait() frames += 1 end
 print(string.format("[LastLight] %.0f frames a second, %d parts", frames / 3, #workspace.World:GetDescendants()))
 
+local swings = game:GetService("CollectionService"):GetTagged("Swing")
+local steady = #swings == 2
+for _, s in swings do
+	local up = s.Position.Y - Land.height(s.Position.X, s.Position.Z)
+	if up < 1 or up > 5 then steady = false end
+end
+check(steady, "both swings hang where they should")
+local air = Lighting.Atmosphere
+print(string.format("[LastLight] clock %.2f, haze %.2f, density %.2f", Lighting.ClockTime, air.Haze, air.Density))
+game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
 local function view(name, x, up, z, tx, tup, tz)
 	shot = CFrame.lookAt(Vector3.new(x, Land.height(x, z) + up, z), Vector3.new(tx, Land.height(tx, tz) + tup, tz))
 	task.wait(1.5)
 	print("[LastLight] SHOT " .. name)
-	task.wait(4)
+	task.wait(1.6)
 end
 view("spawn", 92, 6, 4, -100, 9, 0)
 view("tree", -100, 7, 50, -170, 16, 30)
-view("pond", -245, 6, -45, -340, 2, -72)
+view("pond", -262, 13, -40, -340, 8, -76)
 view("course", 60, 14, -30, -40, 12, -110)
 view("lift", 215, 20, 100, 150, 45, 190)
+local low = RunService.RenderStepped:Connect(function() workspace:SetAttribute("SunLevel", 0.03) end)
+shot = CFrame.lookAt(Vector3.new(92, Land.height(92, 0) + 6, 4), Vector3.new(-100, 14, 0))
+task.wait(5)
+view("low", 92, 6, 4, -100, 9, 0)
+low:Disconnect()
+workspace:SetAttribute("BlueHour", true)
+task.wait(8)
+check(gold.Slab.CanCollide and blue.Slab.CanCollide, "blue hour: every stone holds")
+view("blue", 60, 14, -30, -40, 12, -110)
 shot = nil
+workspace:SetAttribute("BlueHour", false)
+ReplicatedStorage:WaitForChild("HurrySun"):FireServer()
+local function within(seconds, test)
+	local stop = os.clock() + seconds
+	while os.clock() < stop do if test() then return true end task.wait() end
+	return false
+end
+check(within(9, function() return workspace:GetAttribute("BlueHour") == true end), "the server's sun really sets")
+check(within(9, function() return workspace:GetAttribute("BlueHour") == false and workspace:GetAttribute("SunLevel") > 0.7 end), "and comes back up")
 ReplicatedStorage:WaitForChild("BotDone"):FireServer(string.format("%d ok, %d failed", passes, fails))

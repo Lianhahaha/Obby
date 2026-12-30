@@ -4,9 +4,14 @@ local StudioTestService = game:GetService("StudioTestService")
 local RunService = game:GetService("RunService")
 
 if RunService:IsRunning() then return end
-if not game:IsLoaded() then game.Loaded:Wait() end
-task.wait(2)
+-- game.Loaded does not fire while editing, so look for the place's own mark instead.
+for _ = 1, 20 do
+	if workspace:GetAttribute("LastLight") then break end
+	task.wait(0.5)
+end
 if not workspace:GetAttribute("LastLight") then return end
+print("[LastLight] dev plugin on")
+task.wait(1)
 
 if not workspace:FindFirstChild("World") then
 	local ok, problem = pcall(function()
@@ -17,8 +22,13 @@ if not workspace:FindFirstChild("World") then
 end
 
 if workspace:GetAttribute("AutoTest") then
+	-- Studio drops to its lowest quality in the background, which hides haze and shadows.
+	local rendering = settings().Rendering
+	local before = rendering.QualityLevel
+	rendering.QualityLevel = Enum.QualityLevel.Level21
 	local ok, result = pcall(function()
 		return StudioTestService:ExecutePlayModeAsync({})
 	end)
+	rendering.QualityLevel = before
 	print("[LastLight] test finished", ok, result)
 end
