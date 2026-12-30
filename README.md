@@ -1,7 +1,22 @@
 # Last Light
 
-A calm Roblox obby in a golden field. Gold stones hold you while you look at the sun.
-Blue stones hold you while you look away. See [PLAN.md](PLAN.md) for the full design.
+A Roblox place to sit around in at blue hour. Talk by the fire, swing under a world tree, ride warm air
+up to its crown and glide down. When you want a game, walk to the snow and hop in Santa's sleigh.
+
+## The sleigh
+
+Six reindeer pull a sleigh and three carts, 14 seats in all. It leaves 20 seconds after the first person
+sits down, flies round the tree and stops at three of these places, in a new order every trip:
+
+| Stop | Rule |
+|---|---|
+| Silent Night | Walk while the bells ring, stand still when they stop |
+| Thin Ice | Keep moving, the ice breaks behind you and freezes again |
+| The Warm House | Six houses, one is warm: find its sign before the cold comes |
+| The Slope | Climb while snowballs roll down |
+
+If you lose a stop you are put back in the sleigh and ride on. Each stop you survive is one gift, and each
+gift lights another lamp in the tree for everyone. The design is in [PLAN.md](PLAN.md).
 
 ## Open it
 
@@ -16,24 +31,30 @@ To see it while editing, copy `build/LastLightDev.rbxm` into Studio's plugins fo
 | | Keyboard | Touch |
 |---|---|---|
 | Run | Left Shift | Run button |
+| Glide | Hold Space in the air | Hold jump in the air |
 | Back to your last lantern | R | Back button |
-| Kite, after all nine lanterns | Hold Space in the air | Hold jump in the air |
 
 ## Where things are
 
 | File | What it decides |
 |---|---|
-| `src/shared/Config.luau` | Every number, sound and line of text |
+| `src/shared/Config.luau` | Speeds, waiting times, sounds and lines of text |
 | `src/shared/Land.luau` | The shape of the hills, pond and paths |
-| `src/shared/Courses.luau` | The three courses, one row per stone |
-| `src/server/World.luau` | Builds everything you see |
-| `src/client/Look.luau` | The looking rule |
-| `src/client/Sky.luau` | The colours of golden hour and blue hour |
+| `src/shared/Flight.luau` | The route the sleigh flies |
+| `src/shared/Courses.luau` | The small side course, "The Way Out" |
+| `src/server/World.luau`, `Trees.luau` | The field and the trees |
+| `src/server/SleighModel.luau` | Reindeer, sleigh and carts |
+| `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
+| `src/server/Stops/` | One file for each mini game |
+| `src/client/Sky.luau` | The colours of blue hour and of each stop |
+| `src/client/Hud.luau` | Everything written on the screen |
+
+To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `Trip.luau`.
 
 ## Tests
 
-- `lune run tests/courses.luau` checks that every jump can be made.
-- `build/LastLightTest.rbxlx` plays all three courses by itself in Studio. It needs the dev plugin.
+- `lune run tests/courses.luau` checks that every jump on the course can be made and that the land is clear.
+- `build/LastLightTest.rbxlx` plays the course and two sleigh trips by itself in Studio. It needs the dev plugin.
 
 ## Outside code
 
