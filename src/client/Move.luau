@@ -1,0 +1,97 @@
+--!strict
+-- Sprinting, updrafts, the kite, the swing and going back to a lantern.
+local CollectionService = game:GetService("CollectionService")
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
+
+local Move = {}
+local player = Players.LocalPlayer
+local sprinting = false
+local jumpHeld = false
+
+local function parts(): (Humanoid?, BasePart?)
+	local character = player.Character
+	if not character then
+		return nil, nil
+	end
+	return character:FindFirstChildOfClass("Humanoid"), character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function step(delta: number)
+	local humanoid, root = parts()
+	if not humanoid or not root or humanoid.Health <= 0 then
+		return
+	end
+	humanoid.WalkSpeed = if sprinting then Config.SprintSpeed else Config.WalkSpeed
+
+	local seat = humanoid.SeatPart
+	if seat then
+		if CollectionService:HasTag(seat, "Swing") and humanoid.MoveDirection.Magnitude > 0.1 then
+			seat:ApplyImpulse(humanoid.MoveDirection * seat.AssemblyMass * 26 * delta)
+		end
+		return
+	end
+
+	local velocity = root.AssemblyLinearVelocity
+	for _, column in CollectionService:GetTagged("Updraft") do
+		local c = column :: BasePart
+		local away = (root.Position - c.Position) * Vector3.new(1, 0, 1)
+		local top, bottom = c:GetAttribute("Top") :: number, c:GetAttribute("Bottom") :: number
+		if away.Magnitude < Config.LiftRadius and root.Position.Y > bottom and root.Position.Y < top + 6 then
+			-- Fast at the bottom, easing to a hover at the top.
+			local want = math.clamp((top - root.Position.Y) * 3, -6, Config.LiftSpeed)
+			local y = velocity.Y + (want - velocity.Y) * math.min(1, delta * 9)
+			root.AssemblyLinearVelocity = Vector3.new(velocity.X, y, velocity.Z)
+			if humanoid:GetState() ~= Enum.HumanoidStateType.Freefall then
+				humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+			end
+			return
+		end
+	end
+
+	if jumpHeld and player:GetAttribute("Kite") and humanoid.FloorMaterial == Enum.Material.Air and velocity.Y < Config.GlideFall then
+		local ahead = humanoid.MoveDirection * Config.GlideSpeed
+		local ease = math.min(1, delta * 2.5)
+		root.AssemblyLinearVelocity = Vector3.new(
+			velocity.X + (ahead.X - velocity.X) * ease,
+			Config.GlideFall,
+			velocity.Z + (ahead.Z - velocity.Z) * ease
+		)
+	end
+end
+
+function Move.run()
+	local goBack = ReplicatedStorage:WaitForChild("ReturnToLantern") :: RemoteEvent
+
+	ContextActionService:BindAction("Run", function(_, state)
+		sprinting = state == Enum.UserInputState.Begin
+		return Enum.ContextActionResult.Pass
+	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+	ContextActionService:SetTitle("Run", "Run")
+	ContextActionService:SetPosition("Run", UDim2.new(1, -150, 1, -70))
+
+	ContextActionService:BindAction("Back", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			goBack:FireServer()
+		end
+		return Enum.ContextActionResult.Pass
+	end, true, Enum.KeyCode.R, Enum.KeyCode.ButtonY)
+	ContextActionService:SetTitle("Back", "Back")
+	ContextActionService:SetPosition("Back", UDim2.new(1, -150, 1, -130))
+
+	-- JumpRequest repeats while jump is held on every device, so it works for touch as well.
+	local lastRequest = 0
+	UserInputService.JumpRequest:Connect(function()
+		lastRequest = os.clock()
+	end)
+	RunService.Heartbeat:Connect(function(delta)
+		jumpHeld = UserInputService:IsKeyDown(Enum.KeyCode.Space) or os.clock() - lastRequest < 0.15
+		step(delta)
+	end)
+end
+
+return Move
