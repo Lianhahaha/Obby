@@ -52,7 +52,7 @@ end
 local function terrain()
 	local t = workspace.Terrain
 	t:Clear()
-	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(132, 112, 52))
+	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(124, 126, 62))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(104, 78, 54))
 	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(150, 122, 82))
 	t:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(104, 95, 86))
@@ -82,7 +82,7 @@ local function terrain()
 					local x, z = cx + i * 4 - 2, cz + k * 4 - 2
 					local h = heights[(i - 1) * cells + k]
 					local skin = Enum.Material.Grass
-					if h < Config.WaterLevel + 1.2 then
+					if h < Config.WaterLevel + 3.4 then
 						skin = Enum.Material.Sand
 					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 then
 						skin = Enum.Material.Ground
@@ -153,15 +153,16 @@ local function tree(parent: Instance, x: number, z: number, height: number, seed
 	local m = group(parent, "Tree")
 	local function leaves(at: Vector3, amount: number)
 		for _ = 1, amount do
-			local offset = random:NextUnitVector() * random:NextNumber(0.5, height * 0.12)
-			local length = random:NextNumber(2.6, 4.6)
-			local leaf = part(m, "Leaf", Vector3.new(length, 0.25, length * 0.55),
+			local offset = random:NextUnitVector() * random:NextNumber(0.5, height * 0.11)
+			local length = random:NextNumber(1.7, 3.2)
+			local leaf = part(m, "Leaf", Vector3.new(length, 0.08, length * 0.3),
 				CFrame.new(at + offset) * CFrame.Angles(random:NextNumber(-0.7, 0.7), random:NextNumber(0, 6.28), random:NextNumber(-0.7, 0.7)),
 				Color3.fromRGB(random:NextInteger(96, 140), random:NextInteger(92, 112), 42), Enum.Material.LeafyGrass)
 			local mesh = Instance.new("SpecialMesh")
 			mesh.MeshType = Enum.MeshType.Sphere
 			mesh.Parent = leaf
 			leaf.CanCollide = false
+			leaf.CastShadow = random:NextNumber() < 0.4
 			leaf.CanTouch = false
 			leaf.CanQuery = false
 			CollectionService:AddTag(leaf, "WindShake")
@@ -173,11 +174,11 @@ local function tree(parent: Instance, x: number, z: number, height: number, seed
 		local limb = rod(m, "Wood", from, to, width, BARK, Enum.Material.Wood)
 		limb.CanCollide = width > height * 0.04
 		if depth == 0 then
-			leaves(to, 7)
+			leaves(to, 13)
 			return
 		end
 		if depth == 1 then
-			leaves(to, 3)
+			leaves(to, 6)
 		end
 		local count = if depth >= 3 then 4 else 3
 		local spin = random:NextNumber(0, 6.28)
