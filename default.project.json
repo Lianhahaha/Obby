@@ -1,0 +1,164 @@
+{
+	"name": "Last Light",
+	"tree": {
+		"$className": "DataModel",
+		"Workspace": {
+			"$properties": {
+				"Gravity": 110,
+				"StreamingEnabled": false,
+				"GlobalWind": [
+					-9,
+					0,
+					5
+				]
+			},
+			"Terrain": {
+				"$className": "Terrain",
+				"$properties": {
+					"Decoration": true,
+					"GrassLength": 1,
+					"WaterColor": [
+						0.35,
+						0.33,
+						0.28
+					],
+					"WaterReflectance": 1,
+					"WaterTransparency": 0.35,
+					"WaterWaveSize": 0.06,
+					"WaterWaveSpeed": 6
+				},
+				"Clouds": {
+					"$className": "Clouds",
+					"$properties": {
+						"Cover": 0.62,
+						"Density": 0.42,
+						"Color": [
+							1,
+							0.86,
+							0.7
+						]
+					}
+				}
+			},
+			"$attributes": {
+				"LastLight": true
+			}
+		},
+		"Lighting": {
+			"$properties": {
+				"LightingStyle": "Realistic",
+				"PrioritizeLightingQuality": true,
+				"ClockTime": 17.15,
+				"GeographicLatitude": 0,
+				"Brightness": 3,
+				"ExposureCompensation": 0.1,
+				"EnvironmentDiffuseScale": 1,
+				"EnvironmentSpecularScale": 1,
+				"GlobalShadows": true,
+				"ShadowSoftness": 0.15,
+				"Ambient": [
+					0.16,
+					0.13,
+					0.12
+				],
+				"OutdoorAmbient": [
+					0.42,
+					0.36,
+					0.33
+				],
+				"ColorShift_Top": [
+					0.35,
+					0.18,
+					0.02
+				]
+			},
+			"Atmosphere": {
+				"$className": "Atmosphere",
+				"$properties": {
+					"Density": 0.34,
+					"Offset": 0.1,
+					"Color": [
+						0.96,
+						0.76,
+						0.55
+					],
+					"Decay": [
+						0.78,
+						0.42,
+						0.24
+					],
+					"Glare": 0.5,
+					"Haze": 1.9
+				}
+			},
+			"SunRays": {
+				"$className": "SunRaysEffect",
+				"$properties": {
+					"Intensity": 0.12,
+					"Spread": 0.75
+				}
+			},
+			"Bloom": {
+				"$className": "BloomEffect",
+				"$properties": {
+					"Intensity": 0.45,
+					"Size": 30,
+					"Threshold": 1.3
+				}
+			},
+			"Grade": {
+				"$className": "ColorCorrectionEffect",
+				"$properties": {
+					"Contrast": 0.12,
+					"Saturation": 0.08,
+					"TintColor": [
+						1,
+						0.95,
+						0.87
+					]
+				}
+			},
+			"Focus": {
+				"$className": "DepthOfFieldEffect",
+				"$properties": {
+					"FarIntensity": 0.12,
+					"FocusDistance": 40,
+					"InFocusRadius": 90,
+					"NearIntensity": 0
+				}
+			}
+		},
+		"ReplicatedStorage": {
+			"Shared": {
+				"$path": "src/shared"
+			},
+			"WindShake": {
+				"$path": "vendor/WindShake"
+			}
+		},
+		"ServerScriptService": {
+			"Server": {
+				"$path": "src/server"
+			}
+		},
+		"StarterPlayer": {
+			"$properties": {
+				"CharacterUseJumpPower": false,
+				"CharacterJumpHeight": 7.2,
+				"CharacterWalkSpeed": 16,
+				"CameraMaxZoomDistance": 40,
+				"EnableMouseLockOption": false
+			},
+			"StarterPlayerScripts": {
+				"Client": {
+					"$path": "src/client"
+				}
+			}
+		},
+		"Players": {
+			"$properties": {
+				"CharacterAutoLoads": false
+			}
+		}
+	}
+}
