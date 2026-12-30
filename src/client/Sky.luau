@@ -9,15 +9,16 @@ local Sky = {}
 
 type Look = { clock: number, haze: number, density: number, air: Color3, decay: Color3, tint: Color3, ambient: Color3, shift: Color3, exposure: number, cloud: Color3 }
 
+-- "air" colours the haze near the sun, "decay" the side of the sky facing away from it.
 local HIGH: Look = {
-	clock = Config.SunHighClock, haze = 1.7, density = 0.3, exposure = 0.1,
-	air = Color3.fromRGB(246, 200, 146), decay = Color3.fromRGB(200, 116, 66), tint = Color3.fromRGB(255, 244, 226),
-	ambient = Color3.fromRGB(112, 96, 86), shift = Color3.fromRGB(96, 52, 8), cloud = Color3.fromRGB(255, 226, 190),
+	clock = Config.SunHighClock, haze = 2.1, density = 0.31, exposure = -0.22,
+	air = Color3.fromRGB(236, 200, 158), decay = Color3.fromRGB(128, 126, 142), tint = Color3.fromRGB(255, 241, 222),
+	ambient = Color3.fromRGB(108, 100, 98), shift = Color3.fromRGB(44, 28, 4), cloud = Color3.fromRGB(255, 226, 190),
 }
 local LOW: Look = {
-	clock = Config.SunLowClock, haze = 2.4, density = 0.36, exposure = 0.25,
-	air = Color3.fromRGB(242, 160, 104), decay = Color3.fromRGB(196, 82, 52), tint = Color3.fromRGB(255, 232, 212),
-	ambient = Color3.fromRGB(108, 82, 82), shift = Color3.fromRGB(110, 44, 6), cloud = Color3.fromRGB(255, 184, 140),
+	clock = Config.SunLowClock, haze = 2.5, density = 0.34, exposure = -0.05,
+	air = Color3.fromRGB(238, 160, 108), decay = Color3.fromRGB(122, 98, 118), tint = Color3.fromRGB(255, 230, 212),
+	ambient = Color3.fromRGB(106, 88, 94), shift = Color3.fromRGB(64, 30, 4), cloud = Color3.fromRGB(255, 176, 132),
 }
 local BLUE: Look = {
 	clock = Config.BlueClock, haze = 1.6, density = 0.36, exposure = 0.55,
