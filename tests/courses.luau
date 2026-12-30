@@ -1,0 +1,69 @@
+-- lune run tests/courses.luau
+-- Proves with the game's own numbers that every jump can be made at walking speed.
+local process = require("@lune/process")
+local Config = require("../src/shared/Config")
+local Land = require("../src/shared/Land")
+local Courses = require("../src/shared/Courses")
+
+local failures, checks = 0, 0
+local function check(ok, message)
+	checks += 1
+	if not ok then
+		failures += 1
+		print("FAIL " .. message)
+	end
+end
+
+local v = math.sqrt(2 * Config.Gravity * Config.JumpHeight)
+local tightest = 0
+local all = {}
+for c, course in Courses.List do
+	local colours = { sun = 0, dusk = 0, lantern = 0 }
+	for i, s in course.steps do
+		local where = string.format("%s step %d (%s)", course.name, i, s.kind)
+		if colours[s.kind] then colours[s.kind] += 1 end
+		local ground = Land.height(s.x, s.z)
+		if i == 1 then
+			check(s.y - ground < 3, where .. " must be easy to step onto")
+		elseif i > 2 then
+			check(s.y - ground > 3, where .. string.format(" is only %.1f above the ground", s.y - ground))
+		end
+		check(math.sqrt(s.x ^ 2 + s.z ^ 2) < Config.PlayRadius - 40, where .. " is too near the wall")
+		if s.lift then
+			check(s.gap < Config.LiftRadius * 2 - 3, where .. " updraft does not fill the gap")
+		elseif i > 1 then
+			check(s.rise < Config.JumpHeight - 2, where .. " is too high")
+			local range = Config.WalkSpeed * (v + math.sqrt(v * v - 2 * Config.Gravity * s.rise)) / Config.Gravity
+			tightest = math.max(tightest, s.gap / range)
+			check(s.gap <= range * 0.8, where .. string.format(" gap %.1f, reach %.1f", s.gap, range))
+		end
+		for _, o in all do
+			local near = math.sqrt((o.x - s.x) ^ 2 + (o.z - s.z) ^ 2) < (o.sx + s.sx) / 2 + 1
+			if near and not (o.c == c and i - o.i <= 1) then
+				check(math.abs(o.y - s.y) > 14, where .. string.format(" runs into course %d step %d", o.c, o.i))
+			end
+		end
+		table.insert(all, { x = s.x, y = s.y, z = s.z, sx = s.sx, c = c, i = i })
+	end
+	local last = course.steps[#course.steps]
+	print(string.format("%-12s %2d steps, %d gold, %d blue, %d lanterns, ends %.0f above the grass at (%.0f, %.0f)",
+		course.name, #course.steps, colours.sun, colours.dusk, colours.lantern, last.y - Land.height(last.x, last.z), last.x, last.z))
+end
+check(Courses.LanternCount == 9 and #Config.Lines == 9, "nine lanterns, nine lines")
+
+local low, high = math.huge, -math.huge
+for x = -Config.PlayRadius, Config.PlayRadius, 10 do
+	for z = -Config.PlayRadius, Config.PlayRadius, 10 do
+		if x * x + z * z < Config.PlayRadius ^ 2 then
+			local h = Land.height(x, z)
+			low, high = math.min(low, h), math.max(high, h)
+			local slope = math.deg(math.atan(math.abs(Land.height(x + 2, z) - h) / 2))
+			check(slope < 40, string.format("slope %.0f at %d, %d", slope, x, z))
+			local toPond = math.sqrt((x - Land.Pond.x) ^ 2 + (z - Land.Pond.z) ^ 2)
+			check(h > Config.WaterLevel + 1 or toPond < Land.Pond.r * 1.2, string.format("hole at %d, %d", x, z))
+		end
+	end
+end
+print(string.format("land from %.1f to %.1f studs; hardest jump uses %.0f%% of walking reach", low, high, tightest * 100))
+print(string.format("%d checks, %d failed", checks, failures))
+if failures > 0 then process.exit(1) end
