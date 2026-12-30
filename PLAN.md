@@ -1,49 +1,38 @@
 # Last Light: game plan
 
-A calm obby in a golden field where **the direction you look decides which stones are real**.
+A place to sit with people after the sun has gone. The sky stays at blue hour.
+When somebody wants to play, there is a sleigh waiting in the snow.
 "Last Light" is a working title.
 
-## What Relapse does (observed, not copied)
+## The field (the main game)
 
-Sources: its Roblox listing, its badges, its listing images and two gameplay recordings.
+- **The world tree.** One enormous tree made of twisted trunks, with roots you can walk between.
+  Its lights belong to everybody: each gift won on the sleigh lights another one.
+- **Places to talk.** A campfire with log seats, benches in pairs, a swing, a pond. Seats face each other.
+- **Wind.** A draught at the roots lifts you to the crown. Hold jump in the air to glide down.
+- **The way out.** One short obby. Gold stones hold while you look at the glow in the west, blue while you look away.
 
-| Part | What it does | What we take from it |
-|---|---|---|
-| Land | Wide soft terrain, low mounds, no walls in sight | Same feeling, our own land |
-| Grass | Long golden grass that moves, dirt paths cut through it | Terrain grass at full length, plus wind |
-| Light | Sun low and always in view, big lit clouds, thick warm haze | Golden hour, but our sun moves |
-| Landmarks | Swing, slide, watchtower, wheel, table, spread out as silhouettes | Few, far apart, visible on the horizon |
-| Play | Sit, pose, ragdoll, music, time badges | Not copied. This is where we differ |
+## The sleigh (the mini games)
 
-## Our mechanics
+You can only play by walking to the snowy clearing and hopping into a cart.
+Inspired by the loop of *Survive the Liminal Train*: ride together, stop somewhere wrong, survive, ride on.
+The places, rules and looks are our own.
 
-1. **Look to the light (main mechanic).** Gold stones hold you while you look toward the sun.
-   Blue stones hold you while you look away. You sometimes have to turn in mid-air.
-2. **The grass catches you.** Falling never kills. You land in the field and can return to your last lantern.
-3. **A sun everybody shares.** It sinks for the whole server. Every lantern somebody lights lifts it a little.
-4. **Blue hour.** If the sun does go down, there is one minute of fireflies, and every stone holds.
-5. **Updrafts.** Columns of wind that carry you up, used in the third course.
-6. **The kite.** Light all nine lanterns and you can glide over the field by holding jump.
+| Stop | Rule |
+|---|---|
+| Silent Night | Walk while the bells ring. Stand still when they stop. |
+| Thin Ice | The ice breaks behind you and freezes again. Keep moving. |
+| The Warm House | Six houses, one is warm. Find its sign before the cold comes. |
+| The Slope | Climb to the lamp. Snowballs are coming down. |
 
-## Courses
+One trip is three stops in a random order. Losing puts you back in the sleigh early, never out of the trip.
 
-| Course | Teaches | Lanterns |
-|---|---|---|
-| 1. The Way Out | Walk toward the sun on gold, come back on blue | 3 |
-| 2. Half Turn | Gold and blue alternate, across the light | 3 |
-| 3. The Lift | Updrafts, narrow beams, both colours | 3 |
+## Light
 
-## The world
-
-Low hills, a pond that catches the sun, a big tree with a swing, benches, a line of telephone
-poles, dirt paths, and a lookout deck at the end of every course.
+Cool blue everywhere, warm light only where people are meant to go: fire, lamps, windows, the sleigh.
 
 ## Build rules
 
-- The land and the courses come from code, so every change is a readable commit.
-- Every jump is checked by a test against the real walk speed, jump height and gravity.
+- The land and everything on it come from code, so every change is a readable commit.
+- A robot plays the course and every stop in Studio before a change is called done.
 - No free models. The only outside code is WindShake (MIT), kept with its licence.
-
-## Later, not in version 1
-
-Notes players leave for each other (needs Roblox text filtering), photo mode, badges, more courses.
