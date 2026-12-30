@@ -1,0 +1,108 @@
+--!strict
+-- Small helpers every builder uses.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
+
+local Build = {}
+
+Build.Wood = Color3.fromRGB(108, 78, 56)
+Build.Bark = Color3.fromRGB(74, 60, 54)
+Build.Iron = Color3.fromRGB(46, 44, 48)
+Build.Stone = Color3.fromRGB(118, 114, 116)
+Build.Snow = Color3.fromRGB(158, 172, 200)
+Build.Warm = Color3.fromRGB(255, 186, 104)
+Build.Flame = Color3.fromRGB(255, 138, 60) -- what glows. Neon washes out toward yellow, so it starts redder than its light
+Build.Gold, Build.Blue = Color3.fromRGB(255, 176, 74), Color3.fromRGB(96, 150, 255)
+
+function Build.group(parent: Instance, name: string): Model
+	local m = Instance.new("Model")
+	m.Name = name
+	m.Parent = parent
+	return m
+end
+
+function Build.part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = material
+	p.Parent = parent
+	return p
+end
+
+-- A round post between two points.
+function Build.rod(parent: Instance, name: string, a: Vector3, b: Vector3, width: number, color: Color3, material: Enum.Material): Part
+	local up = if math.abs((b - a).Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
+	local cf = CFrame.lookAt(a:Lerp(b, 0.5), b, up) * CFrame.Angles(0, math.rad(90), 0)
+	local p = Build.part(parent, name, Vector3.new((b - a).Magnitude, width, width), cf, color, material)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+function Build.ball(parent: Instance, name: string, at: Vector3, width: number, color: Color3, material: Enum.Material): Part
+	local p = Build.part(parent, name, Vector3.one * width, CFrame.new(at), color, material)
+	p.Shape = Enum.PartType.Ball
+	return p
+end
+
+-- A stretched ball, for bodies and leaves.
+function Build.egg(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material): Part
+	local p = Build.part(parent, name, size, cf, color, material)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = p
+	p.CanCollide = false
+	return p
+end
+
+function Build.ground(x: number, z: number): Vector3
+	return Vector3.new(x, Land.height(x, z), z)
+end
+
+function Build.glow(parent: Instance, range: number, brightness: number, color: Color3): PointLight
+	local l = Instance.new("PointLight")
+	l.Range = range
+	l.Brightness = brightness
+	l.Color = color
+	l.Parent = parent
+	return l
+end
+
+function Build.seat(parent: Instance, name: string, cf: CFrame, size: Vector3): Seat
+	local s = Instance.new("Seat")
+	s.Name = name
+	s.Anchored = true
+	s.Transparency = 1
+	s.CanCollide = false
+	s.Size = size
+	s.CFrame = cf
+	s.Parent = parent
+	return s
+end
+
+-- A street lamp. Warm in the field, cold at the stops.
+function Build.lamp(parent: Instance, cf: CFrame, height: number, color: Color3, range: number): Model
+	local m = Build.group(parent, "Lamp")
+	local at = cf.Position
+	Build.rod(m, "Post", at - Vector3.new(0, 1.5, 0), at + Vector3.new(0, height, 0), 0.36, Build.Iron, Enum.Material.Metal)
+	Build.rod(m, "Foot", at - Vector3.new(0, 0.5, 0), at + Vector3.new(0, 0.8, 0), 0.9, Build.Iron, Enum.Material.Metal)
+	Build.part(m, "Tray", Vector3.new(1.3, 0.18, 1.3), cf * CFrame.new(0, height, 0), Build.Iron, Enum.Material.Metal)
+	Build.part(m, "Cap", Vector3.new(1.5, 0.22, 1.5), cf * CFrame.new(0, height + 1.75, 0), Build.Iron, Enum.Material.Metal)
+	for _, x in { -0.52, 0.52 } do
+		for _, z in { -0.52, 0.52 } do
+			Build.part(m, "Rib", Vector3.new(0.1, 1.6, 0.1), cf * CFrame.new(x, height + 0.9, z), Build.Iron, Enum.Material.Metal)
+		end
+	end
+	local flame = Build.part(m, "Flame", Vector3.new(0.7, 1.1, 0.7), cf * CFrame.new(0, height + 0.8, 0), if color == Build.Warm then Build.Flame else color, Enum.Material.Neon)
+	flame.CanCollide = false
+	flame.CastShadow = false
+	Build.glow(flame, range * 0.8, 0.55, color)
+	return m
+end
+
+return Build
