@@ -1,4 +1,4 @@
--- Plays all three courses with the real character, the real camera rule and the real physics.
+-- Plays the course and every sleigh stop with the real character, prompts, words and physics.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -57,16 +57,13 @@ local function go(target, near, limit, extra)
 	humanoid:Move(Vector3.zero)
 end
 
--- The rule itself
-local sun = Lighting:GetSunDirection()
-print(string.format("[LastLight] sun direction %.2f %.2f %.2f", sun.X, sun.Y, sun.Z))
-check(sun.X < -0.9 and sun.Y > 0 and sun.Y < 0.35, "the sun is low and toward -X")
+-- The look rule
 local gold, blue
 for _, m in game:GetService("CollectionService"):GetTagged("LightStone") do
 	if m:GetAttribute("Kind") == "sun" then gold = m else blue = m end
 end
 face("sun") task.wait(0.7)
-check(gold.Slab.CanCollide and not blue.Slab.CanCollide, "looking at the sun: gold holds, blue does not")
+check(gold.Slab.CanCollide and not blue.Slab.CanCollide, "facing the glow: gold holds, blue does not")
 face("dusk") task.wait(0.7)
 check(blue.Slab.CanCollide and not gold.Slab.CanCollide, "looking away: blue holds, gold does not")
 
@@ -86,15 +83,6 @@ for c, course in if shotsOnly then {} else Courses.List do
 		humanoid:Move(dir)
 		task.wait(0.12)
 		face(b.kind)
-		if b.lift then
-			local middle = top(b) - dir * (b.sx / 2 + b.gap / 2)
-			local stop = os.clock() + 5
-			while os.clock() < stop and root.Position.Y < b.y + 4 do
-				local d = flat(middle - root.Position)
-				humanoid:Move(if d.Magnitude > 0.5 then d.Unit * math.min(1, d.Magnitude / 3) else Vector3.zero)
-				RunService.Heartbeat:Wait()
-			end
-		end
 		go(top(b), 1, 2.5)
 		local stop = os.clock() + 1.2
 		while not on(b) and os.clock() < stop do task.wait() end
@@ -110,56 +98,243 @@ for c, course in if shotsOnly then {} else Courses.List do
 	task.wait(0.5)
 end
 if not shotsOnly then
-check(player:GetAttribute("Lanterns") == 9, "nine lanterns lit, got " .. tostring(player:GetAttribute("Lanterns")))
-check(player:GetAttribute("Kite") == true, "the kite is given")
-
+check(player:GetAttribute("Lanterns") == 3 and player:GetAttribute("Gifts") == 3, "three lanterns gave three gifts")
 character:PivotTo(CFrame.new(300, 60, 0)) task.wait(1)
 ReplicatedStorage.ReturnToLantern:FireServer() task.wait(1)
-check(flat(root.Position - top(Courses.List[3].steps[#Courses.List[3].steps])).Magnitude < 6, "Back returns to the last lantern")
+check(flat(root.Position - top(Courses.List[1].steps[#Courses.List[1].steps])).Magnitude < 6, "Back returns to the last lantern")
 end
 
 local frames, begin = 0, os.clock()
 while os.clock() - begin < 3 do RunService.RenderStepped:Wait() frames += 1 end
-print(string.format("[LastLight] %.0f frames a second, %d parts", frames / 3, #workspace.World:GetDescendants()))
+local stats = game:GetService("Stats")
+-- Studio slows a window nobody is looking at, so the work in one frame says more than the frame rate.
+character:PivotTo(CFrame.new(88, Land.height(88, 4) + 4, 4))
+shot = CFrame.lookAt(Vector3.new(104, Land.height(104, 10) + 9, 10), Vector3.new(-100, 50, 14))
+task.wait(1.5)
+local cpu, gpu, count = 0, 0, 0
+for _ = 1, 40 do
+	RunService.RenderStepped:Wait()
+	cpu += stats.RenderCPUFrameTime * 1000 gpu += stats.RenderGPUFrameTime * 1000 count += 1
+end
+shot = nil
+print(string.format("[LastLight] %.0f frames a second; one frame takes %.1f ms CPU, %.1f ms GPU at top quality; %d draw calls, %d instances",
+	frames / 3, cpu / count, gpu / count, stats.SceneDrawcallCount, #workspace.World:GetDescendants()))
 
-local swings = game:GetService("CollectionService"):GetTagged("Swing")
-local steady = #swings == 2
-for _, s in swings do
+local tags = game:GetService("CollectionService")
+local steady = #tags:GetTagged("Swing") == 2
+for _, s in tags:GetTagged("Swing") do
 	local up = s.Position.Y - Land.height(s.Position.X, s.Position.Z)
 	if up < 1 or up > 5 then steady = false end
 end
 check(steady, "both swings hang where they should")
-local air = Lighting.Atmosphere
-print(string.format("[LastLight] clock %.2f, haze %.2f, density %.2f", Lighting.ClockTime, air.Haze, air.Density))
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
-local function view(name, x, up, z, tx, tup, tz)
-	shot = CFrame.lookAt(Vector3.new(x, Land.height(x, z) + up, z), Vector3.new(tx, Land.height(tx, tz) + tup, tz))
-	task.wait(1.5)
+local function snap(name, cf, hold)
+	shot = cf
+	task.wait(0.9)
 	print("[LastLight] SHOT " .. name)
-	task.wait(1.6)
+	task.wait(hold or 1.5)
 end
-view("spawn", 92, 6, 4, -100, 9, 0)
-view("tree", -100, 7, 50, -170, 16, 30)
-view("pond", -262, 13, -40, -340, 8, -76)
-view("course", 60, 14, -30, -40, 12, -110)
-view("lift", 215, 20, 100, 150, 45, 190)
-local low = RunService.RenderStepped:Connect(function() workspace:SetAttribute("SunLevel", 0.03) end)
-shot = CFrame.lookAt(Vector3.new(92, Land.height(92, 0) + 6, 4), Vector3.new(-100, 14, 0))
-task.wait(5)
-view("low", 92, 6, 4, -100, 9, 0)
-low:Disconnect()
-workspace:SetAttribute("BlueHour", true)
-task.wait(8)
-check(gold.Slab.CanCollide and blue.Slab.CanCollide, "blue hour: every stone holds")
-view("blue", 60, 14, -30, -40, 12, -110)
+local function view(name, x, up, z, tx, tup, tz)
+	snap(name, CFrame.lookAt(Vector3.new(x, Land.height(x, z) + up, z), Vector3.new(tx, Land.height(tx, tz) + tup, tz)))
+end
+if workspace:GetAttribute("Views") ~= false then
+	character:PivotTo(CFrame.new(88, Land.height(88, 4) + 4, 4))
+	view("field", 104, 9, 10, -100, 44, 14)
+	view("tree", -52, 6, 104, -150, 58, 20)
+	view("fire", -42, 8, 74, -66, 1, 55)
+	view("station", 66, 10, 92, 140, 4, 134)
+	view("deer", 84, 6, 116, 106, 4, 130)
+	view("cart", 146, 8, 116, 160, 3, 131)
+	view("pond", -232, 14, -26, -340, 14, -90)
+end
+
+-- The draught
+local column = tags:GetTagged("Updraft")[1]
+character:PivotTo(CFrame.new(column.Position.X, Land.height(column.Position.X, column.Position.Z) + 5, column.Position.Z))
 shot = nil
-workspace:SetAttribute("BlueHour", false)
-ReplicatedStorage:WaitForChild("HurrySun"):FireServer()
-local function within(seconds, test)
-	local stop = os.clock() + seconds
-	while os.clock() < stop do if test() then return true end task.wait() end
-	return false
+local high = -math.huge
+local stop = os.clock() + 7
+while os.clock() < stop do high = math.max(high, root.Position.Y) RunService.Heartbeat:Wait() end
+check(high > column:GetAttribute("Top") - 8, string.format("the draught lifts to %.0f of %.0f", high, column:GetAttribute("Top")))
+
+-- The sleigh
+local sleigh = workspace:WaitForChild("Sleigh")
+local function board()
+	humanoid:Move(Vector3.zero)
+	character:PivotTo(CFrame.new(158, 14, 121)) task.wait(1.2)
+	local prompt = sleigh.Car6.Core:FindFirstChildWhichIsA("ProximityPrompt", true)
+	prompt:InputHoldBegin() task.wait(0.2) prompt:InputHoldEnd() task.wait(1)
+	return humanoid.SeatPart ~= nil and humanoid.SeatPart:IsDescendantOf(sleigh)
 end
-check(within(9, function() return workspace:GetAttribute("BlueHour") == true end), "the server's sun really sets")
-check(within(9, function() return workspace:GetAttribute("BlueHour") == false and workspace:GetAttribute("SunLevel") > 0.7 end), "and comes back up")
+local function title() return sleigh:GetAttribute("Title") or "" end
+local function away(spot) return flat(spot - root.Position) end
+local function walk(d, amount) humanoid:Move(if d.Magnitude > 0.6 then d.Unit * (amount or 1) else Vector3.zero) end
+
+local play = {}
+play["Silent Night"] = function(origin)
+	walk(if title() == "Walk" then Vector3.new(0, 0, -1) else Vector3.zero)
+	return CFrame.lookAt(root.Position + Vector3.new(9, 9, 17), root.Position + Vector3.new(0, 7, -40))
+end
+play["Thin Ice"] = function(origin)
+	local middle = (origin * CFrame.new(0, 0, -40)).Position
+	local d = flat(root.Position - middle)
+	if d.Magnitude < 1 then d = Vector3.zAxis end
+	local angle = math.atan2(d.Z, d.X) + 0.4
+	walk(away(middle + Vector3.new(math.cos(angle), 0, math.sin(angle)) * 42))
+	return CFrame.lookAt(middle + Vector3.new(58, 46, 70), middle)
+end
+local inside
+play["The Warm House"] = function(origin)
+	local place = workspace.Stops["The Warm House"]
+	local middle = (origin * CFrame.new(0, 0, -34)).Position
+	local word = string.match(title(), "^Find the (%a+)")
+	if word then
+		for i = 1, 6 do
+			local house = place["House" .. i]
+			if house.Sign.SurfaceGui.Word.Text == word then
+				local floor = house.Floor
+				local door = floor.CFrame * Vector3.new(0, 0, -15)
+				if inside ~= house then
+					-- Out to the middle first, then to the new door.
+					if flat(root.Position - middle).Magnitude > 34 and flat(root.Position - door).Magnitude > 5 and (inside or away(door).Magnitude > 26) then
+						walk(away(middle))
+					elseif flat(root.Position - floor.Position).Magnitude < 4 then
+						inside = house
+					elseif flat(root.Position - door).Magnitude < 5 or floor.CFrame:PointToObjectSpace(root.Position).Z > -13 and math.abs(floor.CFrame:PointToObjectSpace(root.Position).X) < 4 then
+						walk(away(floor.Position))
+					else
+						-- A lamp stands in the middle, so go round it.
+						local out = flat(root.Position - middle)
+						if out.Magnitude < 9 and away(door).Unit:Dot(-out.Unit) > 0 then
+							walk(away(door).Unit * 6 + Vector3.new(-out.Z, 0, out.X).Unit * 9)
+						else
+							walk(away(door))
+						end
+					end
+				else
+					walk(Vector3.zero)
+				end
+			end
+		end
+	else
+		walk(Vector3.zero)
+	end
+	return CFrame.lookAt(middle + Vector3.new(4, 62, 92), middle)
+end
+play["The Slope"] = function(origin)
+	local place = workspace.Stops["The Slope"]
+	local me = origin:PointToObjectSpace(root.Position)
+	local best, cost = me.X, math.huge
+	for x = -26, 26, 2 do
+		local c = math.abs(x - me.X) * 0.35 + math.abs(x) * 0.05
+		for _, ball in (place:FindFirstChild("Balls") and place.Balls:GetChildren() or {}) do
+			local p, v = origin:PointToObjectSpace(ball.Position), ball.AssemblyLinearVelocity
+			local ahead = me.Z - p.Z
+			if ahead > -6 and ahead < 90 then
+				local when = math.max(0, ahead) / (math.abs(v.Z) + 14)
+				local miss = math.abs(p.X + v.X * when - x) - ball.Size.X / 2 - 3
+				if miss < 0 then c += 30 * (1 - ahead / 110) end
+				-- Do not walk through the path of a close one.
+				if ahead < 30 and (p.X - me.X) * (p.X - x) < 0 then c += 25 end
+			end
+		end
+		if c < cost then best, cost = x, c end
+	end
+	local side = math.clamp((best - me.X) / 3, -1, 1)
+	walk(Vector3.new(side, 0, if math.abs(side) > 0.6 then -0.25 else -1))
+	return CFrame.lookAt(root.Position + Vector3.new(0, 17, 26), root.Position + Vector3.new(0, 2, -26))
+end
+local function lose(name)
+	walk(if name == "Silent Night" then Vector3.new(0, 0, -1) else Vector3.zero)
+	return CFrame.lookAt(root.Position + Vector3.new(9, 9, 17), root.Position)
+end
+
+local wins = 0
+local function ride(losing)
+	local aboard = board()
+	check(aboard, "hopping in with the prompt")
+	if not aboard then
+		print("[LastLight] stood at", root.Position, "same character", player.Character == character, "phase", sleigh:GetAttribute("Phase"))
+		return 0
+	end
+	local stops, loose, flown, seen = 0, 0, 0, {}
+	local deadline = os.clock() + 330
+	local begun, lastPhase, phaseAt = false, "", 0
+	while os.clock() < deadline do
+		RunService.RenderStepped:Wait()
+		local phase = sleigh:GetAttribute("Phase")
+		if phase ~= lastPhase then lastPhase, phaseAt = phase, os.clock() end
+		local since = os.clock() - phaseAt
+		if phase == "flying" then
+			begun = true
+			flown += 1
+			local seat = humanoid.SeatPart
+			if not seat or (seat.Position - root.Position).Magnitude > 5 then loose += 1 end
+			local at = sleigh.Car5.Core.CFrame
+			local lead = sleigh.Car1.Core.CFrame
+			shot = CFrame.lookAt(at.Position + at.RightVector * 34 + Vector3.new(0, 13, 0) + at.LookVector * 10, at.Position + at.LookVector * 14 + Vector3.new(0, 3, 0))
+			for _, moment in { 3, 7, 10.5, 17.5 } do
+				if stops == 0 and since > moment and not seen[moment] then seen[moment] = true print("[LastLight] SHOT flight") end
+			end
+		elseif phase == "stop" then
+			local name = sleigh:GetAttribute("Stop")
+			local index = ({ ["Silent Night"] = 1, ["Thin Ice"] = 2, ["The Warm House"] = 3, ["The Slope"] = 4 })[name]
+			local origin = CFrame.new(3600, 420, (index - 2.5) * 1700)
+			if not seen[phaseAt] then
+				seen[phaseAt] = true
+				stops += 1
+				inside = nil
+				local gifts = player:GetAttribute("Gifts") or 0
+				local mine = phaseAt
+				task.spawn(function()
+					while phaseAt == mine and sleigh:GetAttribute("Phase") == "stop" and title() ~= "Back to the sleigh" do task.wait(0.1) end
+					task.wait(0.3)
+					local won = (player:GetAttribute("Gifts") or 0) > gifts
+					if losing then
+						check(not won and humanoid.SeatPart ~= nil and humanoid.SeatPart:IsDescendantOf(sleigh), name .. ": lost, and put back in the sleigh")
+					else
+						if won then wins += 1 end
+						-- Snowballs can beat a good climber, so one lost climb is not a broken game.
+						if name == "The Slope" and not won then
+							print("[LastLight] note The Slope: rolled this time")
+						else
+							check(won, name .. ": survived")
+						end
+					end
+				end)
+			end
+			if humanoid.SeatPart then
+				humanoid:Move(Vector3.zero)
+				shot = CFrame.lookAt(root.Position + Vector3.new(12, 10, 18), root.Position)
+			elseif title() ~= "Back to the sleigh" and title() ~= name then
+				shot = (if losing then lose else play[name])(if losing then name else origin)
+			else
+				-- Onto the ice before it starts, otherwise wait.
+				walk(Vector3.zero)
+				shot = CFrame.lookAt(root.Position + Vector3.new(10, 9, 22), root.Position + Vector3.new(0, 5, -20))
+			end
+			for _, moment in { 2.5, 14, 24 } do
+				local key = name .. moment
+				if not losing and since > moment and not seen[key] then seen[key] = true print("[LastLight] SHOT " .. key) end
+			end
+		elseif phase == "waiting" and begun then
+			break
+		end
+	end
+	check(loose < flown * 0.02, string.format("stayed in the seat while flying (%d of %d frames loose)", loose, flown))
+	check(flat(root.Position - Vector3.new(120, 0, 130)).Magnitude < 60 and not humanoid.Sit, "came home and stood up")
+	return stops
+end
+if workspace:GetAttribute("Trips") ~= false then
+	local stops = ride(false)
+	if workspace:GetAttribute("OnlyStop") then check(wins >= 2, string.format("won %d of 4", wins)) end
+	check(stops == 4, "four stops on the first trip, got " .. stops)
+end
+if workspace:GetAttribute("Trips") ~= false and not workspace:GetAttribute("OnlyStop") then
+	workspace:SetAttribute("Losing", true)
+	ReplicatedStorage:WaitForChild("ShortTrip"):FireServer()
+	task.wait(0.5)
+	ride(true)
+end
+shot = nil
 ReplicatedStorage:WaitForChild("BotDone"):FireServer(string.format("%d ok, %d failed", passes, fails))

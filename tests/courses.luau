@@ -29,9 +29,7 @@ for c, course in Courses.List do
 			check(s.y - ground > 3, where .. string.format(" is only %.1f above the ground", s.y - ground))
 		end
 		check(math.sqrt(s.x ^ 2 + s.z ^ 2) < Config.PlayRadius - 40, where .. " is too near the wall")
-		if s.lift then
-			check(s.gap < Config.LiftRadius * 2 - 3, where .. " updraft does not fill the gap")
-		elseif i > 1 then
+		if i > 1 then
 			check(s.rise < Config.JumpHeight - 2, where .. " is too high")
 			local range = Config.WalkSpeed * (v + math.sqrt(v * v - 2 * Config.Gravity * s.rise)) / Config.Gravity
 			tightest = math.max(tightest, s.gap / range)
@@ -49,7 +47,17 @@ for c, course in Courses.List do
 	print(string.format("%-12s %2d steps, %d gold, %d blue, %d lanterns, ends %.0f above the grass at (%.0f, %.0f)",
 		course.name, #course.steps, colours.sun, colours.dusk, colours.lantern, last.y - Land.height(last.x, last.z), last.x, last.z))
 end
-check(Courses.LanternCount == 9 and #Config.Lines == 9, "nine lanterns, nine lines")
+check(Courses.LanternCount == #Config.Lines, "one line for each lantern")
+
+-- The sleigh and its carts need level ground.
+for x = 90, 180, 6 do
+	for z = 116, 144, 7 do
+		check(math.abs(Land.height(x, z) - Land.Station.y) < 0.6, string.format("the clearing is not level at %d, %d", x, z))
+	end
+end
+for _, fir in Land.Firs do
+	check(math.abs(fir[2] - Land.Station.z) > 20, string.format("a fir stands in the sleigh's way at %d, %d", fir[1], fir[2]))
+end
 
 local low, high = math.huge, -math.huge
 for x = -Config.PlayRadius, Config.PlayRadius, 10 do

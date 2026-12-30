@@ -18,6 +18,21 @@ if not workspace:FindFirstChild("World") then
 		require(game:GetService("ServerScriptService").Server.World).build()
 	end)
 	print("[LastLight] edit build", ok, problem)
+	local Land = require(game:GetService("ReplicatedStorage").Shared.Land)
+	local random, sum, worst, count = Random.new(3), 0, 0, 0
+	local only = RaycastParams.new()
+	only.FilterType = Enum.RaycastFilterType.Include
+	only.FilterDescendantsInstances = { workspace.Terrain }
+	for _ = 1, 3000 do
+		local x, z = random:NextNumber(-500, 500), random:NextNumber(-500, 500)
+		local h = Land.height(x, z)
+		local hit = workspace:Raycast(Vector3.new(x, 200, z), Vector3.new(0, -400, 0), only)
+		if hit and h > 2 and hit.Material ~= Enum.Material.Rock then
+			local off = hit.Position.Y - h
+			sum += off; count += 1; worst = math.max(worst, math.abs(off))
+		end
+	end
+	print(string.format("[LastLight] %s ground is %.2f off on average, %.2f at worst", if math.abs(sum / count) < 0.2 then "ok  " else "FAIL", sum / count, worst))
 	workspace.CurrentCamera.CFrame = CFrame.lookAt(Vector3.new(150, 48, 40), Vector3.new(-100, 14, 0))
 end
 
