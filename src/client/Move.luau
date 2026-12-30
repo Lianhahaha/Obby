@@ -1,5 +1,5 @@
 --!strict
--- Sprinting, updrafts, the kite, the swing and going back to a lantern.
+-- Running, the draught, gliding, the swing and going back to a lantern.
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -53,7 +53,7 @@ local function step(delta: number)
 		end
 	end
 
-	if jumpHeld and player:GetAttribute("Kite") and humanoid.FloorMaterial == Enum.Material.Air and velocity.Y < Config.GlideFall then
+	if jumpHeld and not player:GetAttribute("Riding") and humanoid.FloorMaterial == Enum.Material.Air and velocity.Y < Config.GlideFall then
 		local ahead = humanoid.MoveDirection * Config.GlideSpeed
 		local ease = math.min(1, delta * 2.5)
 		root.AssemblyLinearVelocity = Vector3.new(

@@ -1,5 +1,5 @@
 --!strict
--- The main mechanic: gold stones are real while you look toward the sun, blue ones while you look away.
+-- The main mechanic: gold stones are real while you look toward the glow in the west, blue ones while you look away.
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -11,7 +11,7 @@ local FADE = TweenInfo.new(0.22, Enum.EasingStyle.Sine)
 local stones: { [Model]: boolean } = {} -- the state each stone is currently shown in
 
 local function real(kind: string): boolean
-	return workspace:GetAttribute("BlueHour") == true or (kind == "sun") == Look.Toward
+	return (kind == "sun") == Look.Toward
 end
 
 local function show(model: Model)
@@ -50,7 +50,7 @@ function Look.run()
 		if flat.Magnitude < 0.01 then
 			return -- looking straight up or down keeps the last answer
 		end
-		local toward = -flat.Unit.X -- the sun sets toward -X
+		local toward = -flat.Unit.X -- the glow is toward -X
 		local now = if toward > Config.LookSwitch then true elseif toward < -Config.LookSwitch then false else Look.Toward
 		if now ~= Look.Toward then
 			Look.Toward = now
@@ -61,7 +61,6 @@ function Look.run()
 	CollectionService:GetInstanceAddedSignal("LightStone"):Connect(function(model)
 		task.defer(show, model :: Model)
 	end)
-	workspace:GetAttributeChangedSignal("BlueHour"):Connect(showAll)
 	showAll()
 end
 
