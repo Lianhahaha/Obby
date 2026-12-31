@@ -1,6 +1,6 @@
 # Last Light: game plan
 
-A place to sit with people before the sun comes up. It is always five in the morning: pale blue, a little mist, birds, a few flakes of snow in the air and none on the ground.
+A place to sit with people while the sky burns. The clouds are coral, orange and gold with dusty blue between them, and the last sun lies flat over the grass. The land is flat to the horizon, with small hills no higher than about four people. A few flakes hang in the air and none lie on the ground.
 When somebody wants to play, there is a sleigh waiting under the Christmas lights.
 "Last Light" is a working title.
 
@@ -10,7 +10,8 @@ When somebody wants to play, there is a sleigh waiting under the Christmas light
   Its lights belong to everybody: each gift won on the sleigh lights another one.
 - **Places to talk.** A campfire with log seats, benches in pairs, a swing, a pond. Seats face each other.
 - **Wind.** A draught at the roots lifts you to the crown. Hold jump in the air to glide down.
-- **The woods.** About 1,300 pines, oaks and birches round the open middle, and twelve giants among them.
+- **The woods.** One forest of about 1,400 pines, oaks and birches with eleven giants, north of the wires. A lit path leads to a glade with benches. Everywhere else is open grass.
+- **Weight.** Grass bends under feet, bushes give way, trees sway in travelling gusts and shake when somebody runs into them.
 - **The old gate.** An ancient stone arch with glowing runes. It is the only way to the obby, which lies
   in a violet dusk of its own. Gold stones hold while you look at the glow in the west, blue while you look away.
 

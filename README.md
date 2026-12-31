@@ -1,6 +1,6 @@
 # Last Light
 
-A Roblox place to sit around in in the blue hour before sunrise. Talk by the fire, swing under a world tree, ride warm air
+A Roblox place to sit around in under a burning orange and coral sky. Talk by the fire, swing under a world tree, ride warm air
 up to its crown and glide down. When you want a game, walk to the Christmas lights and hop in Santa's sleigh.
 
 ## The sleigh
@@ -44,16 +44,17 @@ To see it while editing, copy `build/LastLightDev.rbxm` into Studio's plugins fo
 | File | What it decides |
 |---|---|
 | `src/shared/Config.luau` | Speeds, waiting times, sounds and lines of text |
-| `src/shared/Land.luau` | The shape of the hills, pond and paths |
+| `src/shared/Land.luau` | The flat land, its small hills, the pond, the paths and where the forest stands |
 | `src/shared/Flight.luau` | The route the sleigh flies |
 | `src/shared/Courses.luau` | The course behind the gate, "The Way Out" |
-| `src/server/World.luau`, `Trees.luau`, `Forest.luau` | The field, the giant trees and the 1,300 trees of the woods |
+| `src/server/World.luau`, `Trees.luau`, `Forest.luau` | The field, the giant trees and the one forest of about 1,400 trees |
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
 | `src/server/SleighModel.luau` | Reindeer, sleigh and carts |
 | `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
 | `src/server/Stops/` | One file for each mini game |
-| `src/client/Sky.luau` | The colours of the morning, of the stops and of the place behind the gate |
+| `src/client/Nature.luau` | Spring physics: grass bends under feet, trees sway, shake when hit and lose leaves |
+| `src/client/Sky.luau` | The burning sky, the colours of the stops and of the place behind the gate |
 | `src/client/Hud.luau` | Everything written on the screen |
 
 To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `Trip.luau`.
@@ -66,3 +67,4 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 ## Outside code
 
 [WindShake](https://github.com/boatbomber/WindShake) by boatbomber, MIT licence, in `vendor/WindShake`.
+The sky is a free skybox from the Roblox Creator Store (images 2673270998 to 2673271813).
