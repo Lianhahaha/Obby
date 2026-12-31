@@ -347,48 +347,67 @@ local function draught(parent: Instance)
 	dust.Parent = mouth
 end
 
--- Woods: thin near the middle, thick toward the hills, open wherever people gather.
+-- One forest, thick right up to its border. The rest of the land has no trees.
 local function woods(parent: Instance)
 	local folder = Instance.new("Folder")
 	folder.Name = "Woods"
 	folder.Parent = parent
 	local random = Random.new(64)
-	local grown: { Vector3 } = {}
-	for _ = 1, 26000 do
-		if #grown >= 1300 then
-			break
-		end
-		local a, d = random:NextNumber(0, math.pi * 2), math.sqrt(random:NextNumber()) * 640
-		local x, z = math.cos(a) * d, math.sin(a) * d
-		local clear = Land.clear(x, z)
-		-- Clumps come from noise, so there are glades between them.
-		local thick = 0.7 + math.noise(x / 95, z / 95, 12.4) * 0.9 + math.clamp((d - 190) / 260, -0.25, 0.75)
-		if clear > 0 and random:NextNumber() < thick then
-			local room = 11.5 - math.clamp((d - 200) / 60, 0, 3)
-			local free = true
-			for _, other in grown do
-				if math.abs(other.X - x) < room and math.abs(other.Z - z) < room then
-					free = false
-					break
-				end
-			end
-			if free then
-				local at = ground(x, z)
-				table.insert(grown, at)
-				Forest.any(folder, at, random)
-				if #grown % 60 == 0 then
-					task.wait()
-				end
-				if random:NextNumber() < 0.3 then
-					local bx, bz = x + random:NextNumber(-9, 9), z + random:NextNumber(-9, 9)
-					if Land.clear(bx, bz) > -4 then
-						Forest.plant(folder, "bush", ground(bx, bz), random:NextNumber(0.7, 1.4), random)
+	local ROOM = 8.6
+	local W = Land.Wood
+	local cells: { [string]: { Vector3 } } = {} -- so a new tree only looks at its neighbours
+	local grown = 0
+	local function free(x: number, z: number): boolean
+		local i, k = x // ROOM, z // ROOM
+		for a = i - 1, i + 1 do
+			for b = k - 1, k + 1 do
+				for _, other in cells[a .. " " .. b] or {} do
+					if (other - Vector3.new(x, 0, z)).Magnitude < ROOM then
+						return false
 					end
 				end
 			end
 		end
+		return true
 	end
-	folder:SetAttribute("Trees", #grown)
+	for _ = 1, 24000 do
+		if grown >= 1400 then
+			break
+		end
+		local x, z = W.x + random:NextNumber(-1.2, 1.2) * W.rx, W.z + random:NextNumber(-1.2, 1.2) * W.rz
+		if x * x + z * z < (Config.PlayRadius - 14) ^ 2 and Land.wood(x, z) > 0 and Land.clear(x, z) > 0 and free(x, z) then
+			grown += 1
+			local key = (x // ROOM) .. " " .. (z // ROOM)
+			cells[key] = cells[key] or {}
+			table.insert(cells[key], Vector3.new(x, 0, z))
+			Forest.any(folder, ground(x, z), random)
+			if grown % 60 == 0 then
+				task.wait()
+			end
+			if random:NextNumber() < 0.35 then
+				local bx, bz = x + random:NextNumber(-7, 7), z + random:NextNumber(-7, 7)
+				if Land.clear(bx, bz) > -4 then
+					Forest.plant(folder, "bush", ground(bx, bz), random:NextNumber(0.7, 1.4), random)
+				end
+			end
+		end
+	end
+	folder:SetAttribute("Trees", grown)
+end
+
+-- The land goes on level to where the air hides it, so no edge and no mountains can be seen.
+local function plain()
+	local wide = Config.HalfSize * 2
+	for i = -1, 1 do
+		for k = -1, 1 do
+			if i ~= 0 or k ~= 0 then
+				-- Terrain draws 2 studs above what is filled, the same as in terrain().
+				local top = Land.Level - 2
+				workspace.Terrain:FillBlock(CFrame.new(i * wide, top / 2, k * wide), Vector3.new(wide, top, wide), Enum.Material.Grass)
+				task.wait()
+			end
+		end
+	end
 end
 
 -- Beyond the gate: a hollow under a violet dusk, with the light stones, old trees and broken pillars.
@@ -480,7 +499,7 @@ function World.build(): Folder
 	end
 
 	Trees.grow(props, Land.Tree.x, Land.Tree.z, { height = 185, trunk = 15, strands = 7, leaves = 30, seed = 5, lights = 72, veins = true })
-	for i, spot in { { -330, 130, 92 }, { -20, -330, 100 }, { 250, 10, 74 }, { 300, 250, 96 }, { -400, -230, 88 }, { 40, 270, 80 }, { 215, -230, 90 }, { -250, -250, 84 }, { 420, 80, 92 }, { -160, 260, 96 }, { 110, -120, 78 }, { -470, 60, 88 } } do
+	for i, spot in Land.Giants do
 		Trees.grow(props, spot[1], spot[2], { height = spot[3], trunk = spot[3] * 0.062, strands = 4, leaves = 11, seed = 40 + i })
 	end
 
@@ -490,7 +509,7 @@ function World.build(): Folder
 	end
 	swing(props, west(-72, -34))
 	-- Benches come in pairs that face each other.
-	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -118, 78 } } do
+	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -118, 78 }, { Land.Glade.x - 12, Land.Glade.z - 5 }, { Land.Glade.x + 12, Land.Glade.z - 5 } } do
 		local a, c = ground(spot[1], spot[2]), ground(spot[1], spot[2] + 9)
 		bench(props, CFrame.lookAt(a, Vector3.new(c.X, a.Y, c.Z)))
 		bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))
@@ -507,6 +526,7 @@ function World.build(): Folder
 	sign(props, ground(44, -58), Vector3.new(56, 0, -34), "The old gate", "Something is still on the other side.")
 	realm(world, start, last, CFrame.lookAt(gate + Vector3.new(3.4, 4, 9), gate + Vector3.new(12, 4, 32)))
 	woods(world)
+	plain()
 	poles(props)
 
 	local spawnPoint = Instance.new("SpawnLocation")

@@ -24,7 +24,7 @@ local riders: { [Player]: Rider } = {}
 local tellOne: RemoteEvent
 
 local function origin(index: number): CFrame
-	return CFrame.new(3600, 420, (index - 2.5) * 1700)
+	return CFrame.new(12000, 420, (index - 2.5) * 1700)
 end
 
 local function dockAt(index: number): CFrame

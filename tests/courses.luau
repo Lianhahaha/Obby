@@ -72,6 +72,18 @@ for x = -Config.PlayRadius, Config.PlayRadius, 10 do
 		end
 	end
 end
+check(high - Land.Level < 20, string.format("a hill is %.1f studs high, more than four people", high - Land.Level))
+for x = -600, 600, 10 do
+	for z = -600, 600, 10 do
+		if Land.wood(x, z) > 0 then
+			check(z < -165, string.format("the woods reach out to %d, %d", x, z))
+		end
+	end
+end
+for _, g in Land.Giants do
+	check(Land.wood(g[1], g[2]) > 0, string.format("a giant stands outside the woods at %d, %d", g[1], g[2]))
+	check(Land.pathDistance(g[1], g[2]) > g[3] * 0.17 + 3, string.format("a giant stands on the path at %d, %d", g[1], g[2]))
+end
 print(string.format("land from %.1f to %.1f studs; hardest jump uses %.0f%% of walking reach", low, high, tightest * 100))
 print(string.format("%d checks, %d failed", checks, failures))
 if failures > 0 then process.exit(1) end
