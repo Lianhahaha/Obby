@@ -10,6 +10,7 @@ local Land = require(Shared.Land)
 
 local Build = require(script.Parent.Build)
 local Trees = require(script.Parent.Trees)
+local WorldTree = require(script.Parent.WorldTree)
 local Christmas = require(script.Parent.Christmas)
 local Forest = require(script.Parent.Forest)
 local Portals = require(script.Parent.Portals)
@@ -330,7 +331,7 @@ end
 
 -- Warm air between the roots carries you up to the crown.
 local function draught(parent: Instance)
-	local x, z = Land.Tree.x + 58, Land.Tree.z - 34
+	local x, z = Land.Tree.x + 96, Land.Tree.z - 86 -- outside the great crown
 	local low = Land.height(x, z)
 	local top = low + 118
 	local column = part(parent, "Updraft", Vector3.new(top + 6 - low, Config.LiftRadius * 2, Config.LiftRadius * 2),
@@ -557,7 +558,7 @@ function World.build(): Folder
 		course(world, data, i)
 	end
 
-	Trees.grow(props, Land.Tree.x, Land.Tree.z, { height = 185, trunk = 15, strands = 7, leaves = 1, seed = 5, lights = 72, veins = true })
+	WorldTree.build(props, Land.Tree.x, Land.Tree.z)
 	for i, spot in Land.Giants do
 		local redwood = i % 2 == 0
 		Forest.tree(props, if redwood then "RedwoodFull" else "BeechGiant", ground(spot[1], spot[2]), spot[3] * (if redwood then 1.5 else 1.05), Random.new(40 + i))

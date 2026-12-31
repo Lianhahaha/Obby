@@ -92,7 +92,7 @@ end
 -- ── Trees ───────────────────────────────────────────────────────────────────
 type Piece = { part: BasePart, from: CFrame, beat: number }
 type Tree = {
-	model: Model, x: number, y: number, z: number, tall: number, bush: boolean, wide: number, give: number,
+	model: Model, x: number, y: number, z: number, tall: number, bush: boolean, hang: boolean, wide: number, give: number,
 	pieces: { Piece }?, color: Color3,
 	lx: number, lz: number, vx: number, vz: number, -- how far it leans, and how fast that changes
 	stiff: number, drag: number, hit: number, last: number, seen: number,
@@ -110,12 +110,14 @@ local function add(item: Instance)
 	local tall = (model:GetAttribute("Tall") or 30) :: number
 	local kind = model:GetAttribute("Kind")
 	local bush = kind == "bush"
+	local hang = kind == "hang" -- a lamp on a cord: a pendulum
+	bush = bush or hang
 	-- Tall trees swing slowly, bushes quickly.
-	local beat = if bush then 9 else 2.2 * math.sqrt(34 / tall)
+	local beat = if hang then math.sqrt(34 / tall) elseif bush then 9 else 2.2 * math.sqrt(34 / tall)
 	local tree: Tree = {
-		model = model, x = p.X, y = p.Y, z = p.Z, tall = tall, bush = bush, wide = (model:GetAttribute("Trunk") or 0) :: number, give = math.min(1, 34 / tall),
+		model = model, x = p.X, y = p.Y, z = p.Z, tall = tall, bush = bush, hang = hang, wide = (model:GetAttribute("Trunk") or 0) :: number, give = math.min(1, 34 / tall),
 		pieces = nil, color = (model:GetAttribute("Leaf") or Color3.fromRGB(98, 112, 54)) :: Color3,
-		lx = 0, lz = 0, vx = 0, vz = 0, stiff = beat * beat, drag = beat * (if bush then 0.45 else 0.3), hit = 0, last = 0, seen = 0,
+		lx = 0, lz = 0, vx = 0, vz = 0, stiff = beat * beat, drag = beat * (if hang then 0.16 elseif bush then 0.45 else 0.3), hit = 0, last = 0, seen = 0,
 	}
 	local k = key(p.X, p.Z)
 	grid[k] = grid[k] or {}
@@ -149,7 +151,7 @@ end
 
 local parts: { BasePart } = {}
 local frames: { CFrame } = {}
-local MOST = 260 -- pieces moved in one frame, set again every frame
+local MOST = 420 -- pieces moved in one frame, set again every frame
 local FAR = 190
 
 local function swing(tree: Tree, dt: number, now: number)
@@ -190,7 +192,7 @@ end
 
 local function pose(tree: Tree, now: number)
 	-- It turns about its own foot, so trunk and leaves never come apart.
-	local much = if tree.bush then 1 else 0.55
+	local much = if tree.hang then -1 elseif tree.bush then 1 else 0.55 -- what hangs swings from its top
 	local rx, rz = tree.lz * much, -tree.lx * much
 	local foot = CFrame.new(tree.x, tree.y, tree.z)
 	-- Leaves tremble more when the tree itself is moving.
@@ -241,8 +243,8 @@ end
 -- ── Grass ───────────────────────────────────────────────────────────────────
 -- A carpet of tufts follows you. Each one always grows in the same spot, so walking back finds it again.
 type Tuft = { part: BasePart, middle: Vector3, i: number, k: number, x: number, y: number, z: number, turn: CFrame, there: boolean, fresh: boolean, lx: number, lz: number, vx: number, vz: number }
-local STEP = 1.9
-local SPAN = 27 -- tufts across
+local STEP = 1.6
+local SPAN = 35 -- tufts across
 local tufts: { Tuft } = {}
 
 local function dice(i: number, k: number, n: number): number
@@ -341,7 +343,7 @@ local function grass(focus: Vector3, ahead: Vector3, dt: number, now: number)
 			end
 			-- Toward the border the tufts sit deeper, so none of them pops up.
 			local far = math.max(math.abs(t.x - focus.X), math.abs(t.z - focus.Z)) / edge
-			local sink = math.max(0, far - 0.62) / 0.38 * 2.4
+			local sink = math.max(0, far - 0.62) / 0.38 * 3.2
 			local bent = if size > 1e-3 then CFrame.fromAxisAngle(Vector3.new(t.lz / size, 0, -t.lx / size), size) else CFrame.identity
 			table.insert(parts, t.part)
 			table.insert(frames, CFrame.new(t.x, t.y - sink, t.z) * bent * t.turn * CFrame.new(t.middle))
@@ -375,7 +377,7 @@ function Nature.run()
 			grass(focus, camera.LookVector, dt, now)
 		end
 		local count = #parts
-		MOST = 260 + count
+		MOST = 420 + count
 		trees(camera, now)
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 

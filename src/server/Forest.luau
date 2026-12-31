@@ -126,6 +126,25 @@ function Forest.crown(parent: Instance, at: Vector3, across: number, random: Ran
 	m.Parent = parent
 end
 
+-- Leaves for one twig of the great tree. Three scans in many shades and sizes, so no two boughs look alike.
+local SPRAYS = { "Broadleaf", "Beech", "BeechSlim" }
+function Forest.spray(parent: Instance, at: Vector3, across: number, random: Random)
+	local from = (Models:FindFirstChild(SPRAYS[random:NextInteger(1, #SPRAYS)]) :: Model):FindFirstChild("Leaves") :: MeshPart
+	local p = from:Clone()
+	local most = math.max(from.Size.X, from.Size.Z)
+	p.Size = from.Size * (across / most) * V(1, math.min(1, 0.7 * most / from.Size.Y), 1)
+	p.CFrame = CFrame.new(at) * CFrame.Angles(random:NextNumber(-0.4, 0.4), random:NextNumber(0, 6.28), random:NextNumber(-0.4, 0.4))
+	p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+	local skin = p:FindFirstChildOfClass("SurfaceAppearance") :: any
+	-- Young leaves outside are yellower, and here and there one bough has turned early.
+	local shade = Color3.fromRGB(206, 226, 136):Lerp(Color3.fromRGB(150, 188, 108), random:NextNumber())
+	if random:NextNumber() < 0.12 then
+		shade = shade:Lerp(Color3.fromRGB(255, 190, 96), 0.7)
+	end
+	skin.Color = shade
+	p.Parent = parent
+end
+
 -- Pieces cut once into one solid shape, then copied everywhere.
 local function joined(pieces: { BasePart }): PartOperation
 	local first = table.remove(pieces, 1) :: BasePart
@@ -153,10 +172,10 @@ function Forest.tufts()
 	for kind = 1, 4 do
 		local random = Random.new(700 + kind)
 		local pieces: { BasePart } = {}
-		for i = 1, 20 do
+		for i = 1, 26 do
 			local a = i * 2.39996
-			local r = math.sqrt(i / 20)
-			local tall = random:NextNumber(1.6, 2.7) * (1.1 - r * 0.4)
+			local r = math.sqrt(i / 26)
+			local tall = random:NextNumber(2.2, 3.7) * (1.1 - r * 0.4)
 			local lean = math.rad(6 + r * random:NextNumber(14, 34))
 			local w = Instance.new("WedgePart")
 			w.Anchored = true

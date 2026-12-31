@@ -50,7 +50,7 @@ Land.Paths = {
 	{ { 70, 0 }, { 45, -35 }, { 32, -60 } },
 	{ { 70, 0 }, { 98, 48 }, { 122, 96 } },
 	{ { 70, 0 }, { 10, 30 }, { -50, 52 } },
-	{ { -74, 56 }, { -100, 44 }, { -112, 36 } },
+	{ { -74, 56 }, { -92, 48 }, { -105, 41 } },
 	{ { -186, -4 }, { -225, -30 }, { -268, -50 } },
 	{ { 45, -35 }, { 74, -92 }, { 62, -160 }, { 22, -228 }, { -14, -300 }, { -30, -376 } }, -- into the woods
 }
@@ -109,7 +109,7 @@ function Land.clear(x: number, z: number): number
 	local best = math.min(
 		Land.pathDistance(x, z) - 14, from(Land.Spawn.x, Land.Spawn.z, 34), from(Land.Fire.x, Land.Fire.z, 30),
 		from(Land.Tree.x, Land.Tree.z, 78), from(Land.Pond.x, Land.Pond.z, 74), from(Land.Station.x, Land.Station.z, 74),
-		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(-92, -14, 16)
+		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(-54, -66, 16)
 	)
 	best = math.min(best, from(Land.Glade.x, Land.Glade.z, Land.Glade.r))
 	for _, giant in Land.Giants do
