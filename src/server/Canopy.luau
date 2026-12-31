@@ -74,7 +74,7 @@ function Canopy.build(tree: Instance, base: Vector3, bark: Bark)
 	local function leaf(m: Instance, at: Vector3, across: number, room: number?, out: Vector3?): boolean
 		if not free(at, room or across * 0.22) then
 			return false
-			end
+		end
 		if not out and not free(at - V(0, across * 0.42, 0), 0) then
 			return false -- its underside would hang into a room
 		end
