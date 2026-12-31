@@ -26,7 +26,7 @@ export type Level = {
 	blur: boolean, -- depth of field and sun rays
 }
 local LEVELS: { [number]: Level } = {
-	[0] = { tufts = 7, sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 55, 90, 140, 230 }, bloom = 16, bough = 34, wood = 70, arbor = 55, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
+	[0] = { tufts = 7, sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 55, 80, 110, 160 }, bloom = 14, bough = 28, wood = 45, arbor = 45, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
 	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, arbor = 90, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
 	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, arbor = 140, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
 	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },

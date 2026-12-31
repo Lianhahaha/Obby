@@ -40,8 +40,11 @@ for _, n in Land.Nooks do
 	human:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
 	local sat = 0
 	for _, s in seats do
-		human.Sit = false task.wait(0.2) s:Sit(human)
-		local stop = os.clock() + 1.5 while s.Occupant ~= human and os.clock() < stop do task.wait() end
+		for _ = 1, 4 do -- a body that has just got up refuses the next seat for a moment
+			human.Sit = false task.wait(0.35) s:Sit(human)
+			local stop = os.clock() + 0.6 while s.Occupant ~= human and os.clock() < stop do task.wait() end
+			if s.Occupant == human then break end
+		end
 		if s.Occupant == human then sat += 1 end
 	end
 	human.Sit = false task.wait(0.3)

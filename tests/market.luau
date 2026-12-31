@@ -5,11 +5,20 @@ local Market = require("../src/shared/Market")
 local Four = require("../src/shared/FourRules")
 local Land = require("../src/shared/Land")
 local Plan = require("../src/shared/TreePlan")
+local Options = require("../src/shared/Options")
 local checks, failures = 0, 0
 local function check(ok, message)
 	checks += 1
 	if not ok then failures += 1 print("FAIL " .. message) end
 end
+
+-- The settings: every default is one of the choices, every choice has a word, and nothing else gets through.
+for _, o in Options.List do
+	check(Options.fits(o.id, o.start), o.id .. " starts on a choice it has")
+	check(#o.values == #o.words, o.id .. " has a word for every choice")
+	check(not Options.fits(o.id, "nonsense") and not Options.fits(o.id, nil) and not Options.fits(o.id, 1), o.id .. " refuses nonsense")
+end
+check(not Options.fits("nobody", "on") and not Options.fits({}, "on"), "an unknown setting is refused")
 
 -- Lines in all four directions, across every start.
 for _, d in { { 1, 0 }, { 0, 1 }, { 1, 1 }, { 1, -1 } } do

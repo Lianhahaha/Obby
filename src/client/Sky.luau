@@ -53,7 +53,7 @@ function Sky.run()
 	-- The burning sky is a photograph all the way round. Beyond the gate the plain Roblox sky takes over.
 	local GLOW, AMBIENT = Lighting.ColorShift_Top, Lighting.Ambient
 	local LEAFY = Color3.fromRGB(238, 214, 146)
-	local UNDER = Color3.fromRGB(204, 200, 176) -- light that has come through leaves
+	local UNDER = Color3.fromRGB(236, 232, 204) -- light that has come through leaves
 	local fire: { [string]: string }, NIGHT: { [string]: string } = {}, {}
 	for _, side in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
 		fire["Skybox" .. side] = (heaven :: any)["Skybox" .. side]
@@ -205,9 +205,9 @@ function Sky.run()
 		air.Haze = number("haze") + mist * 0.25
 		air.Color = color("air"):Lerp(LEAFY, mist * 0.8)
 		air.Decay = color("decay"):Lerp(LEAFY, mist * 0.6)
-		Lighting.ExposureCompensation = number("exposure") + shade * 0.88
-		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.8)
-		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.6)
+		Lighting.ExposureCompensation = number("exposure") + shade * (if Lighting.GlobalShadows then 0.88 else 0.2) -- without shadows the sun shines through the leaves
+		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.95)
+		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.7)
 		grade.TintColor = color("tint")
 		fireflies.Enabled = not gone
 		-- No flakes inside the library.
