@@ -6,7 +6,6 @@ local RunService = game:GetService("RunService")
 local Wings = {}
 
 local Ease = require(script.Parent.Ease)
-local Settings = require(script.Parent.Settings)
 local COUNT, NEAR = 14, 70
 local COLORS = {
 	{ Color3.fromRGB(232, 128, 44), Color3.fromRGB(56, 34, 24) }, { Color3.fromRGB(246, 226, 160), Color3.fromRGB(150, 120, 60) },
@@ -82,12 +81,6 @@ function Wings.run()
 		end
 	end)
 
-	local most = 0
-	local function count()
-		most = if Settings.get("wings") == "off" then 0 else Ease.Now.wings
-	end
-	Settings.watch("wings", count)
-	Ease.Changed.Event:Connect(count)
 	local moved, frames = {} :: { BasePart }, {} :: { CFrame }
 	RunService.RenderStepped:Connect(function()
 		if Ease.Indoors then
@@ -99,7 +92,7 @@ function Wings.run()
 		table.clear(moved)
 		table.clear(frames)
 		for i, f in flies do
-			if i > most then
+			if i > Ease.Now.wings then
 				if f.at.Y > -400 then
 					f.at = Vector3.new(0, -500, 0)
 					for _, p in f.parts do

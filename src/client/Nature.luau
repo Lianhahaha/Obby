@@ -10,7 +10,7 @@ local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 
 local Crowd = require(script.Parent.Crowd)
 local Ease = require(script.Parent.Ease)
-local Settings = require(script.Parent.Settings)
+local GuiService = game:GetService("GuiService")
 
 local Nature = {}
 
@@ -434,9 +434,9 @@ function Nature.run()
 		end
 	end)
 
-	local still = false -- some would rather have a calm picture, or a faster one
-	Settings.watch("sway", function(value)
-		still = value == "off"
+	local still = GuiService.ReducedMotionEnabled -- "Reduce motion" in the Roblox menu
+	GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(function()
+		still = GuiService.ReducedMotionEnabled
 	end)
 	local nextLeaf = 0
 	local lying = true -- whether the carpet of grass is out

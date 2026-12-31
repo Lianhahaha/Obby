@@ -94,9 +94,8 @@ each other (`src/server/People.luau`), so nobody is ever stuck in a doorway or o
 
 To try a level out while playing, set the attribute `EaseWish` on Workspace to 0, 1, 2 or 3.
 
-**Settings** (the button under the stamp book) let everybody choose: graphics (auto, potato, low, medium, high), music,
-other sounds, whether trees and grass move, and whether fairies and butterflies fly. `src/shared/Options.luau` lists the
-choices, `src/client/Settings.luau` applies them, and `Progress.luau` saves them with the rest.
+The game has no settings of its own. It follows the Roblox menu: **Graphics Quality** 1-2 is potato, 3-4 low, 5-7 medium, 8-10
+high, Automatic lets the game decide; **Volume** works as everywhere, and **Reduce motion** keeps trees and grass still.
 
 ## Open it
 
@@ -147,7 +146,6 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
 | `src/server/Workshop.luau` | The boarding platform, Santa's workshop, the nutcrackers and the fire |
 | `src/server/Nooks.luau` | The five places to rest beside the forest path |
-| `src/shared/Options.luau`, `src/client/Settings.luau` | The settings |
 | `src/server/Woodland.luau` | The forest gate, the fallen giant, the wayside and the glade |
 | `src/client/Crowd.luau`, `src/server/People.luau` | Many players in one place |
 | `src/server/SleighModel.luau` | Harness, sleigh, sledges |
@@ -173,7 +171,6 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
 - `dev/bot/Woods.luau` walks the forest path, the glade, all nooks (and sits on every seat in them), the clearing and the workshop.
 - `dev/bot/Headroom.luau` (on the server) checks that no leaf in the forest hangs at head height.
-- `dev/bot/settings.sh` makes every choice of the settings and looks at what it does.
 - `dev/bot/Court.luau` sits in every chair of the fairy court and waits for the fairies.
 - `dev/bot/Crowd.luau` puts 30 moving avatars in one place to measure how smooth a full server is. It checks nothing by itself.
 

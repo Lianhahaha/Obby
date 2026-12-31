@@ -1,12 +1,11 @@
 --!strict
 -- Keeps the game light. Phones start one step down, and any device that stutters steps down by itself, unless its player
--- has chosen a level in the settings (Settings.luau). Level 0 is for phones that can hardly run it at all.
+-- has set "Graphics Quality" in the Roblox menu: the game then follows that. Level 0 is for phones that can hardly run it at all.
 -- What is small and far away is not drawn: nobody can see a cup from 60 studs, but it costs as much as a house.
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local Settings = require(script.Parent.Settings)
 local player = game:GetService("Players").LocalPlayer
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Land = require(Shared.Land)
@@ -31,7 +30,7 @@ local LEVELS: { [number]: Level } = {
 	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, arbor = 140, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
 	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
 }
-local Ease = { Level = 3, Now = LEVELS[3], Fps = 60, Indoors = false, Changed = Instance.new("BindableEvent") }
+local Ease = { Level = 3, Now = LEVELS[3], Indoors = false, Changed = Instance.new("BindableEvent") }
 
 local CELL, FLOOR = 32, 44
 -- One size in one cell of space: shown and hidden together.
@@ -222,11 +221,23 @@ end
 
 function Ease.run()
 	local phone = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
-	local own = if phone then 2 else 3 -- where "Auto" is now
+	local own = if phone then 2 else 3 -- the level while the Roblox menu says "Automatic"
+	local menu: number? = nil
 	local function choose()
-		settle((workspace:GetAttribute("EaseWish") or tonumber(Settings.get("graphics")) or own) :: number)
+		local level = (workspace:GetAttribute("EaseWish") or menu or own) :: number
+		if level ~= Ease.Level or not workspace:GetAttribute("Ease") then
+			settle(level)
+		end
 	end
-	Settings.watch("graphics", choose)
+	-- Graphics Quality has ten steps; Automatic counts as zero.
+	local native = UserSettings():GetService("UserGameSettings")
+	local function read()
+		local step = native.SavedQualityLevel.Value
+		menu = if step == 0 then nil elseif step <= 2 then 0 elseif step <= 4 then 1 elseif step <= 7 then 2 else 3
+		choose()
+	end
+	read()
+	native:GetPropertyChangedSignal("SavedQualityLevel"):Connect(read)
 	workspace:GetAttributeChangedSignal("EaseWish"):Connect(choose) -- for trying a level out
 
 	local world = workspace:WaitForChild("World")
@@ -271,10 +282,10 @@ function Ease.run()
 		frames += 1
 		local now = os.clock()
 		if now - since > 3 then
-			Ease.Fps = frames / (now - since)
-			slow = if Ease.Fps < 15 then slow + 3 elseif Ease.Fps < 26 then slow + 1 else 0
+			local fps = frames / (now - since)
+			slow = if fps < 15 then slow + 3 elseif fps < 26 then slow + 1 else 0
 			frames, since = 0, now
-			if slow >= 3 and own > 0 and Settings.get("graphics") == "auto" and not workspace:GetAttribute("EaseWish") and player:GetAttribute("Known") then
+			if slow >= 3 and own > 0 and not menu and not workspace:GetAttribute("EaseWish") and player:GetAttribute("Known") then
 				slow = 0
 				own -= 1
 				choose()

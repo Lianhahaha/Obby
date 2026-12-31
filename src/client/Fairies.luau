@@ -4,7 +4,6 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Ease = require(script.Parent.Ease)
-local Settings = require(script.Parent.Settings)
 
 local Fairies = {}
 local COUNT, NEAR = { [0] = 1, 3, 6, 11 }, 95 -- how many on each level of detail
@@ -82,7 +81,7 @@ function Fairies.run()
 
 	local all: { Fairy } = {}
 	local function count()
-		local most = if Settings.get("wings") == "off" then 0 else COUNT[Ease.Level]
+		local most = COUNT[Ease.Level]
 		while #all > most do
 			for _, p in (table.remove(all) :: Fairy).parts do
 				p:Destroy()
@@ -92,7 +91,7 @@ function Fairies.run()
 			table.insert(all, born(#all + 1))
 		end
 	end
-	Settings.watch("wings", count)
+	count()
 	Ease.Changed.Event:Connect(count)
 
 	-- Twice a second: which homes are near, and how many sit round the well.

@@ -6,10 +6,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Market = require(ReplicatedStorage:WaitForChild("Shared").Market)
-local Options = require(ReplicatedStorage.Shared.Options)
-local Ease = require(script.Parent.Ease)
 local Hud = require(script.Parent.Hud)
-local Settings = require(script.Parent.Settings)
 
 local Pocket = {}
 local player = Players.LocalPlayer
@@ -81,9 +78,6 @@ function Pocket.run()
 	pill.Parent = side
 	local book = button(side, 118, "")
 	book.BackgroundColor3, book.BackgroundTransparency, book.TextSize = NIGHT, 0.25, 15
-	local gear = button(side, 118, "Settings")
-	gear.Name, gear.LayoutOrder = "Settings", 3
-	gear.BackgroundColor3, gear.BackgroundTransparency, gear.TextSize = NIGHT, 0.25, 15
 
 	local scale = Instance.new("UIScale")
 	scale.Parent = pill
@@ -256,74 +250,11 @@ function Pocket.run()
 		appear("stamps")
 	end
 
-	-- The settings. Every row is one choice; the chosen one is gold and bold, so it can be told without its colour.
-	local bold, plain = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold), Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Regular)
-	local function settings()
-		empty()
-		head("Settings", "Kept for your next visit")
-		local cross = button(sheet:FindFirstChildWhichIsA("TextLabel") :: Instance, 44, "×")
-		cross.AnchorPoint, cross.Position, cross.TextSize = Vector2.new(1, 0), UDim2.new(1, 4, 0, -4), 26
-		cross.Activated:Connect(close)
-		for i, o in Options.List do
-			local wide = #o.values > 3
-			local line = Instance.new("Frame")
-			line.Name = o.id
-			line.Size, line.BackgroundTransparency, line.LayoutOrder = UDim2.new(1, 0, 0, if wide then 72 else 44), 1, 2 + i
-			local name = Hud.label(line, 16, CREAM, Enum.FontWeight.Regular)
-			name.AutomaticSize, name.Size = Enum.AutomaticSize.None, if wide then UDim2.new(1, 0, 0, 24) else UDim2.fromScale(0.5, 1)
-			name.Text, name.TextXAlignment = o.name, Enum.TextXAlignment.Left
-			local bar = Instance.new("Frame")
-			bar.AnchorPoint, bar.Position = Vector2.new(1, 1), UDim2.fromScale(1, 1)
-			bar.Size, bar.BackgroundColor3, bar.BorderSizePixel = if wide then UDim2.new(1, 0, 0, 44) else UDim2.new(0.5, 0, 0, 44), LINE, 0
-			round(bar, 10)
-			bar.Name = "Bar"
-			bar.Parent = line
-			local keys: { [string]: TextButton } = {}
-			local function show()
-				local now = Settings.get(o.id)
-				for value, b in keys do
-					local on = value == now
-					b.BackgroundColor3, b.BackgroundTransparency = if on then GOLD else LINE, if on then 0 else 1
-					b.TextColor3, b.FontFace = if on then NIGHT else CREAM, if on then bold else plain
-				end
-				if wide then
-					name.Text = string.format("%s: %s now, %d fps", o.name, ({ [0] = "potato", "low", "medium", "high" })[Ease.Level], math.round(Ease.Fps))
-				end
-			end
-			for k, value in o.values do
-				local b = button(bar, 40, o.words[k])
-				b.Name = o.id .. "_" .. value
-				b.Size, b.Position, b.TextSize = UDim2.fromScale(1 / #o.values, 1), UDim2.fromScale((k - 1) / #o.values, 0), 15
-				keys[value] = b
-				b.Activated:Connect(function()
-					Settings.set(o.id, value)
-					show()
-				end)
-			end
-			show()
-			line.Parent = sheet
-			if wide then
-				task.spawn(function()
-					while line.Parent do
-						task.wait(1)
-						show()
-					end
-				end)
-			end
-		end
-		local foot = Hud.label(sheet, 14, PALE, Enum.FontWeight.Regular)
-		foot.LayoutOrder, foot.TextXAlignment = 20, Enum.TextXAlignment.Left
-		foot.Text = "Auto lowers itself when the game is slow. Potato is fastest."
-		appear("settings")
-	end
-
 	local function refresh()
 		money()
 		book.Text = string.format("Stamps %d/%d", (player:GetAttribute("Stamps") or 0) :: number, #Market.Places)
 		local now = open
-		if now == "settings" then
-			return
-		elseif now == "stamps" then
+		if now == "stamps" then
 			stamps()
 		elseif now then
 			shop(now:sub(6))
@@ -341,14 +272,6 @@ function Pocket.run()
 	end)
 	refresh()
 
-	gear.Activated:Connect(function()
-		if open == "settings" then
-			close()
-		else
-			spot = nil
-			settings()
-		end
-	end)
 	book.Activated:Connect(function()
 		if open == "stamps" then
 			close()

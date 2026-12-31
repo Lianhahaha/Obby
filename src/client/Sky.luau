@@ -13,7 +13,6 @@ local TreePlan = require(Shared.TreePlan)
 local Sleigh = require(script.Parent.Sleigh)
 
 local Ease = require(script.Parent.Ease)
-local Settings = require(script.Parent.Settings)
 local Sky = {}
 
 type Mood = { clock: number, sun: number, stars: number, haze: number, density: number, exposure: number, air: Color3, decay: Color3, tint: Color3, ambient: Color3, snow: number }
@@ -39,7 +38,6 @@ local function loop(name: string, volume: number): Sound
 	s.SoundId = (Config.Sounds :: any)[name]
 	s.Looped = true
 	s.Volume = volume
-	Settings.sound(s, if name == "Music" then "music" else nil)
 	s.Parent = SoundService
 	s:Play()
 	return s

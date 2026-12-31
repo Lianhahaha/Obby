@@ -733,7 +733,7 @@ function Square.build(parent: Instance, base: Vector3)
 	four(m, spot(-72, 58) * CFrame.Angles(0, math.rad(90), 0), 2)
 
 	-- Trees in round tubs, each with a bench all the way round it.
-	for i, t in { { 131, 74, "Cherry" }, { 141, 47, "Cherry" }, { 30, 64, "Cherry" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "Cherry" }, { 165, 74, "Cherry" } } :: { any } do
+	for i, t in { { 131, 74, "Cherry" }, { 141, 47, "BeechSlim" }, { 30, 64, "Cherry" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "BeechSlim" }, { 165, 74, "BeechSlim" } } :: { any } do
 		grove(group(m, "Grove"), spot(t[1], t[2]), t[3], random)
 	end
 	-- Swings under wisteria, hammocks and a telescope, along the quiet edge.
