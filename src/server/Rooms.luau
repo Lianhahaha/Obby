@@ -187,7 +187,7 @@ local function stove(m: Instance, cf: CFrame, up: number)
 	for i = -2, 2 do
 		soft(part(m, "Grate", V(0.07, 1, 0.08), cf * CFrame.new(i * 0.28, 1.9, -0.95), iron, metal))
 	end
-	Build.glow(fire, 16, 0.9, C(255, 170, 104))
+	Build.glow(fire, 16, 0.5, C(255, 170, 104))
 	soft(rod(m, "Pipe", cf * V(0, 3.2, 0.5), cf * V(0, up, 0.5), 0.72, iron, metal))
 	-- Firewood beside it.
 	for i = 0, 5 do

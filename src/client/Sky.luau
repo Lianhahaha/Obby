@@ -186,7 +186,7 @@ function Sky.run()
 		local under = if gone or beyond == 1 or at.Y > 45 then 0 else math.clamp(Land.wood(at.X, at.Z) * 7 + 0.3, 0, 1)
 		if not gone and beyond < 1 and at.Y < 130 then
 			-- The same up in the tree village.
-			under = math.max(under, 0.3 * math.clamp((84 - math.sqrt((at.X - Land.Tree.x) ^ 2 + (at.Z - Land.Tree.z) ^ 2)) / 30, 0, 1))
+			under = math.max(under, 0.06 * math.clamp((84 - math.sqrt((at.X - Land.Tree.x) ^ 2 + (at.Z - Land.Tree.z) ^ 2)) / 30, 0, 1))
 		end
 		shade += (under - shade) * math.min(1, delta * (if under > shade then 0.9 else 1.6))
 		Lighting.ExposureCompensation = number("exposure") + shade * 1.3

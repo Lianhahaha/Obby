@@ -251,14 +251,14 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 		local arm = on(a, Plan.girth(ring.y + 9) - 0.6, ring.y + 9)
 		local tip = on(a, ring.inner + 5, ring.y + 9.6)
 		still(rod(m, "Arm", arm, tip, 0.34, TIMBER, wood))
-		Rooms.hanging(m, tip, 1.6, 28, 0.5)
+		Rooms.hanging(m, tip, 1.6, 28, 0.32)
 	end
 	for i = 0, 4 do
 		local a = Plan.Open + (i + 0.6) * (Plan.Foot - Plan.Open) / 5
 		local y = ring.y - (ring.y - Plan.Landing) * (i + 0.6) / 5 + 7.5
 		local tip = on(a, 21.4, y + 0.5)
 		still(rod(m, "Arm", on(a, Plan.girth(y) - 0.8, y), tip, 0.3, TIMBER, wood))
-		Rooms.hanging(m, tip, 1, 20, 0.5)
+		Rooms.hanging(m, tip, 1, 20, 0.32)
 	end
 
 	-- Winding flight, from the landing up to the ring.
@@ -449,9 +449,9 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 				else CFrame.new(w / 2 - 0.6, 0, hole.at) * CFrame.Angles(0, math.rad(90), 0)
 			Rooms.curtain(inside, room * c * CFrame.new(0, (hole.low + hole.high) / 2 + 0.1, 0), hole.wide, hole.high - hole.low, look.curtain)
 		end
-		Rooms.hanging(inside, room * V(0, tall - 0.2, -0.6), 1.3, 26, 0.9)
+		Rooms.hanging(inside, room * V(0, tall - 0.2, -0.6), 1.3, 26, 0.42)
 		-- One lamp by the door, and small lights along the eaves of the porch.
-		Rooms.hanging(g, room * V(3.6, tall - 0.6, -d / 2 - 2.4), 1, 20, 0.7)
+		Rooms.hanging(g, room * V(3.6, tall - 0.6, -d / 2 - 2.4), 1, 20, 0.28)
 		Rooms.bulbs(g, room * V(-w / 2 - 1.4, tall - 0.7, -d / 2 - 2.5), room * V(w / 2 + 1.4, tall - 0.7, -d / 2 - 2.5), 0.5, 18)
 		if h.name == "Hearth" then
 			-- The stove pipe comes out through the roof.
@@ -478,7 +478,7 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 		end
 		still(rod(g, "Ridge", room * V(0, 14.6, -7.6), room * V(0, 14.6, 8.8), 1, Color3.fromRGB(120, 102, 64), Enum.Material.Grass))
 		Rooms.List.Lookout(g, room, 14, 12.4, 9, random)
-		Rooms.hanging(g, room * V(0, 13.4, 0), 3.4, 28, 0.9)
+		Rooms.hanging(g, room * V(0, 13.4, 0), 3.4, 28, 0.4)
 		for _, z in { -5.4, 6.6 } do
 			Rooms.bulbs(g, room * V(-7, 9, z), room * V(7, 9, z), 0.9, 14)
 		end
