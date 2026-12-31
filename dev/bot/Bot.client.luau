@@ -57,6 +57,20 @@ local function go(target, near, limit, extra)
 	humanoid:Move(Vector3.zero)
 end
 
+-- The gate: walk in from the path, and arrive on the other side.
+local gate = Vector3.new(Land.Gate.x, 0, Land.Gate.z)
+local out = Vector3.new(6, 0, 16).Unit
+local function field() local p = gate + out * 22 character:PivotTo(CFrame.new(p.X, Land.height(p.X, p.Z) + 4, p.Z)) task.wait(0.8) end
+local function inRealm() return (root.Position - Vector3.new(Land.Realm.x, Land.Realm.y, Land.Realm.z)).Magnitude < Land.Realm.r + 30 end
+field()
+look = -out
+go(gate, 0.5, 5, function() return inRealm() end)
+task.wait(1.2)
+check(inRealm() and player:GetAttribute("Realm") == true, "walking through the gate leads to the other side")
+check(humanoid.FloorMaterial ~= Enum.Material.Air, "arriving on solid ground")
+ReplicatedStorage.ReturnToLantern:FireServer() task.wait(1)
+check(inRealm() and flat(root.Position - top(Courses.List[1].steps[1])).Magnitude < 6, "Back in there, before any lantern, leads to the first stone")
+
 -- The look rule
 local gold, blue
 for _, m in game:GetService("CollectionService"):GetTagged("LightStone") do
@@ -99,10 +113,36 @@ for c, course in if shotsOnly then {} else Courses.List do
 end
 if not shotsOnly then
 check(player:GetAttribute("Lanterns") == 3 and player:GetAttribute("Gifts") == 3, "three lanterns gave three gifts")
-character:PivotTo(CFrame.new(300, 60, 0)) task.wait(1)
+local last = Courses.List[1].steps[#Courses.List[1].steps]
+character:PivotTo(CFrame.new(Land.Realm.x, Land.Realm.y + 60, Land.Realm.z)) task.wait(1)
 ReplicatedStorage.ReturnToLantern:FireServer() task.wait(1)
 check(flat(root.Position - top(Courses.List[1].steps[#Courses.List[1].steps])).Magnitude < 6, "Back returns to the last lantern")
+look = Vector3.xAxis
+local a = math.rad(last.heading)
+go(top(last) + Vector3.new(math.cos(a), 0, math.sin(a)) * 9, 0.5, 6, function() return not inRealm() end)
+task.wait(1.2)
+check(not inRealm() and flat(root.Position - gate).Magnitude < 24 and player:GetAttribute("Realm") == false, "the gate on the last deck leads home")
+task.wait(2)
+check(not inRealm(), "and it does not pull you back in")
+ReplicatedStorage.ReturnToLantern:FireServer() task.wait(1)
+check(flat(root.Position - Vector3.new(Land.Spawn.x, 0, Land.Spawn.z)).Magnitude < 12, "Back in the field leads to the start")
 end
+
+-- No tree of the woods may stand where the sleigh flies.
+local Flight = require(ReplicatedStorage.Shared.Flight)
+local trees, hits = {}, 0
+for _, m in workspace.World.Woods:GetChildren() do
+	if m.Name ~= "bush" then local cf, size = m:GetBoundingBox() table.insert(trees, { at = cf.Position, top = cf.Position.Y + size.Y / 2 }) end
+end
+for _, path in { Flight.leave(Flight.home(), true), Flight.arrive(Flight.home()) } do
+	for s = 0, path.length, 6 do
+		local p = Flight.pose(path, s, 1).Position
+		for _, tree in trees do
+			if p.Y < tree.top + 1 and flat(p - tree.at).Magnitude < 13 then hits += 1 print("[LastLight] tree in the way at", tree.at, "sleigh at", p) end
+		end
+	end
+end
+check(hits == 0, "no tree stands in the way of the sleigh")
 
 local frames, begin = 0, os.clock()
 while os.clock() - begin < 3 do RunService.RenderStepped:Wait() frames += 1 end
@@ -119,6 +159,10 @@ end
 shot = nil
 print(string.format("[LastLight] %.0f frames a second; one frame takes %.1f ms CPU, %.1f ms GPU at top quality; %d draw calls, %d instances",
 	frames / 3, cpu / count, gpu / count, stats.SceneDrawcallCount, #workspace.World:GetDescendants()))
+for _, item in workspace.World:GetChildren() do
+	local n = #item:GetDescendants()
+	if n > 1500 then print("[LastLight]", item.Name, n, "instances", item:GetAttribute("Trees") or "") end
+end
 
 local tags = game:GetService("CollectionService")
 local steady = #tags:GetTagged("Swing") == 2
@@ -128,7 +172,9 @@ for _, s in tags:GetTagged("Swing") do
 end
 check(steady, "both swings hang where they should")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
+local only = workspace:GetAttribute("OnlyViews")
 local function snap(name, cf, hold)
+	if only and not string.find("," .. only .. ",", "," .. name .. ",", 1, true) then return end
 	shot = cf
 	task.wait(0.9)
 	print("[LastLight] SHOT " .. name)
@@ -140,6 +186,19 @@ end
 if workspace:GetAttribute("Views") ~= false then
 	character:PivotTo(CFrame.new(88, Land.height(88, 4) + 4, 4))
 	view("field", 104, 9, 10, -100, 44, 14)
+	view("gate", 46, 7, -42, 26, 8, -76)
+	view("gate2", 33, 6, -57, 25, 8, -78)
+	view("woods", 60, 6, -150, -60, 14, -300)
+	view("woods2", 260, 30, -120, 60, 10, 60)
+	view("east", 20, 7, 20, 300, 26, 10)
+	view("over", -120, 150, 330, 60, 0, -20)
+	local s = Courses.List[1].steps
+	snap("realm", CFrame.lookAt(top(s[1]) + Vector3.new(26, 13, 12), top(s[6]) + Vector3.new(0, 4, 0)), 2)
+	snap("realm2", CFrame.lookAt(top(s[#s]) + Vector3.new(26, 12, 26), top(s[#s - 4])), 2)
+	for i = 1, 4 do
+		local o = CFrame.new(3600, 420, (i - 2.5) * 1700)
+		snap("stop", CFrame.lookAt(o * Vector3.new(9, 11, 40), o * Vector3.new(0, 6, -30)), 1.5)
+	end
 	view("tree", -52, 6, 104, -150, 58, 20)
 	view("fire", -42, 8, 74, -66, 1, 55)
 	view("arrive", 101, 7, 54, 124, 9, 104)
@@ -180,7 +239,7 @@ play["Silent Night"] = function(origin)
 	walk(if title() == "Walk" then Vector3.new(0, 0, -1) else Vector3.zero)
 	return CFrame.lookAt(root.Position + Vector3.new(9, 9, 17), root.Position + Vector3.new(0, 7, -40))
 end
-play["Thin Ice"] = function(origin)
+play["Lily Pond"] = function(origin)
 	local middle = (origin * CFrame.new(0, 0, -40)).Position
 	local d = flat(root.Position - middle)
 	if d.Magnitude < 1 then d = Vector3.zAxis end
@@ -285,7 +344,7 @@ local function ride(losing)
 			end
 		elseif phase == "stop" then
 			local name = sleigh:GetAttribute("Stop")
-			local index = ({ ["Silent Night"] = 1, ["Thin Ice"] = 2, ["The Warm House"] = 3, ["The Slope"] = 4 })[name]
+			local index = ({ ["Silent Night"] = 1, ["Lily Pond"] = 2, ["The Warm House"] = 3, ["The Slope"] = 4 })[name]
 			local origin = CFrame.new(3600, 420, (index - 2.5) * 1700)
 			if not seen[phaseAt] then
 				seen[phaseAt] = true
@@ -301,7 +360,7 @@ local function ride(losing)
 						check(not won and humanoid.SeatPart ~= nil and humanoid.SeatPart:IsDescendantOf(sleigh), name .. ": lost, and put back in the sleigh")
 					else
 						if won then wins += 1 end
-						-- Snowballs can beat a good climber, so one lost climb is not a broken game.
+						-- Baubles can beat a good climber, so one lost climb is not a broken game.
 						if name == "The Slope" and not won then
 							print("[LastLight] note The Slope: rolled this time")
 						else
@@ -322,7 +381,7 @@ local function ride(losing)
 				end
 				shot = (if losing then lose else play[name])(if losing then name else origin)
 			else
-				-- Onto the ice before it starts, otherwise wait.
+				-- Onto the leaves before it starts, otherwise wait.
 				walk(Vector3.zero)
 				shot = CFrame.lookAt(root.Position + Vector3.new(10, 9, 22), root.Position + Vector3.new(0, 5, -20))
 			end

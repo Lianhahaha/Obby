@@ -16,6 +16,8 @@ if os.environ.get("SHOTS"):
     t["Workspace"]["$attributes"]["ShotsOnly"] = True
 if os.environ.get("SHOTS") == "views":
     t["Workspace"]["$attributes"]["Trips"] = False
+if os.environ.get("VIEWS"):
+    t["Workspace"]["$attributes"]["OnlyViews"] = os.environ["VIEWS"]
 if os.environ.get("SHOTS") == "trips":
     t["Workspace"]["$attributes"]["Views"] = False
 if os.environ.get("SHOTS", "").isdigit():
@@ -26,6 +28,6 @@ t["ServerScriptService"]["Judge"] = {"$path": "dev/bot/Judge.server.luau"}
 t["StarterPlayer"]["StarterPlayerScripts"]["Bot"] = {"$path": "dev/bot/Bot.client.luau"}
 json.dump(d, open("test.project.json", "w"))
 P
-rojo build test.project.json -o build/LastLightTest.rbxlx
+rojo build test.project.json -o build/LastLightRobot.rbxlx
 rm test.project.json
 rojo build dev/plugin.project.json -o build/LastLightDev.rbxm
