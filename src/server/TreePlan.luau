@@ -3,7 +3,7 @@
 -- Points are { x, y, z } measured from the foot of the tree.
 --
 -- The branches grow by space colonization (Runions, Lane and Prusinkiewicz, 2007): points of light are scattered where
--- the crown should be, and wood grows toward the light nearest to it. dsforza96/tree-gen (MIT) helped to understand it.
+-- the crown should be, and wood grows toward the light nearest to it.
 local TreePlan = {}
 
 export type P = { number }
