@@ -76,7 +76,20 @@ for x = -Config.PlayRadius, Config.PlayRadius, 10 do
 		end
 	end
 end
-check(high - Land.Level < 20, string.format("a hill is %.1f studs high, more than four people", high - Land.Level))
+check(high - Land.Level < Land.HillMost + 10, string.format("a hill is %.1f studs high", high - Land.Level))
+check(#Land.Hills > 50, "there are many hills")
+for i, a in Land.Hills do
+	for k = i + 1, #Land.Hills do
+		local b = Land.Hills[k]
+		check(math.abs(a.h - b.h) > 1e-3 or math.abs(a.wide - b.wide) > 1e-3, "two hills are alike")
+	end
+end
+for x = -160, 160, 8 do
+	check(math.abs(Land.height(Land.Pitch.x + x / 160 * Land.Pitch.wide, Land.Pitch.z) - Land.Play.y) < 0.3, "the pitch is level")
+end
+for x = 100, 330, 10 do
+	check(Land.height(x, Land.Station.z) < Land.Station.y + math.max(0, x - 200) * 0.12 + 3, string.format("a hill in the way of the sleigh at %d", x))
+end
 for x = -600, 600, 10 do
 	for z = -600, 600, 10 do
 		if Land.wood(x, z) > 0 then

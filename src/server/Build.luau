@@ -59,6 +59,30 @@ function Build.egg(parent: Instance, name: string, size: Vector3, cf: CFrame, co
 	return p
 end
 
+-- A flat board with three corners, out of two wedges.
+function Build.triangle(m: Instance, a: Vector3, b: Vector3, c: Vector3, thick: number, color: Color3, material: Enum.Material)
+	local ab, ac, bc = b - a, c - a, c - b
+	if ab:Dot(ab) > ac:Dot(ac) and ab:Dot(ab) > bc:Dot(bc) then
+		a, c = c, a
+	elseif ac:Dot(ac) > bc:Dot(bc) then
+		a, b = b, a
+	end
+	ab, ac, bc = b - a, c - a, c - b
+	local right = ac:Cross(ab).Unit
+	local up = bc:Cross(right).Unit
+	local back = bc.Unit
+	local high = math.abs(ab:Dot(up))
+	for i, w in { { a:Lerp(b, 0.5), math.abs(ab:Dot(back)), 1 }, { a:Lerp(c, 0.5), math.abs(ac:Dot(back)), -1 } } :: { { any } } do
+		local p = Instance.new("WedgePart")
+		p.Name, p.Anchored = "Roof", true
+		p.Size = Vector3.new(thick, high, w[2])
+		p.CFrame = CFrame.fromMatrix(w[1], right * w[3], up, back * w[3])
+		p.Color, p.Material = color, material
+		p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+		p.Parent = m
+	end
+end
+
 function Build.ground(x: number, z: number): Vector3
 	return Vector3.new(x, Land.height(x, z), z)
 end
