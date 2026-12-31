@@ -369,7 +369,9 @@ function Nature.run()
 		debug.profilebegin("Nature")
 		local begun = os.clock()
 		local camera = workspace.CurrentCamera.CFrame
-		local focus = workspace.CurrentCamera.Focus.Position
+		-- The carpet lies round your own feet, or in front of the camera when that is somewhere else.
+		local me = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local focus = if me and (me.Position - camera.Position).Magnitude < 60 then me.Position else camera.Position + camera.LookVector * 12
 		local now = workspace:GetServerTimeNow() % 7200 -- the same gust reaches everybody
 		table.clear(parts)
 		table.clear(frames)
