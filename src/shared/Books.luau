@@ -2,7 +2,7 @@
 -- The eight old books in the heart of the tree. Their words are in ServerStorage.Library (made by dev/books.py).
 local Books = {}
 export type Book = { id: string, title: string, by: string, from: string, note: string, color: { number } }
-Books.Shade = 150 -- how far from the trunk a book lets itself be carried: the crown is about this wide
+Books.Shade = 205 -- how far from the trunk a book lets itself be carried: the crown is about this wide
 Books.List = {
 	{ id = "Edda", title = "The Eddas", by = "Collected in Iceland", from = "Translated by Benjamin Thorpe and J. A. Blackwell", note = "How the world began, and the ash tree that holds it", color = { 74, 92, 70 } },
 	{ id = "Odyssey", title = "The Odyssey", by = "Homer", from = "Translated by Samuel Butler", note = "Ten years on the way home", color = { 58, 82, 104 } },

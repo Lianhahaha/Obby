@@ -15,6 +15,7 @@ local WorldTree = require(script.Parent.WorldTree)
 local Christmas = require(script.Parent.Christmas)
 local Forest = require(script.Parent.Forest)
 local Portals = require(script.Parent.Portals)
+local Garden = require(script.Parent.Garden)
 local part, rod, ground, group = Build.part, Build.rod, Build.ground, Build.group
 
 local World = {}
@@ -62,13 +63,22 @@ local function terrain()
 						skin = Enum.Material.Mud
 					elseif math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) < 15 + math.noise(x / 9, z / 9, 2) * 4 then
 						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
-					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 then
+					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 or Land.trail(x, z) < 3.4 then
 						skin = Enum.Material.Ground
+					end
+					local level, bank = Land.water(x, z)
+					if bank < 1.5 then
+						skin = Enum.Material.Pebble
+					elseif Land.steep(x, z) > 1.25 then
+						skin = Enum.Material.Rock
+					end
+					if bank > 2 then
+						level = Config.WaterLevel
 					end
 					for j = 1, layers do
 						local y = bottom + (j - 1) * 4
 						local solid = math.clamp((h - RISE - y) / 4, 0, 1)
-						local wet = math.clamp((Config.WaterLevel - RISE - y) / 4, 0, 1)
+						local wet = math.clamp((level - RISE - y) / 4, 0, 1)
 						if solid <= 0 and wet > 0 then
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Water, wet
 						elseif solid > 0 then
@@ -87,23 +97,6 @@ local function terrain()
 		end
 		task.wait()
 	end
-end
-
--- Faces along the CFrame's look direction. Origin is on the ground under the middle.
-local function bench(parent: Instance, cf: CFrame)
-	local m = group(parent, "Bench")
-	for i = -1, 1 do
-		part(m, "Slat", Vector3.new(6, 0.22, 0.6), cf * CFrame.new(0, 1.7, i * 0.68), WOOD, Enum.Material.WoodPlanks)
-	end
-	for i = 0, 1 do
-		part(m, "Back", Vector3.new(6, 0.6, 0.2), cf * CFrame.new(0, 2.6 + i * 0.75, 1.2 + i * 0.12) * CFrame.Angles(math.rad(9), 0, 0), WOOD, Enum.Material.WoodPlanks)
-	end
-	for _, side in { -2.6, 2.6 } do
-		part(m, "Leg", Vector3.new(0.3, 1.7, 1.9), cf * CFrame.new(side, 0.8, 0), IRON, Enum.Material.Metal)
-		part(m, "Arm", Vector3.new(0.3, 2.2, 0.3), cf * CFrame.new(side, 2.5, 1.3) * CFrame.Angles(math.rad(9), 0, 0), IRON, Enum.Material.Metal)
-	end
-	Build.seat(m, "Sit", cf * CFrame.new(-1.4, 1.85, 0), Vector3.new(2, 0.2, 2))
-	Build.seat(m, "Sit", cf * CFrame.new(1.4, 1.85, 0), Vector3.new(2, 0.2, 2))
 end
 
 local function swing(parent: Instance, cf: CFrame)
@@ -145,7 +138,7 @@ end
 local function poles(parent: Instance)
 	local m = group(parent, "Poles")
 	local last: { Attachment }? = nil
-	for i = 0, 11 do
+	for i = 0, 4 do -- they end before the big hill
 		local base = ground(420 - i * 82, -150 + math.sin(i * 0.7) * 10)
 		local top = base + Vector3.new(0, 27, 0)
 		rod(m, "Pole", base - Vector3.new(0, 2, 0), top, 1, Color3.fromRGB(150, 138, 130), Enum.Material.Wood).MaterialVariant = "RedBark"
@@ -311,6 +304,10 @@ local function pathLamps(parent: Instance)
 			for j = 1, steps do
 				local p = a:Lerp(b, (j - 0.4) / steps) + across * side * 7
 				side = -side
+				local _, bank = Land.water(p.X, p.Z)
+				if bank < 2 then
+					continue
+				end
 				local dim = Land.wood(p.X, p.Z) > 0
 				local lamp = Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, if dim then 58 else 34)
 				if dim then
@@ -547,6 +544,7 @@ function World.build(): Folder
 		old:Destroy()
 	end
 	terrain()
+	Garden.carve()
 
 	local world = Instance.new("Folder")
 	world.Name = "World"
@@ -559,6 +557,7 @@ function World.build(): Folder
 	end
 
 	WorldTree.build(props, Land.Tree.x, Land.Tree.z)
+	Garden.build(world)
 	for i, spot in Land.Giants do
 		local redwood = i % 2 == 0
 		Forest.tree(props, if redwood then "RedwoodFull" else "BeechGiant", ground(spot[1], spot[2]), spot[3] * (if redwood then 1.5 else 1.05), Random.new(40 + i))
@@ -572,13 +571,13 @@ function World.build(): Folder
 	-- Benches come in pairs that face each other.
 	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -78, 128 }, { Land.Glade.x - 12, Land.Glade.z - 5 }, { Land.Glade.x + 12, Land.Glade.z - 5 } } do
 		local a, c = ground(spot[1], spot[2]), ground(spot[1], spot[2] + 9)
-		bench(props, CFrame.lookAt(a, Vector3.new(c.X, a.Y, c.Z)))
-		bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))
+		Build.bench(props, CFrame.lookAt(a, Vector3.new(c.X, a.Y, c.Z)))
+		Build.bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))
 	end
 	campfire(props)
 	pathLamps(props)
 	Christmas.build(props)
-	draught(props, Land.Draught.x, Land.Draught.z, 196)
+	draught(props, Land.Draught.x, Land.Draught.z, 236)
 	local lift = TreePlan.Lift
 	local lx, lz = Land.Tree.x + math.cos(lift.angle) * lift.r, Land.Tree.z + math.sin(lift.angle) * lift.r
 	draught(props, lx, lz, Land.height(Land.Tree.x, Land.Tree.z) + TreePlan.Ring.y + 13 - Land.height(lx, lz))

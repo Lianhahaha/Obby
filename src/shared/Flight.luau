@@ -62,10 +62,10 @@ function Flight.leave(from: CFrame, isHome: boolean): Path
 	local tree, base = Land.Tree, Land.height(Land.Tree.x, Land.Tree.z)
 	local knots = { p, p + ahead * 36, p + ahead * 86 + up * 14 }
 	for i = 0, 6 do
-		local angle = math.rad(50 + i * 48)
-		table.insert(knots, Vector3.new(tree.x + math.cos(angle) * 208, base + 52 + i * 21, tree.z + math.sin(angle) * 208))
+		local angle = math.rad(64 + i * 45)
+		table.insert(knots, Vector3.new(tree.x + math.cos(angle) * 288, base + 52 + i * 24, tree.z + math.sin(angle) * 288))
 	end
-	table.insert(knots, Vector3.new(tree.x + 330, base + 240, tree.z + 90))
+	table.insert(knots, Vector3.new(tree.x + 400, base + 250, tree.z + 60))
 	return smooth(knots)
 end
 

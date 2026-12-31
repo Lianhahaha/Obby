@@ -32,7 +32,7 @@ A bear makes coffee, a fox bakes and an owl sells lights. They turn to look at y
 - **Cups and cakes** are sipped and bitten in your hand. A honey latte makes you faster, a balloon lets you jump higher, and
   two people who hold cups near each other say cheers and both get acorns.
 - **The wishing pool** gives acorns once a day, more for every day in a row.
-- **The stamp book** has ten places. A full book earns the golden trail. Trails and fireflies are kept for good.
+- **The stamp book** has eleven places. A full book earns the golden trail. Trails and fireflies are kept for good.
 - **Four in a row**: sit down alone to play the owl, or across from somebody.
 - **Bell tiles** on the stage ring under your feet, and everybody hears them.
 - **Two lines** run down to the campfire and to Santa's clearing. Warm air beside the square brings you back up.

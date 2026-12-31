@@ -93,6 +93,25 @@ function Forest.bush(parent: Instance, at: Vector3, size: number, random: Random
 	return Forest.put(parent, name, CFrame.new(at - V(0, 0.25, 0)) * CFrame.Angles(0, random:NextNumber(0, 6.28), 0), tall * size * (if name == "FernTall" then 0.42 else 0.72))
 end
 
+-- Another colour over the picture of its leaves.
+function Forest.tint(m: Model, color: Color3)
+	for _, d in m:GetDescendants() do
+		if d:IsA("SurfaceAppearance") and (d.Parent :: Instance).Name == "Leaves" then
+			(d :: any).Color = color
+		end
+	end
+end
+
+-- Blossoms that hang: bells of foxglove, tinted like wisteria.
+function Forest.wisteria(parent: Instance, at: Vector3, long: number, random: Random)
+	local m = Forest.put(parent, "Foxglove", CFrame.new(at - V(0, long * 0.92, 0)) * CFrame.Angles(0, random:NextNumber(0, 6), 0), long)
+	m.WorldPivot = CFrame.new(at) -- it swings from its top
+	Forest.tint(m, Color3.fromRGB(196, 170, 255):Lerp(Color3.fromRGB(255, 200, 240), random:NextNumber(0, 0.6)))
+	m:SetAttribute("Kind", "hang")
+	m:SetAttribute("Tall", long)
+	return m
+end
+
 -- A handful of one kind of flower, the way they grow in a meadow.
 function Forest.flowers(parent: Instance, x: number, z: number, random: Random, ground: (number, number) -> Vector3)
 	local name = ({ "FlowerA", "FlowerB", "FlowerC", "FlowerD", "Clover" })[random:NextInteger(1, 5)]
@@ -126,6 +145,12 @@ function Forest.crown(parent: Instance, at: Vector3, across: number, random: Ran
 	m.Parent = parent
 end
 
+-- The greens of the great tree: deep inside, fresh at the tips, and now and then a bough that has turned to gold.
+local function green(random: Random): Color3
+	local shade = Color3.fromRGB(116, 196, 92):Lerp(Color3.fromRGB(176, 246, 118), random:NextNumber())
+	return if random:NextNumber() < 0.05 then shade:Lerp(Color3.fromRGB(255, 214, 104), 0.6) else shade
+end
+
 -- Leaves for one twig of the great tree. Scans in many shades and sizes, so no two boughs look alike.
 local SPRAYS = { "Beech", "BeechSlim", "Beech", "BeechSlim", "Beech", "BeechSlim", "Beech", "Broadleaf" }
 function Forest.spray(parent: Instance, at: Vector3, across: number, random: Random)
@@ -136,13 +161,28 @@ function Forest.spray(parent: Instance, at: Vector3, across: number, random: Ran
 	p.CFrame = CFrame.new(at) * CFrame.Angles(random:NextNumber(-0.4, 0.4), random:NextNumber(0, 6.28), random:NextNumber(-0.4, 0.4))
 	p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
 	local skin = p:FindFirstChildOfClass("SurfaceAppearance") :: any
-	-- Young leaves outside are yellower, and here and there one bough has turned early.
-	local shade = Color3.fromRGB(206, 226, 136):Lerp(Color3.fromRGB(150, 188, 108), random:NextNumber())
-	if random:NextNumber() < 0.12 then
-		shade = shade:Lerp(Color3.fromRGB(255, 190, 96), 0.7)
-	end
-	skin.Color = shade
+	skin.Color = green(random)
 	p.Parent = parent
+end
+
+-- A whole cloud of leaves, as wide as a house. Many of them fill the crown, so no sky shows through its heart.
+function Forest.cloud(parent: Instance, at: Vector3, across: number, random: Random)
+	local from = (Models:FindFirstChild(if random:NextNumber() < 0.7 then "BeechGiant" else "Beech") :: Model):FindFirstChild("Leaves") :: MeshPart
+	local m = Instance.new("Model")
+	m.Name = "Cloud"
+	local p = from:Clone()
+	p.Size = from.Size * across / math.max(from.Size.X, from.Size.Z) * V(1, random:NextNumber(0.62, 0.82), 1)
+	p.CFrame = CFrame.new(at) * CFrame.Angles(random:NextNumber(-0.2, 0.2), random:NextNumber(0, 6.28), random:NextNumber(-0.2, 0.2))
+	p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+	local skin = p:FindFirstChildOfClass("SurfaceAppearance") :: any
+	skin.Color = green(random)
+	p.Parent = m
+	m.WorldPivot = CFrame.new(at)
+	m:SetAttribute("Tall", 60)
+	m:SetAttribute("Kind", "crown")
+	m:SetAttribute("Leaf", Color3.fromRGB(96, 138, 62))
+	CollectionService:AddTag(m, "Sway")
+	m.Parent = parent
 end
 
 -- Pieces cut once into one solid shape, then copied everywhere.

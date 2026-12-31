@@ -55,7 +55,7 @@ end
 -- Somebody stands at a place when they are this near. y is above the foot of the tree, for places up in it.
 export type Place = { id: string, name: string, x: number, z: number, y: number?, reach: number }
 Market.Places = {
-	{ id = "square", name = "The square", x = Land.Tree.x + 44, z = Land.Tree.z, y = TreePlan.Ring.y, reach = 24 },
+	{ id = "square", name = "The square", x = Land.Tree.x + 48, z = Land.Tree.z + 8, y = TreePlan.Ring.y, reach = 34 },
 } :: { Place }
 do
 	local names: { [string]: string } = { Hearth = "The hearth room", Tea = "The tea room", Books = "The story room", Dream = "The dream room", Lookout = "The lookout" }
@@ -64,6 +64,7 @@ do
 		table.insert(Market.Places, { id = h.name, name = names[h.name], x = Land.Tree.x + p[1], z = Land.Tree.z + p[3], y = h.y, reach = 11 })
 	end
 	table.insert(Market.Places, { id = "fire", name = "The campfire", x = Land.Fire.x, z = Land.Fire.z, reach = 15 })
+	table.insert(Market.Places, { id = "falls", name = "The falls", x = Land.Pool.x, z = Land.Pool.z, reach = 38 })
 	table.insert(Market.Places, { id = "pond", name = "The pond", x = Land.Pond.x, z = Land.Pond.z, reach = 82 })
 	table.insert(Market.Places, { id = "santa", name = "Santa's clearing", x = Land.Station.x, z = Land.Station.z, reach = 40 })
 	table.insert(Market.Places, { id = "glade", name = "The forest glade", x = Land.Glade.x, z = Land.Glade.z, reach = 26 })
@@ -90,19 +91,20 @@ function Market.spots(): { Spot }
 		local open = Land.wood(x, z) < -0.1 or Land.pathDistance(x, z) < 6
 		local free = math.sqrt((x - Land.GrandTree.x) ^ 2 + (z - Land.GrandTree.z) ^ 2) > 34 and math.sqrt((x - Land.Gate.x) ^ 2 + (z - Land.Gate.z) ^ 2) > 14
 			and math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) > 12
-		if open and free and fromTree > 110 and Land.height(x, z) > 3 then
+		local _, bank = Land.water(x, z)
+		if open and free and fromTree > 110 and Land.height(x, z) > 3 and bank > 2 and Land.steep(x, z) < 0.6 then
 			table.insert(list, { x = x, z = z })
 		end
 	end
 	for _, h in TreePlan.Houses do
-		for _, off in { { -12, -2 }, { 13, -12 } } do -- on the porch
+		for _, off in { { -17.2, -2 }, { 13, -12 } } do -- on the porch
 			local p = TreePlan.beside(h, off[1], 0, off[2])
 			table.insert(list, { x = Land.Tree.x + p[1], z = Land.Tree.z + p[3], y = h.y })
 		end
 	end
 	for i = 0, 4 do
 		local a = TreePlan.Houses[i + 1].angle
-		table.insert(list, { x = Land.Tree.x + math.cos(a) * 53, z = Land.Tree.z + math.sin(a) * 53, y = TreePlan.Ring.y })
+		table.insert(list, { x = Land.Tree.x + math.cos(a) * 62, z = Land.Tree.z + math.sin(a) * 62, y = TreePlan.Ring.y })
 	end
 	return list
 end

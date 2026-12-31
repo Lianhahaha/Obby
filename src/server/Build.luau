@@ -84,6 +84,23 @@ function Build.seat(parent: Instance, name: string, cf: CFrame, size: Vector3): 
 	return s
 end
 
+-- Faces along the CFrame's look direction. Origin is on the ground under the middle.
+function Build.bench(parent: Instance, cf: CFrame)
+	local m = Build.group(parent, "Bench")
+	for i = -1, 1 do
+		Build.part(m, "Slat", Vector3.new(6, 0.22, 0.6), cf * CFrame.new(0, 1.7, i * 0.68), Build.Wood, Enum.Material.WoodPlanks)
+	end
+	for i = 0, 1 do
+		Build.part(m, "Back", Vector3.new(6, 0.6, 0.2), cf * CFrame.new(0, 2.6 + i * 0.75, 1.2 + i * 0.12) * CFrame.Angles(math.rad(9), 0, 0), Build.Wood, Enum.Material.WoodPlanks)
+	end
+	for _, side in { -2.6, 2.6 } do
+		Build.part(m, "Leg", Vector3.new(0.3, 1.7, 1.9), cf * CFrame.new(side, 0.8, 0), Build.Iron, Enum.Material.Metal)
+		Build.part(m, "Arm", Vector3.new(0.3, 2.2, 0.3), cf * CFrame.new(side, 2.5, 1.3) * CFrame.Angles(math.rad(9), 0, 0), Build.Iron, Enum.Material.Metal)
+	end
+	Build.seat(m, "Sit", cf * CFrame.new(-1.4, 1.85, 0), Vector3.new(2, 0.2, 2))
+	Build.seat(m, "Sit", cf * CFrame.new(1.4, 1.85, 0), Vector3.new(2, 0.2, 2))
+end
+
 -- A street lamp. Always warm.
 function Build.lamp(parent: Instance, cf: CFrame, height: number, color: Color3, range: number, hanging: boolean?): Model
 	local m = Build.group(parent, "Lamp")

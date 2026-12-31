@@ -98,6 +98,22 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 		end
 	end
 
+	-- Great buttresses lean on the trunk under the square, wherever nobody climbs.
+	local free = Plan.Foot + 0.42
+	for i = 0, 6 do
+		local a = free + (math.pi * 2 - (Plan.Foot - Plan.Open) - 0.62) * i / 6
+		local before: Vector3? = nil
+		for j, p in { { 17, 47, 9 }, { 25, 33, 10 }, { 34, 21, 9.4 }, { 45, 11.5, 8 }, { 58, 5, 6.4 }, { 74, 0.6, 4.6 }, { 90, -2.4, 3 } } do
+			local turn = a + math.sin(j * 1.3 + i * 2) * 0.035 * j
+			local x, z = base.X + math.cos(turn) * p[1], base.Z + math.sin(turn) * p[1]
+			local here = V(x, if j > 4 then Build.ground(x, z).Y + p[2] else base.Y + p[2], z)
+			if before then
+				bark(tree, before, here, p[3], true)
+			end
+			before = here
+		end
+	end
+
 	Heart.build(tree, base, bark)
 
 	-- Limbs under the houses.
@@ -105,7 +121,7 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 		local limb = Plan.limb(h)
 		for i = 2, #limb do
 			local a, b = limb[i - 1], limb[i]
-			bark(tree, base + V(a[1], a[2], a[3]), base + V(b[1], b[2], b[3]), ({ 0, 9.6, 8.6, 7.4, 6.4, 5.4, 4.6, 3.8 })[i], true)
+			bark(tree, base + V(a[1], a[2], a[3]), base + V(b[1], b[2], b[3]), ({ 0, 12, 11, 10, 9, 7.8, 6.6, 5.4, 4.4 })[i], true)
 		end
 	end
 
@@ -150,12 +166,32 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 			bark(tree, at(from), p, node.width, node.width > 1.6)
 		end
 		-- Leaves sit on young wood only, bigger where a twig ends.
-		local across = if node.kids == 0 then random:NextNumber(23, 34) elseif group and random:NextNumber() < 0.4 then random:NextNumber(16, 23) else 0
+		local across = if node.kids == 0 then random:NextNumber(30, 43) elseif group and random:NextNumber() < 0.6 then random:NextNumber(20, 30) else 0
 		if across > 0 and not Plan.taken(node.at[1], node.at[2], node.at[3], across * 0.2) then
 			Forest.spray(group or tree, p, across, random)
 		end
 		if node.kids == 0 then
 			table.insert(ends, p)
+		end
+	end
+
+	-- Behind them stand clouds of leaves: one shell under the skin of the crown, and a few in its heart.
+	local crown = Plan.Crown
+	for i = 1, 146 do
+		local heart = i > 118
+		local y = 1 - (i - 0.5) / 118 * 1.46
+		if heart then
+			y = random:NextNumber(-0.1, 0.8)
+		end
+		local flat, turn = Plan.dome(math.clamp(y, -1, 1)), i * 2.39996
+		local far = if heart then random:NextNumber(0.25, 0.5) else random:NextNumber(0.76, 0.87)
+		local bump = 0.93 + 0.07 * math.sin(turn * 5 + y * 3)
+		local x, z = math.cos(turn) * flat * crown.r * far * bump, math.sin(turn) * flat * crown.r * far * bump
+		local up = crown.y + y * crown.tall * far * 1.02
+		local across = random:NextNumber(66, 92)
+		-- It must not hang into the village.
+		if not Plan.taken(x, up - across * 0.36, z, 6) and up - across * 0.4 > 112 then
+			Forest.cloud(tree, base + V(x, up, z), across, random)
 		end
 	end
 
@@ -285,6 +321,7 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 	for i = 0, 35 do
 		local a, b = Plan.Open + i * TAU / 36, Plan.Open + (i + 1) * TAU / 36
 		still(rod(m, "Joist", on(a, ring.outer - 2.5, ring.y - 1), on(b, ring.outer - 2.5, ring.y - 1), 1.2, TIMBER, wood))
+		still(rod(m, "Joist", on(a, 61, ring.y - 0.95), on(b, 61, ring.y - 0.95), 1.1, TIMBER, wood))
 		if not inHole((a + b) / 2) then
 			still(rod(m, "Joist", on(a, 42.5, ring.y - 0.9), on(b, 42.5, ring.y - 0.9), 1, TIMBER, wood))
 		end
@@ -292,7 +329,7 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 			still(rod(m, "Beam", on(a, if inHole(a) then 41 else 24, ring.y - 0.8), on(a, ring.outer - 1, ring.y - 0.8), 0.9, TIMBER, wood))
 			local along = ((a - Plan.Open) % TAU) / (Plan.Foot - Plan.Open)
 			if along > 1.04 or along < 0.36 and along > 0.02 then
-				still(rod(m, "Strut", on(a, ring.outer - 4, ring.y - 1.2), on(a, Plan.girth(ring.y - 21) - 2, ring.y - 21), 1.5, TIMBER, wood))
+				still(rod(m, "Strut", on(a, ring.outer - 9, ring.y - 1.2), on(a, Plan.girth(ring.y - 30) - 1, ring.y - 30), 1.9, TIMBER, wood))
 			end
 		end
 	end
@@ -514,10 +551,10 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 	end
 
 	local look = LOOKS[h.name]
-	local w, d = 24, 18
+	local w, d = 29, 22
 	if look then
-		local room = cf * CFrame.new(0, 0, 6)
-		local tall = 10.4
+		local room = cf * CFrame.new(0, 0, 7)
+		local tall = 11.2
 		local plan: Cabin.Plan = { wide = w, deep = d, tall = tall, door = 5.2, holes = look.holes, roof = look.roof, log = look.log, pitch = 46, seed = 90 + index }
 		local house = Build.group(g, "House")
 		local top = Cabin.build(house, room, plan)
@@ -568,7 +605,7 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 	end
 	-- Pots and a bench on the porch.
 	Forest.put(g, "Fern", cf * CFrame.new(-8, 0, -5.4), 2.6)
-	for _, x in { -15.2, 15.2 } do
+	for _, x in { -18, 18 } do
 		still(part(g, "Box", V(1.2, 0.9, 4.4), cf * CFrame.new(x, 0.45, 3.4), TIMBER, planks))
 		for i = -1, 1 do
 			Forest.put(g, ({ "FlowerA", "FlowerC", "FlowerD" })[i + 2], cf * CFrame.new(x, 0.8, 3.4 + i * 1.3), 1.6)

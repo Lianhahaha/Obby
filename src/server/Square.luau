@@ -580,6 +580,121 @@ local function line(m: Instance, base: Vector3, l: Plan.Line, name: string)
 	prompt(call, "Ride down", name, 9, "zip")
 end
 
+-- A small tree in a tub of flowers. The bench round it seats eight.
+local function grove(m: Instance, cf: CFrame, name: string, random: Random)
+	for i = 0, 9 do
+		local at = cf * CFrame.Angles(0, i / 10 * math.pi * 2, 0)
+		part(m, "Tub", V(2.2, 1.9, 0.4), at * CFrame.new(0, 0.95, -3.1), WALNUT:Lerp(OAK, (i % 3) / 4), planks)
+		part(m, "Bench", V(3.2, 0.26, 1.5), at * CFrame.new(0, 1.7, -4.1), OAK, wood)
+		small(part(m, "Leg", V(0.3, 1.6, 1.1), at * CFrame.new(0, 0.8, -4.2), WALNUT, wood))
+		if i % 5 ~= 4 then
+			Build.seat(m, "Sit", at * CFrame.new(0, 1.92, -4.1), V(1.9, 0.2, 1.4))
+		end
+	end
+	small(rod(m, "Earth", cf * V(0, 1.3, 0), cf * V(0, 1.7, 0), 6, C(66, 50, 40), Enum.Material.Ground))
+	local tree = Forest.put(m, name, cf * CFrame.new(0, 1.2, 0), if name == "Dogwood" then 15 else 17)
+	Forest.tint(tree, if name == "Dogwood" then C(255, 186, 214) elseif name == "Maple" then C(255, 214, 170) else C(170, 236, 120))
+	for i = 0, 6 do
+		local a = i * 0.9
+		Forest.put(m, ({ "Tulip", "Lavender", "Daisy", "Iris" })[i % 4 + 1], cf * CFrame.new(math.cos(a) * 2.1, 1.6, math.sin(a) * 2.1) * CFrame.Angles(0, a * 3, 0), random:NextNumber(1.5, 2.1))
+	end
+	Rooms.hanging(m, cf * V(1.6, 9, 1.2), 2, 20, 0.34)
+	Rooms.hanging(m, cf * V(-1.8, 9.6, -0.8), 3, 20, 0.34)
+end
+
+-- Two swings under a frame that wisteria has grown over. They hang on rods and really swing.
+local function bower(m: Instance, cf: CFrame, random: Random)
+	for _, x in { -6, 6 } do
+		for _, z in { -2, 2 } do
+			rod(m, "Post", cf * V(x, 0, z), cf * V(x, 10.6, z), 0.55, WALNUT, wood)
+		end
+		small(rod(m, "Beam", cf * V(x, 10.4, -3), cf * V(x, 10.4, 3), 0.5, WALNUT, wood))
+	end
+	for _, z in { -2, 2 } do
+		small(rod(m, "Beam", cf * V(-7.4, 10.8, z), cf * V(7.4, 10.8, z), 0.5, WALNUT, wood))
+	end
+	for i = -4, 4 do
+		small(part(m, "Lath", V(0.3, 0.4, 6.4), cf * CFrame.new(i * 1.7, 11.2, 0), OAK, wood))
+	end
+	local bar = rod(m, "Bar", cf * V(-6, 10.2, 0), cf * V(6, 10.2, 0), 0.4, WALNUT, wood)
+	for _, x in { -2.9, 2.9 } do
+		local s = Instance.new("Seat")
+		s.Name, s.Size, s.Color, s.Material = "SwingSeat", V(3.4, 0.3, 1.7), OAK, wood
+		s.CFrame = cf * CFrame.new(x, 2.4, 0)
+		s.Parent = m
+		CollectionService:AddTag(s, "Swing")
+		for _, side in { -1.5, 1.5 } do
+			local low, high = Instance.new("Attachment"), Instance.new("Attachment")
+			low.Position = V(side, 0.15, 0)
+			low.Parent = s
+			high.Parent = bar
+			high.WorldPosition = cf * V(x + side, 10, 0)
+			local rope = Instance.new("RodConstraint")
+			rope.Attachment0, rope.Attachment1 = high, low
+			rope.Length = (high.WorldPosition - low.WorldPosition).Magnitude
+			rope.Visible, rope.Thickness, rope.Color = true, 0.14, BrickColor.new("Brown")
+			rope.Parent = s
+		end
+	end
+	for i = 0, 15 do
+		Forest.wisteria(m, cf * V(-7 + (i % 8) * 2, 10.9, if i < 8 then -2.6 else 2.6), random:NextNumber(1.8, 3.4), random)
+	end
+	for i = -3, 3 do
+		Forest.put(m, "Laurel", cf * CFrame.new(i * 2.1, 11, random:NextNumber(-1.5, 1.5)) * CFrame.Angles(0, i, 0), 2.3)
+	end
+	for _, x in { -6, 6 } do
+		Forest.put(m, "Hydrangea", cf * CFrame.new(x * 1.2, -0.7, 0), 3)
+	end
+	Rooms.bulbs(m, cf * V(-7, 10.2, -2.2), cf * V(7, 10.2, -2.2), 1.2, 14)
+end
+
+local function hammock(m: Instance, cf: CFrame, color: Color3)
+	for _, x in { -5, 5 } do
+		rod(m, "Post", cf * V(x, 0, 0), cf * V(x * 1.06, 6.4, 0), 0.6, WALNUT, wood)
+		small(rod(m, "Rope", cf * V(x * 1.03, 5, 0), cf * V(x * 0.66, 2.9, 0), 0.16, LINEN, cloth))
+	end
+	for i = -4, 4 do
+		local y = 1.75 + (i / 4) ^ 2 * 1.15
+		local lean = math.atan(i / 4 * 0.68)
+		small(part(m, "Cloth", V(0.95, 0.12, 2.9), cf * CFrame.new(i * 0.82, y, 0) * CFrame.Angles(0, 0, lean), if i % 2 == 0 then color else LINEN, cloth))
+	end
+	Rooms.cushion(m, cf * CFrame.new(-2.6, 2.75, 0) * CFrame.Angles(0, 0, -0.5), V(1.2, 0.5, 2), OCHRE)
+	Build.seat(m, "Sit", cf * CFrame.new(0, 1.95, 0), V(2, 0.2, 2))
+end
+
+local function flowerCart(m: Instance, cf: CFrame, random: Random)
+	part(m, "Bed", V(8, 0.3, 4), cf * CFrame.new(0, 2.4, 0), OAK, planks)
+	for _, z in { -2, 2 } do
+		part(m, "Side", V(8, 0.9, 0.2), cf * CFrame.new(0, 2.9, z), WALNUT, planks)
+	end
+	for _, z in { -2.4, 2.4 } do
+		small(rod(m, "Wheel", cf * V(-1.8, 1.6, z - 0.14), cf * V(-1.8, 1.6, z + 0.14), 3.2, WALNUT, wood))
+		small(rod(m, "Wheel", cf * V(-1.8, 1.6, z - 0.2), cf * V(-1.8, 1.6, z + 0.2), 0.7, BRASS, metal))
+		small(rod(m, "Shaft", cf * V(4, 2.4, z * 0.7), cf * V(7, 1.9, z * 0.7), 0.3, WALNUT, wood))
+		rod(m, "Leg", cf * V(3.4, 0, z * 0.7), cf * V(3.4, 2.4, z * 0.7), 0.34, WALNUT, wood)
+	end
+	for i, name in { "Tulip", "Rose", "Lavender", "Iris", "Sunflower", "Lily", "Poppy", "Daisy", "Hydrangea", "Foxglove" } do
+		local at = cf * CFrame.new(-3.3 + (i - 1) % 5 * 1.65, 2.55, if i <= 5 then -1 else 1)
+		small(rod(m, "Bucket", at.Position, at * V(0, 1.1, 0), 1.3, ({ C(150, 156, 158), SEA, LINEN })[i % 3 + 1], metal))
+		Forest.put(m, name, at * CFrame.new(0, 0.6, 0) * CFrame.Angles(0, i, 0), if name == "Sunflower" then 3.2 else random:NextNumber(1.9, 2.4))
+	end
+	Build.sign(m, cf * CFrame.new(0, 7.6, 0), V(6.4, 1.8, 0.3), "Fresh from the garden", "Smell as many as you like")
+	for _, x in { -3, 3 } do
+		small(rod(m, "Post", cf * V(x, 2.4, 0), cf * V(x, 8.4, 0), 0.3, WALNUT, wood))
+	end
+end
+
+local function telescope(m: Instance, cf: CFrame)
+	for i = 0, 2 do
+		local a = i / 3 * math.pi * 2
+		rod(m, "Leg", cf * V(math.cos(a) * 1.5, 0, math.sin(a) * 1.5), cf * V(0, 4, 0), 0.26, WALNUT, wood)
+	end
+	small(ball(m, "Joint", cf * V(0, 4.1, 0), 0.7, BRASS, metal))
+	small(rod(m, "Tube", cf * V(0, 3.7, 1.8), cf * V(0, 5.3, -3), 0.8, C(58, 44, 40), Enum.Material.Leather))
+	small(rod(m, "Tube", cf * V(0, 5.2, -2.7), cf * V(0, 5.36, -3.2), 1, BRASS, metal))
+	small(rod(m, "Tube", cf * V(0, 3.5, 2.4), cf * V(0, 3.75, 1.7), 0.5, BRASS, metal))
+end
+
 -- base: the foot of the tree.
 function Square.build(parent: Instance, base: Vector3)
 	local m = group(parent, "Market")
@@ -591,39 +706,61 @@ function Square.build(parent: Instance, base: Vector3)
 		local at = base + out * r + V(0, ring.y, 0)
 		return CFrame.lookAt(at, at + out)
 	end
+	local rim = group(m, "Rim")
 	local builders = { cafe = cafe, bakery = bakery, lights = lights }
 	for _, data in Market.Stalls do
 		builders[data.id](m, spot(data.angle, 30.6), data)
 	end
 
 	local terrace = group(m, "Terrace")
-	for i, t in { { 67, 44.5, 4, SEA }, { 84, 51.5, 4, RUST, SEA }, { 101, 44.5, 4, OCHRE }, { 69, 55, 3, RUST }, { 99, 55, 3, MOSS } } :: { any } do
+	for i, t in { { 66, 49, 4, SEA }, { 84, 57, 4, RUST, SEA }, { 102, 49, 4, OCHRE }, { 69, 66, 4, RUST }, { 99, 66, 3, MOSS }, { 84, 74, 4, PLUM }, { 62, 76, 3, OCHRE }, { 106, 76, 3, SEA } } :: { any } do
 		table4(terrace, spot(t[1], t[2]), t[3], t[4], t[5], i)
 	end
-	longTable(group(m, "Long table"), spot(156, 47.5))
+	longTable(group(m, "Long table"), spot(156, 53))
 	for i, a in { 138, 174 } do
-		table4(terrace, spot(a, 53), 3, if i == 1 then OCHRE else RUST, if i == 1 then RUST else OCHRE, i + 5)
+		table4(terrace, spot(a, 65), 4, if i == 1 then OCHRE else RUST, if i == 1 then RUST else OCHRE, i + 5)
 	end
-	stage(group(m, "Stage"), spot(228, 50.6) * CFrame.Angles(0, math.pi, 0))
-	pool(group(m, "Pool"), spot(12, 43))
-	four(m, spot(-46, 48) * CFrame.Angles(0, math.rad(90), 0), 1)
-	four(m, spot(-70, 50.5) * CFrame.Angles(0, math.rad(90), 0), 2)
+	stage(group(m, "Stage"), spot(228, 64) * CFrame.Angles(0, math.pi, 0))
+	pool(group(m, "Pool"), spot(12, 50))
+	four(m, spot(-46, 54) * CFrame.Angles(0, math.rad(90), 0), 1)
+	four(m, spot(-72, 58) * CFrame.Angles(0, math.rad(90), 0), 2)
+
+	-- Trees in round tubs, each with a bench all the way round it.
+	for i, t in { { 122 + 9, 74, "Dogwood" }, { 109, 54, "Maple" }, { 30, 64, "Dogwood" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "Dogwood" }, { 172, 72, "Maple" } } :: { any } do
+		grove(group(m, "Grove"), spot(t[1], t[2]), t[3], random)
+	end
+	-- Swings under wisteria, hammocks and a telescope, along the quiet edge.
+	bower(group(m, "Bower"), spot(-6, 71), random)
+	bower(group(m, "Bower"), spot(150, 73), random)
+	hammock(group(m, "Hammock"), spot(-54, 74), SEA)
+	hammock(group(m, "Hammock"), spot(-78, 75), RUST)
+	flowerCart(group(m, "Flower cart"), spot(212, 74), random)
+	telescope(group(m, "Telescope"), spot(-64, 76.5))
+	-- Wisteria hangs from the rim, so the square looks like a garden from below too.
+	for i = 0, 71 do
+		local a = i * 5 + random:NextNumber(-1.4, 1.4)
+		if math.abs((a - math.deg(Plan.Lift.angle) + 180) % 360 - 180) > 6 then
+			Forest.wisteria(rim, spot(a, ring.outer - 0.9) * V(0, -0.7, 0), random:NextNumber(2.4, 5.4), random)
+		end
+	end
 
 	-- Flowers and lamps mark both sides of the lane to every bridge.
 	local edge = group(m, "Lanes")
 	for _, h in Plan.Houses do
 		local a = math.deg(h.angle)
 		for _, side in { -1, 1 } do
-			local lamp = spot(a + side * 6.6, 56.5)
+			local lamp = spot(a + side * 5, 78.4)
 			rod(edge, "Post", lamp.Position, lamp * V(0, 13, 0), 0.5, WALNUT, wood)
 			small(rod(edge, "Arm", lamp * V(0, 12, 0), lamp * V(0, 12.4, 2.4), 0.3, WALNUT, wood))
 			Rooms.hanging(edge, lamp * V(0, 12.4, 2.3), 1.3, 24, 0.32)
-			Rooms.bulbs(edge, lamp * V(0, 12.8, 0), spot(a + side * 9, Plan.girth(ring.y + 20) - 1) * V(0, 19, 0), 4, 15)
-			planter(edge, spot(a + side * 7.4, 50) * CFrame.Angles(0, math.rad(90), 0), 5, random)
+			Rooms.bulbs(edge, lamp * V(0, 12.8, 0), spot(a + side * 9, Plan.girth(ring.y + 20) - 1) * V(0, 21, 0), 6, 22)
+			for _, r in { 54, 68 } do
+				planter(edge, spot(a + side * 330 / r, r) * CFrame.Angles(0, math.rad(90), 0), 6, random)
+			end
 		end
-		Build.sign(edge, spot(a, 58.6) * CFrame.new(0, 10.4, 0), V(7, 1.9, 0.3), ({ Hearth = "The hearth", Tea = "Tea room", Books = "Story room", Dream = "Dream room", Lookout = "Lookout" })[h.name] or h.name, "over the bridge")
+		Build.sign(edge, spot(a, 80.6) * CFrame.new(0, 10.4, 0), V(7, 1.9, 0.3), ({ Hearth = "The hearth", Tea = "Tea room", Books = "Story room", Dream = "Dream room", Lookout = "Lookout" })[h.name] or h.name, "over the bridge")
 		for _, x in { -2.9, 2.9 } do
-			rod(edge, "Post", spot(a, 58.6) * V(x * 1.25, 0, 0), spot(a, 58.6) * V(x * 1.25, 11.6, 0), 0.42, WALNUT, wood)
+			rod(edge, "Post", spot(a, 80.6) * V(x * 1.25, 0, 0), spot(a, 80.6) * V(x * 1.25, 11.6, 0), 0.42, WALNUT, wood)
 		end
 	end
 	-- What there is to do, at the top of the stairs.
@@ -631,7 +768,7 @@ function Square.build(parent: Instance, base: Vector3)
 	for _, x in { -3.6, 3.6 } do
 		rod(m, "Post", board * V(x, 0, 0.3), board * V(x, 8, 0.3), 0.46, WALNUT, wood)
 	end
-	chalk(m, board * CFrame.new(0, 5, 0), 6.6, 5, "Welcome to the square", { "Find golden acorns, spend them here", "Make a wish every day", "Raise a cup with a friend", "Visit ten places, fill your book" })
+	chalk(m, board * CFrame.new(0, 5, 0), 6.6, 5, "Welcome to the square", { "Find golden acorns, spend them here", "Make a wish every day", "Raise a cup with a friend", "Visit eleven places, fill your book" })
 
 	line(m, base, Plan.Lines[1], "The line to the fire")
 	line(m, base, Plan.Lines[2], "The line to Santa's clearing")

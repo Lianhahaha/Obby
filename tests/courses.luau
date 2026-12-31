@@ -64,11 +64,15 @@ for x = -Config.PlayRadius, Config.PlayRadius, 10 do
 	for z = -Config.PlayRadius, Config.PlayRadius, 10 do
 		if x * x + z * z < Config.PlayRadius ^ 2 then
 			local h = Land.height(x, z)
-			low, high = math.min(low, h), math.max(high, h)
+			if (x - Land.Falls.x) ^ 2 + (z - Land.Falls.z) ^ 2 > 110 ^ 2 then
+				low, high = math.min(low, h), math.max(high, h)
+			end
 			local slope = math.deg(math.atan(math.abs(Land.height(x + 2, z) - h) / 2))
-			check(slope < 40, string.format("slope %.0f at %d, %d", slope, x, z))
+			-- The one big hill has a cliff and a cut trail; everywhere else the land stays gentle.
+			local big = (x - Land.Falls.x) ^ 2 + (z - Land.Falls.z) ^ 2 < 110 ^ 2 or select(2, Land.water(x, z)) < 12
+			check(big or slope < 40, string.format("slope %.0f at %d, %d", slope, x, z))
 			local toPond = math.sqrt((x - Land.Pond.x) ^ 2 + (z - Land.Pond.z) ^ 2)
-			check(h > Config.WaterLevel + 1 or toPond < Land.Pond.r * 1.2, string.format("hole at %d, %d", x, z))
+			check(h > Config.WaterLevel + 1 or toPond < Land.Pond.r * 1.2 or select(2, Land.water(x, z)) < 2, string.format("hole at %d, %d", x, z))
 		end
 	end
 end

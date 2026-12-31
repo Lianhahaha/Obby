@@ -260,6 +260,10 @@ local function root(t: Tuft)
 	t.lx, t.lz, t.vx, t.vz = 0, 0, 0, 0
 	t.fresh = true
 	t.there = math.abs(x) < 640 and h > 3 and Land.pathDistance(x, z) > 5.5 and dice(t.i, t.k, 3) < 0.9
+	if x < 20 and z < -30 and t.there then -- the hill and its water
+		local _, bank = Land.water(x, z)
+		t.there = bank > 1.2 and Land.trail(x, z) > 3.6 and Land.steep(x, z) < 1.2
+	end
 	-- The sleigh's lane is trodden flat.
 	if math.abs(z - Land.Station.z) < 13 and math.abs(x - Land.Station.x) < 78 then
 		t.there = false
