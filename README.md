@@ -1,7 +1,7 @@
 # Last Light
 
 A Roblox place to sit around in at blue hour. Talk by the fire, swing under a world tree, ride warm air
-up to its crown and glide down. When you want a game, walk to the snow and hop in Santa's sleigh.
+up to its crown and glide down. When you want a game, walk to the Christmas lights and hop in Santa's sleigh.
 
 ## The sleigh
 
@@ -43,6 +43,7 @@ To see it while editing, copy `build/LastLightDev.rbxm` into Studio's plugins fo
 | `src/shared/Flight.luau` | The route the sleigh flies |
 | `src/shared/Courses.luau` | The small side course, "The Way Out" |
 | `src/server/World.luau`, `Trees.luau` | The field and the trees |
+| `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
 | `src/server/SleighModel.luau` | Reindeer, sleigh and carts |
 | `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
 | `src/server/Stops/` | One file for each mini game |

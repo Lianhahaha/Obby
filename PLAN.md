@@ -1,7 +1,7 @@
 # Last Light: game plan
 
 A place to sit with people after the sun has gone. The sky stays at blue hour.
-When somebody wants to play, there is a sleigh waiting in the snow.
+When somebody wants to play, there is a sleigh waiting under the Christmas lights.
 "Last Light" is a working title.
 
 ## The field (the main game)
@@ -14,7 +14,7 @@ When somebody wants to play, there is a sleigh waiting in the snow.
 
 ## The sleigh (the mini games)
 
-You can only play by walking to the snowy clearing and hopping into a cart.
+You can only play by walking to the clearing with the Christmas lights and hopping into a cart.
 Inspired by the loop of *Survive the Liminal Train*: ride together, stop somewhere wrong, survive, ride on.
 The places, rules and looks are our own.
 
