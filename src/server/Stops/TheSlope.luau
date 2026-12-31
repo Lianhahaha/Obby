@@ -32,11 +32,11 @@ local function build(place: Model, origin: CFrame)
 	-- Bushes and rocks where the banks begin, and trees along the top of them.
 	for _, side in { -1, 1 } do
 		for k = 0, 8 do
-			Forest.plant(place, "bush", origin * Vector3.new(side * (WIDE / 2 - 2 + k * 3.6), random:NextNumber(0, 1), random:NextNumber(3, 9)), random:NextNumber(1.6, 2.6), random)
+			Forest.bush(place, origin * Vector3.new(side * (WIDE / 2 - 2 + k * 3.6), random:NextNumber(0, 1), random:NextNumber(3, 9)), random:NextNumber(1.6, 2.6), random)
 		end
 		for z = 14, LONG + 10, 15 do
 			local at = slope * Vector3.new(side * random:NextNumber(WIDE / 2 + 13, WIDE / 2 + 21), 4, -z)
-			Forest.any(place, at, random)
+			Forest.any(place, at, random, true)
 		end
 	end
 	for _ = 1, 46 do

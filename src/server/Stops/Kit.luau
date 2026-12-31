@@ -40,7 +40,7 @@ function Kit.tree(parent: Instance, origin: CFrame, spot: Vector3, random: Rando
 	if spot.Z > 40 and spot.Z < 84 then
 		return
 	end
-	Forest.any(parent, origin * spot, random)
+	Forest.any(parent, origin * spot, random, true)
 end
 
 -- The same lamp again and again, until the fog takes it.

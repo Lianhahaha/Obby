@@ -90,9 +90,9 @@ local function fall(dt: number, now: number)
 end
 
 -- ── Trees ───────────────────────────────────────────────────────────────────
-type Piece = { part: BasePart, at: Vector3, turn: CFrame, lean: number, bend: number, beat: number }
+type Piece = { part: BasePart, from: CFrame, beat: number }
 type Tree = {
-	model: Model, x: number, y: number, z: number, tall: number, bush: boolean,
+	model: Model, x: number, y: number, z: number, tall: number, bush: boolean, wide: number, give: number,
 	pieces: { Piece }?, color: Color3,
 	lx: number, lz: number, vx: number, vz: number, -- how far it leans, and how fast that changes
 	stiff: number, drag: number, hit: number, last: number, seen: number,
@@ -108,11 +108,13 @@ local function add(item: Instance)
 	local model = item :: Model
 	local p = model:GetPivot().Position
 	local tall = (model:GetAttribute("Tall") or 30) :: number
-	local bush = model.Name == "bush"
+	local kind = model:GetAttribute("Kind")
+	local bush = kind == "bush"
 	-- Tall trees swing slowly, bushes quickly.
 	local beat = if bush then 9 else 2.2 * math.sqrt(34 / tall)
 	local tree: Tree = {
-		model = model, x = p.X, y = p.Y, z = p.Z, tall = tall, bush = bush, pieces = nil, color = Color3.new(),
+		model = model, x = p.X, y = p.Y, z = p.Z, tall = tall, bush = bush, wide = (model:GetAttribute("Trunk") or 0) :: number, give = math.min(1, 34 / tall),
+		pieces = nil, color = (model:GetAttribute("Leaf") or Color3.fromRGB(98, 112, 54)) :: Color3,
 		lx = 0, lz = 0, vx = 0, vz = 0, stiff = beat * beat, drag = beat * (if bush then 0.45 else 0.3), hit = 0, last = 0, seen = 0,
 	}
 	local k = key(p.X, p.Z)
@@ -135,18 +137,10 @@ end
 
 local function open(tree: Tree): { Piece }
 	local pieces: { Piece } = {}
-	for _, item in tree.model:GetDescendants() do
-		if item:IsA("BasePart") and not item.CanCollide then -- the solid foot of the trunk stays where it is
-			local cf = item.CFrame
-			local up = math.max(0, cf.Y - tree.y)
-			table.insert(pieces, {
-				part = item, at = cf.Position, turn = cf.Rotation,
-				lean = math.min(1.1, up / tree.tall), bend = up * up / (2 * tree.tall),
-				beat = if item.Name == "Leaves" then math.random() * 6 + 0.1 else 0,
-			})
-			if item.Name == "Leaves" then
-				tree.color = item.Color
-			end
+	local base = CFrame.new(tree.x, tree.y, tree.z):Inverse()
+	for _, item in tree.model:GetChildren() do
+		if item:IsA("BasePart") and not item.CanCollide then -- the post people bump into stays where it is
+			table.insert(pieces, { part = item, from = base * item.CFrame, beat = if item.Name == "Leaves" then math.random() * 6 + 0.1 else 0 })
 		end
 	end
 	tree.pieces = pieces
@@ -155,11 +149,11 @@ end
 
 local parts: { BasePart } = {}
 local frames: { CFrame } = {}
-local MOST = 360 -- pieces moved in one frame, set again every frame
-local FAR = 130
+local MOST = 260 -- pieces moved in one frame, set again every frame
+local FAR = 190
 
 local function swing(tree: Tree, dt: number, now: number)
-	local wind = gust(tree.x, tree.z, now) * (if tree.bush then 0.1 else 0.085)
+	local wind = gust(tree.x, tree.z, now) * (if tree.bush then 0.12 else 0.085 * tree.give)
 	local tx, tz = WIND.X * wind, WIND.Z * wind
 	for _, b in bodies do
 		local dx, dz = tree.x - b.x, tree.z - b.z
@@ -172,14 +166,14 @@ local function swing(tree: Tree, dt: number, now: number)
 				tx += dx * push
 				tz += dz * push
 			end
-		elseif d < 3.6 and now - tree.hit > 0.7 and b.y < tree.y + 12 then
+		elseif tree.wide > 0 and d < tree.wide + 2.6 and now - tree.hit > 0.7 and math.abs(b.y - tree.y) < 12 then
 			local speed = (b.vx * dx + b.vz * dz) / math.max(d, 0.3)
 			if speed > 7 then
 				-- Running into a trunk shakes the whole tree and loosens some leaves.
 				tree.hit = now
-				tree.vx += dx / math.max(d, 0.3) * speed * 0.016
-				tree.vz += dz / math.max(d, 0.3) * speed * 0.016
-				shed(Vector3.new(tree.x, tree.y + tree.tall * 0.55, tree.z), tree.color, tree.y, 9, tree.tall * 0.45)
+				tree.vx += dx / math.max(d, 0.3) * speed * 0.016 * tree.give
+				tree.vz += dz / math.max(d, 0.3) * speed * 0.016 * tree.give
+				shed(Vector3.new(tree.x, tree.y + math.min(30, tree.tall * 0.55), tree.z), tree.color, tree.y, 9, math.min(26, tree.tall * 0.45))
 			end
 		end
 	end
@@ -195,19 +189,20 @@ local function swing(tree: Tree, dt: number, now: number)
 end
 
 local function pose(tree: Tree, now: number)
-	local lx, lz = tree.lx, tree.lz
+	-- It turns about its own foot, so trunk and leaves never come apart.
+	local much = if tree.bush then 1 else 0.55
+	local rx, rz = tree.lz * much, -tree.lx * much
+	local foot = CFrame.new(tree.x, tree.y, tree.z)
 	-- Leaves tremble more when the tree itself is moving.
-	local tremble = 0.02 + math.min(0.12, (math.abs(tree.vx) + math.abs(tree.vz)) * 0.5)
+	local tremble = (if tree.bush then 0.022 else 0.006) + math.min(0.03, (math.abs(tree.vx) + math.abs(tree.vz)) * 0.12)
 	for _, p in tree.pieces or open(tree) do
-		local rx, rz = lz * p.lean, -lx * p.lean
-		if p.beat > 0 then
-			rx += math.sin(now * 2.3 + p.beat) * tremble
-			rz += math.sin(now * 2.9 + p.beat * 1.7) * tremble
-		end
-		local at = p.at
 		local n = #parts + 1
 		parts[n] = p.part
-		frames[n] = CFrame.new(at.X + lx * p.bend, at.Y - (lx * lx + lz * lz) * p.bend * 0.6, at.Z + lz * p.bend) * CFrame.Angles(rx, 0, rz) * p.turn
+		if p.beat > 0 then
+			frames[n] = foot * CFrame.Angles(rx + math.sin(now * 2.3 + p.beat) * tremble, math.sin(now * 1.7 + p.beat) * tremble, rz + math.sin(now * 2.9 + p.beat * 1.7) * tremble) * p.from
+		else
+			frames[n] = foot * CFrame.Angles(rx, 0, rz) * p.from
+		end
 	end
 end
 
@@ -380,7 +375,7 @@ function Nature.run()
 			grass(focus, camera.LookVector, dt, now)
 		end
 		local count = #parts
-		MOST = 360 + count
+		MOST = 260 + count
 		trees(camera, now)
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 
@@ -389,7 +384,7 @@ function Nature.run()
 			nextLeaf = now + 0.3 + math.random() * 0.6
 			local tree = near[math.random(1, math.max(1, #near))]
 			if tree and not tree.bush and tree.pieces then
-				shed(Vector3.new(tree.x, tree.y + tree.tall * 0.6, tree.z), tree.color, tree.y, 1, tree.tall * 0.4)
+				shed(Vector3.new(tree.x, tree.y + math.min(34, tree.tall * 0.6), tree.z), tree.color, Land.height(tree.x, tree.z), 1, 14)
 			end
 		end
 		fall(dt, now)

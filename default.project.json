@@ -54,7 +54,7 @@
 				"Brightness": 2.4,
 				"ExposureCompensation": 0.3,
 				"EnvironmentDiffuseScale": 1,
-				"EnvironmentSpecularScale": 1,
+				"EnvironmentSpecularScale": 0.35,
 				"GlobalShadows": true,
 				"ShadowSoftness": 0.15,
 				"Ambient": [
@@ -147,9 +147,6 @@
 		"ReplicatedStorage": {
 			"Shared": {
 				"$path": "src/shared"
-			},
-			"WindShake": {
-				"$path": "vendor/WindShake"
 			}
 		},
 		"ServerScriptService": {
@@ -200,6 +197,35 @@
 						0.945,
 						0.86
 					]
+				}
+			}
+		},
+		"ServerStorage": {
+			"Nature": {
+				"$path": "assets/Nature.rbxm"
+			}
+		},
+		"MaterialService": {
+			"Bark": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Wood",
+					"ColorMap": "rbxassetid://5023000888",
+					"NormalMap": "rbxassetid://5022686165",
+					"RoughnessMap": "rbxassetid://5022686366",
+					"StudsPerTile": 16,
+					"MaterialPattern": "Organic"
+				}
+			},
+			"RedBark": {
+				"$className": "MaterialVariant",
+				"$properties": {
+					"BaseMaterial": "Wood",
+					"ColorMap": "rbxassetid://5131733537",
+					"NormalMap": "rbxassetid://5131734398",
+					"RoughnessMap": "rbxassetid://5131734708",
+					"StudsPerTile": 7,
+					"MaterialPattern": "Organic"
 				}
 			}
 		}

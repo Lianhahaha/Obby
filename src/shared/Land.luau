@@ -107,7 +107,7 @@ function Land.clear(x: number, z: number): number
 		return math.sqrt((x - px) ^ 2 + (z - pz) ^ 2) - r
 	end
 	local best = math.min(
-		Land.pathDistance(x, z) - 13, from(Land.Spawn.x, Land.Spawn.z, 34), from(Land.Fire.x, Land.Fire.z, 30),
+		Land.pathDistance(x, z) - 14, from(Land.Spawn.x, Land.Spawn.z, 34), from(Land.Fire.x, Land.Fire.z, 30),
 		from(Land.Tree.x, Land.Tree.z, 78), from(Land.Pond.x, Land.Pond.z, 74), from(Land.Station.x, Land.Station.z, 74),
 		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(-92, -14, 16)
 	)
