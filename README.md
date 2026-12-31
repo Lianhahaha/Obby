@@ -1,6 +1,6 @@
 # Last Light
 
-A Roblox place to sit around in at blue hour. Talk by the fire, swing under a world tree, ride warm air
+A Roblox place to sit around in in the blue hour before sunrise. Talk by the fire, swing under a world tree, ride warm air
 up to its crown and glide down. When you want a game, walk to the Christmas lights and hop in Santa's sleigh.
 
 ## The sleigh
@@ -11,12 +11,17 @@ sits down, flies round the tree and stops at three of these places, in a new ord
 | Stop | Rule |
 |---|---|
 | Silent Night | Walk while the bells ring, stand still when they stop |
-| Thin Ice | Keep moving, the ice breaks behind you and freezes again |
-| The Warm House | Six houses, one is warm: find its sign before the cold comes |
-| The Slope | Climb while snowballs roll down |
+| Lily Pond | Keep moving, the leaves sink behind you and rise again |
+| The Warm House | Six houses, one will light up: find its sign in time |
+| The Slope | Climb while giant baubles roll down |
 
 If you lose a stop you are put back in the sleigh and ride on. Each stop you survive is one gift, and each
 gift lights another lamp in the tree for everyone. The design is in [PLAN.md](PLAN.md).
+
+## The old gate
+
+A stone arch with runes cut into it stands at the end of a side path. Walk through the violet light to reach
+the only obstacle course in the game, "The Way Out". The gate on its last deck brings you home.
 
 ## Open it
 
@@ -32,7 +37,7 @@ To see it while editing, copy `build/LastLightDev.rbxm` into Studio's plugins fo
 |---|---|---|
 | Run | Left Shift | Run button |
 | Glide | Hold Space in the air | Hold jump in the air |
-| Back to your last lantern | R | Back button |
+| Back to the start, or to your last lantern behind the gate | R | Back button |
 
 ## Where things are
 
@@ -41,13 +46,14 @@ To see it while editing, copy `build/LastLightDev.rbxm` into Studio's plugins fo
 | `src/shared/Config.luau` | Speeds, waiting times, sounds and lines of text |
 | `src/shared/Land.luau` | The shape of the hills, pond and paths |
 | `src/shared/Flight.luau` | The route the sleigh flies |
-| `src/shared/Courses.luau` | The small side course, "The Way Out" |
-| `src/server/World.luau`, `Trees.luau` | The field and the trees |
+| `src/shared/Courses.luau` | The course behind the gate, "The Way Out" |
+| `src/server/World.luau`, `Trees.luau`, `Forest.luau` | The field, the giant trees and the 1,300 trees of the woods |
+| `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
 | `src/server/SleighModel.luau` | Reindeer, sleigh and carts |
 | `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
 | `src/server/Stops/` | One file for each mini game |
-| `src/client/Sky.luau` | The colours of blue hour and of each stop |
+| `src/client/Sky.luau` | The colours of the morning, of the stops and of the place behind the gate |
 | `src/client/Hud.luau` | Everything written on the screen |
 
 To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `Trip.luau`.
@@ -55,7 +61,7 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 ## Tests
 
 - `lune run tests/courses.luau` checks that every jump on the course can be made and that the land is clear.
-- `build/LastLightTest.rbxlx` plays the course and two sleigh trips by itself in Studio. It needs the dev plugin.
+- `build/LastLightRobot.rbxlx` plays the course and two sleigh trips by itself in Studio. It needs the dev plugin.
 
 ## Outside code
 

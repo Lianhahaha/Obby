@@ -1,6 +1,6 @@
 # Last Light: game plan
 
-A place to sit with people after the sun has gone. The sky stays at blue hour.
+A place to sit with people before the sun comes up. It is always five in the morning: pale blue, a little mist, birds, a few flakes of snow in the air and none on the ground.
 When somebody wants to play, there is a sleigh waiting under the Christmas lights.
 "Last Light" is a working title.
 
@@ -10,7 +10,9 @@ When somebody wants to play, there is a sleigh waiting under the Christmas light
   Its lights belong to everybody: each gift won on the sleigh lights another one.
 - **Places to talk.** A campfire with log seats, benches in pairs, a swing, a pond. Seats face each other.
 - **Wind.** A draught at the roots lifts you to the crown. Hold jump in the air to glide down.
-- **The way out.** One short obby. Gold stones hold while you look at the glow in the west, blue while you look away.
+- **The woods.** About 1,300 pines, oaks and birches round the open middle, and twelve giants among them.
+- **The old gate.** An ancient stone arch with glowing runes. It is the only way to the obby, which lies
+  in a violet dusk of its own. Gold stones hold while you look at the glow in the west, blue while you look away.
 
 ## The sleigh (the mini games)
 
@@ -21,15 +23,16 @@ The places, rules and looks are our own.
 | Stop | Rule |
 |---|---|
 | Silent Night | Walk while the bells ring. Stand still when they stop. |
-| Thin Ice | The ice breaks behind you and freezes again. Keep moving. |
-| The Warm House | Six houses, one is warm. Find its sign before the cold comes. |
-| The Slope | Climb to the lamp. Snowballs are coming down. |
+| Lily Pond | The leaves sink behind you and rise again. Keep moving. |
+| The Warm House | Six houses, one will light up. Get inside it in time. |
+| The Slope | Climb to the lamp. Giant baubles are rolling down. |
 
 One trip is three stops in a random order. Losing puts you back in the sleigh early, never out of the trip.
 
 ## Light
 
 Cool blue everywhere, warm light only where people are meant to go: fire, lamps, windows, the sleigh.
+Violet belongs to the gate and what is behind it.
 
 ## Build rules
 
