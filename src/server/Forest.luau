@@ -1,5 +1,7 @@
 --!strict
--- The woods. A few trees are grown once and then copied, turned and scaled, so hundreds are cheap.
+-- Trees and grass. A few trees are grown once and then copied, turned and scaled, so hundreds are cheap.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Build = require(script.Parent.Build)
 
 local Forest = {}
@@ -10,7 +12,7 @@ local function shade(random: Random, a: Color3, b: Color3): Color3
 end
 
 local function leaf(m: Instance, size: Vector3, cf: CFrame, color: Color3, casts: boolean)
-	local p = Build.egg(m, "Leaves", size, cf, color, Enum.Material.LeafyGrass)
+	local p = Build.egg(m, "Leaves", size, cf, color, Enum.Material.Fabric)
 	p.CastShadow = casts
 	p.CanTouch, p.CanQuery = false, false
 end
@@ -106,7 +108,7 @@ end
 local function foliage(m: Instance, at: Vector3, across: number, color: Color3, random: Random)
 	local turn = CFrame.Angles(random:NextNumber(-0.3, 0.3), random:NextNumber(0, 6), random:NextNumber(-0.3, 0.3))
 	put(m, clump(random:NextInteger(1, 3)), V(across, across * 0.8, across), CFrame.new(at) * turn, color, true)
-	leaf(m, V(across * 0.62, across * 0.42, across * 0.62), CFrame.new(at) * turn, color:Lerp(Color3.new(), 0.38), false)
+	leaf(m, V(across * 0.62, across * 0.42, across * 0.62), CFrame.new(at) * turn, color:Lerp(Color3.new(), 0.55), false)
 end
 
 -- All are grown at the origin, about 30 studs tall.
@@ -202,8 +204,38 @@ function Forest.plant(parent: Instance, kind: string, at: Vector3, height: numbe
 	local tree = set[random:NextInteger(1, #set)]:Clone()
 	tree:ScaleTo(if kind == "bush" then height else height / 30)
 	tree:PivotTo(CFrame.new(at) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0))
+	tree:SetAttribute("Tall", if kind == "bush" then height * 4 else height)
+	CollectionService:AddTag(tree, "Sway") -- Nature.luau on every player's side bends it
 	tree.Parent = parent
 	return tree
+end
+
+-- Tufts of grass for Nature.luau. Players cannot cut unions, so the server makes them once.
+function Forest.tufts()
+	local folder = Instance.new("Folder")
+	folder.Name = "Tufts"
+	for kind = 1, 4 do
+		local random = Random.new(700 + kind)
+		local pieces: { BasePart } = {}
+		for i = 1, 20 do
+			local a = i * 2.39996
+			local r = math.sqrt(i / 20)
+			local tall = random:NextNumber(1.6, 2.7) * (1.1 - r * 0.4)
+			local lean = math.rad(6 + r * random:NextNumber(14, 34))
+			local w = Instance.new("WedgePart")
+			w.Anchored = true
+			w.Size = V(0.05, tall, random:NextNumber(0.16, 0.26))
+			w.CFrame = CFrame.new(math.cos(a) * r * 0.95, 0, math.sin(a) * r * 0.95) * CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, -lean) * CFrame.Angles(0, random:NextNumber(-0.9, 0.9), 0) * CFrame.new(0, tall / 2, 0)
+			table.insert(pieces, w)
+		end
+		local tuft = joined("tuft" .. kind, pieces)
+		tuft.Name = "Tuft"
+		tuft.Material = Enum.Material.SmoothPlastic -- the grass texture sparkles on something this thin
+		tuft.CastShadow = false
+		tuft:SetAttribute("Middle", tuft.Position) -- the root is at the origin
+		tuft.Parent = folder
+	end
+	folder.Parent = ReplicatedStorage
 end
 
 -- One of the mixed trees of these woods.

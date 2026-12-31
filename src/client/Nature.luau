@@ -1,0 +1,399 @@
+--!strict
+--!native
+-- Grass and trees with weight. Everything here is a spring: the wind leans on it, people push it, and it swings back.
+-- Runs on each player's own machine, only round the camera, so it costs the server nothing.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
+
+local Nature = {}
+
+local WIND = Vector3.new(-0.874, 0, 0.486) -- the same way as workspace.GlobalWind
+local noise = math.noise
+
+-- Gusts are waves that travel over the land, so the grass bends first here and then there.
+local function gust(x: number, z: number, now: number): number
+	local along = x * WIND.X + z * WIND.Z
+	local across = z * WIND.X - x * WIND.Z
+	return 0.42 + noise(along / 46 - now * 0.34, across / 70, 4.2) * 0.95 + noise(along / 11 - now * 0.95, across / 13, 8.8) * 0.28
+end
+
+-- ── Who pushes ──────────────────────────────────────────────────────────────
+type Body = { x: number, y: number, z: number, vx: number, vz: number, wide: number }
+local bodies: { Body } = {}
+local function gather(focus: Vector3)
+	table.clear(bodies)
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - focus).Magnitude < 140 then
+			local p, v = root.Position, root.AssemblyLinearVelocity
+			-- Avatars differ in height, so ask how far this one's feet are below its middle.
+			local human = (player.Character :: Model):FindFirstChildOfClass("Humanoid")
+			local legs = root.Size.Y / 2 + (if human then human.HipHeight else 2)
+			table.insert(bodies, { x = p.X, y = p.Y - legs, z = p.Z, vx = v.X, vz = v.Z, wide = 2.9 })
+		end
+	end
+end
+
+-- ── Leaves that come loose ──────────────────────────────────────────────────
+type Loose = { part: Part, at: Vector3, v: Vector3, turn: number, spin: number, floor: number, life: number }
+local loose: { Loose } = {}
+local spare: { Part } = {}
+local function shed(at: Vector3, color: Color3, floor: number, amount: number, wide: number)
+	for _ = 1, amount do
+		if #loose > 70 then
+			return
+		end
+		local p = table.remove(spare)
+		if not p then
+			p = Instance.new("Part")
+			p.Name = "FallingLeaf"
+			p.Size = Vector3.new(0.42, 0.04, 0.26)
+			p.Material = Enum.Material.Grass
+			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		end
+		local part = p :: Part
+		part.Color = color:Lerp(Color3.fromRGB(190, 120, 60), math.random() * 0.5)
+		part.Transparency = 0
+		part.Parent = workspace
+		local r = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * wide
+		table.insert(loose, { part = part, at = at + r, v = r.Unit * 2, turn = math.random() * 6, spin = (math.random() - 0.5) * 5, floor = floor, life = 0 })
+	end
+end
+
+-- Gravity pulls a leaf down, the air holds its flat side, and that makes it slide from side to side.
+local function fall(dt: number, now: number)
+	for i = #loose, 1, -1 do
+		local l = loose[i]
+		l.life += dt
+		local swing = math.sin(l.life * 2.6 + l.turn)
+		if l.at.Y > l.floor + 0.1 then
+			local blow = WIND * gust(l.at.X, l.at.Z, now) * 5 + Vector3.new(math.cos(l.turn), 0, math.sin(l.turn)) * swing * 4
+			l.v += (Vector3.new(blow.X, -3.4 - math.abs(swing) * 1.6, blow.Z) - l.v) * math.min(1, dt * 2.4)
+			l.at += l.v * dt
+			l.part.CFrame = CFrame.new(l.at) * CFrame.Angles(swing * 0.8, l.turn + l.life * l.spin, math.cos(l.life * 2.6 + l.turn) * 0.7)
+		elseif l.life < 100 then
+			l.life = 100 -- on the ground now
+		end
+		if l.life >= 100 then
+			l.part.Transparency = math.clamp((l.life - 104) / 2, 0, 1)
+			if l.life > 106 then
+				l.part.Parent = nil
+				table.insert(spare, l.part)
+				loose[i] = loose[#loose]
+				loose[#loose] = nil
+			end
+		end
+	end
+end
+
+-- ── Trees ───────────────────────────────────────────────────────────────────
+type Piece = { part: BasePart, at: Vector3, turn: CFrame, lean: number, bend: number, beat: number }
+type Tree = {
+	model: Model, x: number, y: number, z: number, tall: number, bush: boolean,
+	pieces: { Piece }?, color: Color3,
+	lx: number, lz: number, vx: number, vz: number, -- how far it leans, and how fast that changes
+	stiff: number, drag: number, hit: number, last: number, seen: number,
+}
+local CELL = 64
+local grid: { [number]: { Tree } } = {}
+local known: { [Instance]: Tree } = {}
+local function key(x: number, z: number): number
+	return (x // CELL) * 4096 + z // CELL
+end
+
+local function add(item: Instance)
+	local model = item :: Model
+	local p = model:GetPivot().Position
+	local tall = (model:GetAttribute("Tall") or 30) :: number
+	local bush = model.Name == "bush"
+	-- Tall trees swing slowly, bushes quickly.
+	local beat = if bush then 9 else 2.2 * math.sqrt(34 / tall)
+	local tree: Tree = {
+		model = model, x = p.X, y = p.Y, z = p.Z, tall = tall, bush = bush, pieces = nil, color = Color3.new(),
+		lx = 0, lz = 0, vx = 0, vz = 0, stiff = beat * beat, drag = beat * (if bush then 0.45 else 0.3), hit = 0, last = 0, seen = 0,
+	}
+	local k = key(p.X, p.Z)
+	grid[k] = grid[k] or {}
+	table.insert(grid[k], tree)
+	known[model] = tree
+end
+
+local function remove(item: Instance)
+	local tree = known[item]
+	if tree then
+		known[item] = nil
+		local list = grid[key(tree.x, tree.z)]
+		local i = table.find(list, tree)
+		if i then
+			table.remove(list, i)
+		end
+	end
+end
+
+local function open(tree: Tree): { Piece }
+	local pieces: { Piece } = {}
+	for _, item in tree.model:GetDescendants() do
+		if item:IsA("BasePart") and not item.CanCollide then -- the solid foot of the trunk stays where it is
+			local cf = item.CFrame
+			local up = math.max(0, cf.Y - tree.y)
+			table.insert(pieces, {
+				part = item, at = cf.Position, turn = cf.Rotation,
+				lean = math.min(1.1, up / tree.tall), bend = up * up / (2 * tree.tall),
+				beat = if item.Name == "Leaves" then math.random() * 6 + 0.1 else 0,
+			})
+			if item.Name == "Leaves" then
+				tree.color = item.Color
+			end
+		end
+	end
+	tree.pieces = pieces
+	return pieces
+end
+
+local parts: { BasePart } = {}
+local frames: { CFrame } = {}
+local MOST = 360 -- pieces moved in one frame, set again every frame
+local FAR = 130
+
+local function swing(tree: Tree, dt: number, now: number)
+	local wind = gust(tree.x, tree.z, now) * (if tree.bush then 0.1 else 0.085)
+	local tx, tz = WIND.X * wind, WIND.Z * wind
+	for _, b in bodies do
+		local dx, dz = tree.x - b.x, tree.z - b.z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if tree.bush then
+			-- You wade through a bush and it gives way.
+			local reach = 3.4 + tree.tall * 0.25
+			if d < reach and math.abs(b.y - tree.y) < 5 then
+				local push = (1 - d / reach) * 0.9 / math.max(d, 0.3)
+				tx += dx * push
+				tz += dz * push
+			end
+		elseif d < 3.6 and now - tree.hit > 0.7 and b.y < tree.y + 12 then
+			local speed = (b.vx * dx + b.vz * dz) / math.max(d, 0.3)
+			if speed > 7 then
+				-- Running into a trunk shakes the whole tree and loosens some leaves.
+				tree.hit = now
+				tree.vx += dx / math.max(d, 0.3) * speed * 0.016
+				tree.vz += dz / math.max(d, 0.3) * speed * 0.016
+				shed(Vector3.new(tree.x, tree.y + tree.tall * 0.55, tree.z), tree.color, tree.y, 9, tree.tall * 0.45)
+			end
+		end
+	end
+	local left = math.min(dt, 0.25)
+	while left > 0 do
+		local h = math.min(left, 1 / 40)
+		left -= h
+		tree.vx += ((tx - tree.lx) * tree.stiff - tree.vx * tree.drag) * h
+		tree.vz += ((tz - tree.lz) * tree.stiff - tree.vz * tree.drag) * h
+		tree.lx += tree.vx * h
+		tree.lz += tree.vz * h
+	end
+end
+
+local function pose(tree: Tree, now: number)
+	local lx, lz = tree.lx, tree.lz
+	-- Leaves tremble more when the tree itself is moving.
+	local tremble = 0.02 + math.min(0.12, (math.abs(tree.vx) + math.abs(tree.vz)) * 0.5)
+	for _, p in tree.pieces or open(tree) do
+		local rx, rz = lz * p.lean, -lx * p.lean
+		if p.beat > 0 then
+			rx += math.sin(now * 2.3 + p.beat) * tremble
+			rz += math.sin(now * 2.9 + p.beat * 1.7) * tremble
+		end
+		local at = p.at
+		local n = #parts + 1
+		parts[n] = p.part
+		frames[n] = CFrame.new(at.X + lx * p.bend, at.Y - (lx * lx + lz * lz) * p.bend * 0.6, at.Z + lz * p.bend) * CFrame.Angles(rx, 0, rz) * p.turn
+	end
+end
+
+local near: { Tree } = {}
+local function trees(camera: CFrame, now: number)
+	local eye, ahead = camera.Position, camera.LookVector
+	table.clear(near)
+	for i = (eye.X - FAR) // CELL, (eye.X + FAR) // CELL do
+		for k = (eye.Z - FAR) // CELL, (eye.Z + FAR) // CELL do
+			for _, tree in grid[i * 4096 + k] or {} do
+				local dx, dz = tree.x - eye.X, tree.z - eye.Z
+				local d = math.sqrt(dx * dx + dz * dz)
+				if d < FAR and (d < 26 or dx * ahead.X + dz * ahead.Z > d * 0.35) then
+					-- Whoever is close, or has waited longest, goes first.
+					tree.seen = (now - tree.last) / (0.012 + d * d * 0.000012)
+					if tree.seen > 1 then
+						table.insert(near, tree)
+					end
+				end
+			end
+		end
+	end
+	table.sort(near, function(a: Tree, b: Tree)
+		return a.seen > b.seen
+	end)
+	for _, tree in near do
+		if #parts >= MOST then
+			break
+		end
+		swing(tree, now - tree.last, now)
+		tree.last = now
+		pose(tree, now)
+	end
+end
+
+-- ── Grass ───────────────────────────────────────────────────────────────────
+-- A carpet of tufts follows you. Each one always grows in the same spot, so walking back finds it again.
+type Tuft = { part: BasePart, middle: Vector3, i: number, k: number, x: number, y: number, z: number, turn: CFrame, there: boolean, fresh: boolean, lx: number, lz: number, vx: number, vz: number }
+local STEP = 1.9
+local SPAN = 27 -- tufts across
+local tufts: { Tuft } = {}
+
+local function dice(i: number, k: number, n: number): number
+	local s = math.sin(i * 127.1 + k * 311.7 + n * 74.7) * 43758.5453
+	return s - math.floor(s)
+end
+
+local BARE = { { Land.Mirror.x, Land.Mirror.z, Land.Mirror.r + 5 }, { Land.Fire.x, Land.Fire.z, 17 }, { Land.Gate.x, Land.Gate.z, 9 }, { Land.Tree.x, Land.Tree.z, 26 } }
+local function root(t: Tuft)
+	local x, z = (t.i + dice(t.i, t.k, 1)) * STEP, (t.k + dice(t.i, t.k, 2)) * STEP
+	local h = Land.height(x, z)
+	t.x, t.y, t.z = x, h - 0.12, z
+	t.lx, t.lz, t.vx, t.vz = 0, 0, 0, 0
+	t.fresh = true
+	t.there = math.abs(x) < 640 and h > 3 and Land.pathDistance(x, z) > 5.5 and dice(t.i, t.k, 3) < 0.9
+	-- The sleigh's lane is trodden flat.
+	if math.abs(z - Land.Station.z) < 13 and math.abs(x - Land.Station.x) < 78 then
+		t.there = false
+	end
+	for _, b in BARE do
+		if (x - b[1]) ^ 2 + (z - b[2]) ^ 2 < b[3] ^ 2 then
+			t.there = false
+		end
+	end
+	t.turn = CFrame.Angles(0, dice(t.i, t.k, 4) * 6.283, 0)
+	local shade = dice(t.i, t.k, 5)
+	t.part.Color = Color3.fromRGB(50, 82, 52):Lerp(Color3.fromRGB(76, 104, 62), shade * shade)
+end
+
+local function sow()
+	local folder = Instance.new("Folder")
+	folder.Name = "Grass"
+	folder.Parent = workspace
+	local kinds = ReplicatedStorage:WaitForChild("Tufts"):GetChildren()
+	for n = 0, SPAN * SPAN - 1 do
+		local kind = kinds[n * 7 % #kinds + 1] :: BasePart
+		local part = kind:Clone()
+		part.CFrame = CFrame.new(0, -400, 0)
+		part.Parent = folder
+		table.insert(tufts, {
+			part = part, middle = kind:GetAttribute("Middle") :: Vector3, i = math.huge, k = math.huge, x = 0, y = -400, z = 0,
+			turn = CFrame.identity, there = false, fresh = false, lx = 0, lz = 0, vx = 0, vz = 0,
+		})
+	end
+end
+
+local odd = 0
+local function grass(focus: Vector3, ahead: Vector3, dt: number, now: number)
+	odd = 1 - odd
+	local ci, ck = focus.X // STEP, focus.Z // STEP
+	local half = SPAN // 2
+	local edge = half * STEP
+	local once = math.min(dt, 1 / 30)
+	for n, t in tufts do
+		-- Cells wrap round, so only the row that falls behind is planted again in front.
+		local a, b = (n - 1) % SPAN, (n - 1) // SPAN
+		local i = ci - half + (a - (ci - half)) % SPAN
+		local k = ck - half + (b - (ck - half)) % SPAN
+		if i ~= t.i or k ~= t.k then
+			t.i, t.k = i, k
+			root(t)
+			if not t.there then
+				table.insert(parts, t.part)
+				table.insert(frames, CFrame.new(0, -400, 0))
+			end
+		end
+		-- Tufts further off move every second frame, and those behind you not at all.
+		local ox, oz = t.x - focus.X, t.z - focus.Z
+		local d = ox * ox + oz * oz
+		if t.there and (t.fresh or d < 90 or n % 2 == odd and ox * ahead.X + oz * ahead.Z > -9) then
+			local lean = gust(t.x, t.z, now) * 0.42
+			local tx, tz = WIND.X * lean, WIND.Z * lean
+			local stiff = 46
+			t.fresh = false
+			local h = if d < 90 then once else math.min(once * 2, 1 / 30)
+			for _, o in bodies do
+				local dx, dz = t.x - o.x, t.z - o.z
+				local d2 = dx * dx + dz * dz
+				if d2 < o.wide * o.wide and o.y - t.y < 2.2 then
+					local apart = math.sqrt(d2)
+					local push = (1 - apart / o.wide) * 2 + 0.25
+					-- Away from the feet, and along with the way they go.
+					tx += dx / math.max(apart, 0.2) * push + o.vx * 0.018
+					tz += dz / math.max(apart, 0.2) * push + o.vz * 0.018
+					stiff = 190
+				end
+			end
+			t.vx += ((tx - t.lx) * stiff - t.vx * 4.4) * h
+			t.vz += ((tz - t.lz) * stiff - t.vz * 4.4) * h
+			t.lx += t.vx * h
+			t.lz += t.vz * h
+			local size = math.sqrt(t.lx * t.lx + t.lz * t.lz)
+			if size > 1.25 then
+				t.lx, t.lz = t.lx / size * 1.25, t.lz / size * 1.25
+				size = 1.25
+			end
+			-- Toward the border the tufts sit deeper, so none of them pops up.
+			local far = math.max(math.abs(t.x - focus.X), math.abs(t.z - focus.Z)) / edge
+			local sink = math.max(0, far - 0.62) / 0.38 * 2.4
+			local bent = if size > 1e-3 then CFrame.fromAxisAngle(Vector3.new(t.lz / size, 0, -t.lx / size), size) else CFrame.identity
+			table.insert(parts, t.part)
+			table.insert(frames, CFrame.new(t.x, t.y - sink, t.z) * bent * t.turn * CFrame.new(t.middle))
+		end
+	end
+end
+
+function Nature.run()
+	for _, item in CollectionService:GetTagged("Sway") do
+		add(item)
+	end
+	CollectionService:GetInstanceAddedSignal("Sway"):Connect(function(item)
+		task.defer(add, item)
+	end)
+	CollectionService:GetInstanceRemovedSignal("Sway"):Connect(remove)
+	sow()
+
+	local nextLeaf = 0
+	RunService.PreRender:Connect(function(dt)
+		debug.profilebegin("Nature")
+		local begun = os.clock()
+		local camera = workspace.CurrentCamera.CFrame
+		local focus = workspace.CurrentCamera.Focus.Position
+		local now = workspace:GetServerTimeNow() % 7200 -- the same gust reaches everybody
+		table.clear(parts)
+		table.clear(frames)
+		gather(focus)
+		if math.abs(focus.X) < 1800 then
+			grass(focus, camera.LookVector, dt, now)
+		end
+		local count = #parts
+		MOST = 360 + count
+		trees(camera, now)
+		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+
+		-- Now and then the wind takes a leaf by itself.
+		if now > nextLeaf or nextLeaf - now > 60 then
+			nextLeaf = now + 0.3 + math.random() * 0.6
+			local tree = near[math.random(1, math.max(1, #near))]
+			if tree and not tree.bush and tree.pieces then
+				shed(Vector3.new(tree.x, tree.y + tree.tall * 0.6, tree.z), tree.color, tree.y, 1, tree.tall * 0.4)
+			end
+		end
+		fall(dt, now)
+		workspace:SetAttribute("NatureMs", (os.clock() - begun) * 1000)
+		debug.profileend()
+	end)
+end
+
+return Nature

@@ -12,6 +12,7 @@ require(script.Parent.Sleigh).run()
 require(script.Parent.Sky).run()
 require(script.Parent.Gate).run()
 require(script.Parent.Move).run()
+require(script.Parent.Nature).run()
 
 local WindShake = require(ReplicatedStorage:WaitForChild("WindShake")) :: any
 WindShake:Init({ MatchWorkspaceWind = true })
