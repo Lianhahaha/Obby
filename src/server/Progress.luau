@@ -4,7 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
+local Courses = require(ReplicatedStorage:WaitForChild("Shared").Courses)
 
 local Progress = {}
 
@@ -132,11 +132,15 @@ function Progress.run()
 		end
 		record.lastReturn = os.clock()
 		local id = player:GetAttribute("Checkpoint")
-		local lantern = if type(id) == "number" then lanterns[id] else nil
+		local inside = player:GetAttribute("Realm") == true
+		local lantern = if inside and type(id) == "number" then lanterns[id] else nil
 		local character = player.Character :: Model
 		if lantern then
 			local deck = (lantern.Parent :: Instance):FindFirstChild("Deck") :: BasePart
 			character:PivotTo(CFrame.lookAlong(deck.Position + Vector3.new(0, 4, 0), deck.CFrame.RightVector))
+		elseif inside then
+			local first = Courses.List[1].steps[1]
+			character:PivotTo(CFrame.lookAlong(Vector3.new(first.x, first.y + 4, first.z), -Vector3.xAxis))
 		else
 			local world = workspace:FindFirstChild("World") :: Instance
 			character:PivotTo((world:FindFirstChild("Spawn") :: BasePart).CFrame + Vector3.new(0, 4, 0))

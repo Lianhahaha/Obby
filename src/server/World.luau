@@ -11,6 +11,8 @@ local Land = require(Shared.Land)
 local Build = require(script.Parent.Build)
 local Trees = require(script.Parent.Trees)
 local Christmas = require(script.Parent.Christmas)
+local Forest = require(script.Parent.Forest)
+local Portals = require(script.Parent.Portals)
 local part, rod, ground, group = Build.part, Build.rod, Build.ground, Build.group
 
 local World = {}
@@ -23,7 +25,7 @@ local function terrain()
 	t:Clear()
 	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(80, 112, 84))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
-	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(150, 122, 82))
+	t:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(62, 56, 48))
 	t:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(104, 95, 86))
 
 	local cells = 40 -- a chunk is 160 studs across
@@ -55,7 +57,7 @@ local function terrain()
 					-- Room under the still pool for the upside-down tree (Christmas.luau).
 					local well = math.sqrt((x - Land.Mirror.x) ^ 2 + (z - Land.Mirror.z) ^ 2) < Land.Mirror.r + 12
 					if h < Config.WaterLevel + 3.4 then
-						skin = Enum.Material.Sand
+						skin = Enum.Material.Mud
 					elseif math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) < 15 + math.noise(x / 9, z / 9, 2) * 4 then
 						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
 					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 then
@@ -245,10 +247,6 @@ local function course(parent: Instance, data: Courses.Course, courseIndex: numbe
 				end
 			end
 			lantern(m, cf * CFrame.new(-4.5, 0, s.sz / 2 - 1.6), s.lantern :: number)
-			if i == #data.steps then
-				local here = (cf * CFrame.new(3.5, 0, 0)).Position
-				bench(m, CFrame.lookAt(here, here - Vector3.xAxis))
-			end
 		end
 	end
 end
@@ -349,6 +347,121 @@ local function draught(parent: Instance)
 	dust.Parent = mouth
 end
 
+-- Woods: thin near the middle, thick toward the hills, open wherever people gather.
+local function woods(parent: Instance)
+	local folder = Instance.new("Folder")
+	folder.Name = "Woods"
+	folder.Parent = parent
+	local random = Random.new(64)
+	local grown: { Vector3 } = {}
+	for _ = 1, 26000 do
+		if #grown >= 1300 then
+			break
+		end
+		local a, d = random:NextNumber(0, math.pi * 2), math.sqrt(random:NextNumber()) * 640
+		local x, z = math.cos(a) * d, math.sin(a) * d
+		local clear = Land.clear(x, z)
+		-- Clumps come from noise, so there are glades between them.
+		local thick = 0.7 + math.noise(x / 95, z / 95, 12.4) * 0.9 + math.clamp((d - 190) / 260, -0.25, 0.75)
+		if clear > 0 and random:NextNumber() < thick then
+			local room = 11.5 - math.clamp((d - 200) / 60, 0, 3)
+			local free = true
+			for _, other in grown do
+				if math.abs(other.X - x) < room and math.abs(other.Z - z) < room then
+					free = false
+					break
+				end
+			end
+			if free then
+				local at = ground(x, z)
+				table.insert(grown, at)
+				Forest.any(folder, at, random)
+				if #grown % 60 == 0 then
+					task.wait()
+				end
+				if random:NextNumber() < 0.3 then
+					local bx, bz = x + random:NextNumber(-9, 9), z + random:NextNumber(-9, 9)
+					if Land.clear(bx, bz) > -4 then
+						Forest.plant(folder, "bush", ground(bx, bz), random:NextNumber(0.7, 1.4), random)
+					end
+				end
+			end
+		end
+	end
+	folder:SetAttribute("Trees", #grown)
+end
+
+-- Beyond the gate: a hollow under a violet dusk, with the light stones, old trees and broken pillars.
+local function realm(parent: Instance, start: Vector3, last: Courses.Step, home: CFrame)
+	local folder = Instance.new("Folder")
+	folder.Name = "Realm"
+	folder.Parent = parent
+	local t = workspace.Terrain
+	local R = Land.Realm
+	local cells = 40
+	for cx = R.x - 240, R.x + 239, cells * 4 do
+		for cz = -400, 239, cells * 4 do
+			local size = Vector3.new(cells, 28, cells)
+			local materials: any, fill: any = {}, {}
+			for i = 1, cells do
+				materials[i], fill[i] = {}, {}
+				for j = 1, size.Y do
+					materials[i][j], fill[i][j] = {}, {}
+				end
+				for k = 1, cells do
+					local x, z = cx + i * 4 - 2, cz + k * 4 - 2
+					local h = Land.height(x, z) - 2
+					local skin = if math.noise(x / 24, z / 24, 7) > 0.12 then Enum.Material.Slate else Enum.Material.Mud
+					for j = 1, size.Y do
+						local solid = math.clamp((h - (284 + (j - 1) * 4)) / 4, 0, 1)
+						materials[i][j][k] = if solid > 0 then skin else Enum.Material.Air
+						fill[i][j][k] = solid
+					end
+				end
+			end
+			t:WriteVoxels(Region3.new(Vector3.new(cx, 284, cz), Vector3.new(cx + 160, 396, cz + 160)), 4, materials, fill)
+		end
+	end
+	-- One gate where you arrive, one on the last deck. Both lead home.
+	Portals.build(folder, CFrame.lookAt(start + Vector3.new(6, 0, 0), start), 0.8, false, home)
+	local out = CFrame.new(last.x, last.y, last.z) * CFrame.Angles(0, -math.rad(last.heading), 0)
+	Portals.build(folder, CFrame.lookAt((out * CFrame.new(5, 0, 0)).Position, out.Position), 0.62, false, home)
+
+	local random = Random.new(90)
+	local steps = Courses.List[1].steps
+	local function open(x: number, z: number, room: number): boolean
+		if (Vector3.new(x, 0, z) - Vector3.new(start.X, 0, start.Z)).Magnitude < room + 18 then
+			return false
+		end
+		for _, s in steps do
+			if math.sqrt((s.x - x) ^ 2 + (s.z - z) ^ 2) < room + s.sx / 2 then
+				return false
+			end
+		end
+		return true
+	end
+	local planted = 0
+	for _ = 1, 74 do
+		local a, d = random:NextNumber(0, 6.3), random:NextNumber(20, R.r - 8)
+		local x, z = R.x + math.cos(a) * d, R.z + math.sin(a) * d
+		if planted < 5 and open(x, z, 34) then
+			planted += 1
+			Trees.grow(folder, x, z, { height = random:NextNumber(60, 84), trunk = 4.6, strands = 4, leaves = 5, seed = 300 + planted, veins = true })
+		elseif open(x, z, 10) then
+			-- Broken pillars
+			local tall = random:NextNumber(4, 26)
+			local foot = ground(x, z)
+			local lean = CFrame.new(foot) * CFrame.Angles(random:NextNumber(-0.12, 0.12), random:NextNumber(0, 6), random:NextNumber(-0.12, 0.12))
+			rod(folder, "Pillar", lean * Vector3.new(0, -3, 0), lean * Vector3.new(0, tall, 0), random:NextNumber(3, 4.6), Color3.fromRGB(78, 74, 92), Enum.Material.Slate)
+			part(folder, "Capital", Vector3.new(5.4, 1, 5.4), lean * CFrame.new(0, tall * 0.98, 0), Color3.fromRGB(70, 66, 84), Enum.Material.Slate)
+		end
+	end
+	for i = 1, 30 do
+		local p = part(folder, "Edge", Vector3.new(2 * R.r * math.tan(math.pi / 30) + 2, 300, 4), CFrame.new(R.x, R.y + 100, R.z) * CFrame.Angles(0, i / 30 * math.pi * 2, 0) * CFrame.new(0, 0, -R.r - 8), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
+		p.Transparency, p.CanQuery, p.CastShadow = 1, false, false
+	end
+end
+
 function World.build(): Folder
 	local old = workspace:FindFirstChild("World")
 	if old then
@@ -367,7 +480,7 @@ function World.build(): Folder
 	end
 
 	Trees.grow(props, Land.Tree.x, Land.Tree.z, { height = 185, trunk = 15, strands = 7, leaves = 30, seed = 5, lights = 72, veins = true })
-	for i, spot in { { -330, 130, 92 }, { -20, -330, 100 }, { 250, 10, 74 }, { 300, 250, 96 }, { -400, -230, 88 }, { 40, 270, 80 }, { 215, -230, 90 } } do
+	for i, spot in { { -330, 130, 92 }, { -20, -330, 100 }, { 250, 10, 74 }, { 300, 250, 96 }, { -400, -230, 88 }, { 40, 270, 80 }, { 215, -230, 90 }, { -250, -250, 84 }, { 420, 80, 92 }, { -160, 260, 96 }, { 110, -120, 78 }, { -470, 60, 88 } } do
 		Trees.grow(props, spot[1], spot[2], { height = spot[3], trunk = spot[3] * 0.062, strands = 4, leaves = 11, seed = 40 + i })
 	end
 
@@ -386,7 +499,14 @@ function World.build(): Folder
 	pathLamps(props)
 	Christmas.build(props)
 	draught(props)
-	sign(props, ground(38, -46), Vector3.new(52, 0, -30), "The way out", "Gold holds if you face the glow. Blue if you do not.")
+	local gate = ground(Land.Gate.x, Land.Gate.z)
+	local steps = Courses.List[1].steps
+	local first, last = steps[1], steps[#steps]
+	local start = Vector3.new(first.x + 20, Land.height(first.x + 20, first.z), first.z)
+	Portals.build(props, CFrame.lookAt(gate, gate + Vector3.new(6, 0, 16)), 1, true, CFrame.lookAlong(start + Vector3.new(-6, 4, 0), -Vector3.xAxis))
+	sign(props, ground(44, -58), Vector3.new(56, 0, -34), "The old gate", "Something is still on the other side.")
+	realm(world, start, last, CFrame.lookAt(gate + Vector3.new(3.4, 4, 9), gate + Vector3.new(12, 4, 32)))
+	woods(world)
 	poles(props)
 
 	local spawnPoint = Instance.new("SpawnLocation")
