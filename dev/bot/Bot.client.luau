@@ -164,6 +164,80 @@ for _, item in workspace.World:GetChildren() do
 	if n > 1500 then print("[LastLight]", item.Name, n, "instances", item:GetAttribute("Trees") or "") end
 end
 
+-- The woods stand in one place, and nothing in them stands anywhere else.
+local strays = 0
+for _, m in workspace.World.Woods:GetChildren() do
+	local p = m:GetPivot().Position
+	if Land.wood(p.X, p.Z) < -0.2 then strays += 1 end
+end
+check(strays == 0 and (workspace.World.Woods:GetAttribute("Trees") or 0) > 1000, string.format("%d trees, all in the woods", workspace.World.Woods:GetAttribute("Trees") or 0))
+
+-- Grass gives way under feet and comes back.
+local spot = Vector3.new(-30, Land.height(-30, 110), 110)
+local function lying(where, reach)
+	local sum, n = 0, 0
+	for _, t in workspace.Grass:GetChildren() do
+		if flat(t.Position - where).Magnitude < reach and t.Position.Y > -100 then sum += math.acos(math.clamp(t.CFrame.UpVector.Y, -1, 1)) n += 1 end
+	end
+	return math.deg(sum / math.max(n, 1)), n
+end
+character:PivotTo(CFrame.new(spot + Vector3.new(9, 4, 0))) task.wait(2)
+local before, amount = lying(spot, 2.4)
+go(spot, 0.5, 3) task.wait(0.8)
+local under = lying(spot, 2.4)
+go(spot + Vector3.new(-11, 0, 0), 0.5, 3) task.wait(2.5)
+local after = lying(spot, 2.4)
+check(amount >= 2 and under > before + 15 and after < under - 12, string.format("grass bends under feet: %.0f, %.0f, then %.0f degrees (%d tufts)", before, under, after, amount))
+
+-- Trees move in the wind, and shake when somebody runs into them.
+local close, best = nil, math.huge
+for _, m in workspace.World.Woods:GetChildren() do
+	local p = m:GetPivot().Position
+	local d = flat(p - Vector3.new(24, 0, -300)).Magnitude
+	if m.Name == "oak" and d < best then close, best = m, d end
+end
+local foot = close:GetPivot().Position
+local crown
+for _, p in close:GetDescendants() do
+	if p:IsA("BasePart") and p.Name == "Leaves" and (not crown or p.Position.Y > crown.Position.Y) then crown = p end
+end
+local clearSide = Vector3.xAxis
+local least = -1
+for a = 0, 15 do
+	local dir = Vector3.new(math.cos(a / 16 * 6.283), 0, math.sin(a / 16 * 6.283))
+	local room = math.huge
+	for _, m in workspace.World.Woods:GetChildren() do
+		if m ~= close and m.Name ~= "bush" then
+			for step = 4, 14, 2 do room = math.min(room, flat(m:GetPivot().Position - foot - dir * step).Magnitude) end
+		end
+	end
+	if room > least then clearSide, least = dir, room end
+end
+local function swingOf(seconds)
+	local low, high, lowZ, highZ = math.huge, -math.huge, math.huge, -math.huge
+	local stop = os.clock() + seconds
+	while os.clock() < stop do
+		RunService.Heartbeat:Wait()
+		local p = crown.Position
+		low, high, lowZ, highZ = math.min(low, p.X), math.max(high, p.X), math.min(lowZ, p.Z), math.max(highZ, p.Z)
+	end
+	return math.max(high - low, highZ - lowZ)
+end
+look = -clearSide
+character:PivotTo(CFrame.new(foot + clearSide * 13 + Vector3.new(0, 4, 0))) task.wait(2)
+local calm = swingOf(4)
+humanoid.WalkSpeed = 23
+go(foot, 2.4, 1.6)
+local shaken = swingOf(3)
+humanoid.WalkSpeed = 16
+local falling = 0
+for _, p in workspace:GetChildren() do if p.Name == "FallingLeaf" then falling += 1 end end
+check(calm > 0.05 and shaken > calm * 1.4 and falling >= 5, string.format("a tree sways %.2f studs in the wind and %.2f when hit, %d leaves fall", calm, shaken, falling))
+local ms = 0
+for _ = 1, 40 do RunService.RenderStepped:Wait() ms += workspace:GetAttribute("NatureMs") or 0 end
+print(string.format("[LastLight] grass and trees cost %.2f ms a frame in the woods", ms / 40))
+look = -Vector3.xAxis
+
 local tags = game:GetService("CollectionService")
 local steady = #tags:GetTagged("Swing") == 2
 for _, s in tags:GetTagged("Swing") do
@@ -188,15 +262,21 @@ if workspace:GetAttribute("Views") ~= false then
 	view("field", 104, 9, 10, -100, 44, 14)
 	view("gate", 46, 7, -42, 26, 8, -76)
 	view("gate2", 33, 6, -57, 25, 8, -78)
-	view("woods", 60, 6, -150, -60, 14, -300)
-	view("woods2", 260, 30, -120, 60, 10, 60)
-	view("east", 20, 7, 20, 300, 26, 10)
-	view("over", -120, 150, 330, 60, 0, -20)
+	view("sky", 90, 7, 40, -300, 90, 60)
+	view("skyn", 40, 8, 60, 40, 60, -300)
+	view("skye", 20, 8, 60, 400, 60, 60)
+	view("skys", 40, 8, 60, 60, 60, 400)
+	view("edge", 74, 9, -60, 0, 14, -300)
+	view("path", 40, 7, -196, -10, 9, -290)
+	view("glade", -22, 7, -350, -36, 9, -400)
+	view("over", 200, 150, 260, -60, 0, -160)
+	character:PivotTo(CFrame.new(-30, Land.height(-30, 110) + 4, 110))
+	view("grass", -22, 5, 116, -34, 0, 106)
 	local s = Courses.List[1].steps
 	snap("realm", CFrame.lookAt(top(s[1]) + Vector3.new(26, 13, 12), top(s[6]) + Vector3.new(0, 4, 0)), 2)
 	snap("realm2", CFrame.lookAt(top(s[#s]) + Vector3.new(26, 12, 26), top(s[#s - 4])), 2)
 	for i = 1, 4 do
-		local o = CFrame.new(3600, 420, (i - 2.5) * 1700)
+		local o = CFrame.new(12000, 420, (i - 2.5) * 1700)
 		snap("stop", CFrame.lookAt(o * Vector3.new(9, 11, 40), o * Vector3.new(0, 6, -30)), 1.5)
 	end
 	view("tree", -52, 6, 104, -150, 58, 20)
@@ -345,7 +425,7 @@ local function ride(losing)
 		elseif phase == "stop" then
 			local name = sleigh:GetAttribute("Stop")
 			local index = ({ ["Silent Night"] = 1, ["Lily Pond"] = 2, ["The Warm House"] = 3, ["The Slope"] = 4 })[name]
-			local origin = CFrame.new(3600, 420, (index - 2.5) * 1700)
+			local origin = CFrame.new(12000, 420, (index - 2.5) * 1700)
 			if not seen[phaseAt] then
 				seen[phaseAt] = true
 				stops += 1
