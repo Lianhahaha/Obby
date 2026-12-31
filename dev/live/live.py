@@ -68,9 +68,9 @@ end\n'''
             batch += f'put("{root}", "{name}", "{kind}", {quote(s)})\n'
             size += len(s)
     print(run(batch), end="")
-    # New copies, so nothing remembers the old code.
+    # New copies, so nothing remembers the old code. The undo history of so many of them would fill the memory.
     print(run("local new = game:GetService('ServerStorage').LiveNew\n" + "".join(
-        f"do local home = game:GetService('{h.split('.')[0]}'){'.' + h.split('.')[1] if '.' in h else ''} local old = home:FindFirstChild('{r}') if old then old:Destroy() end new['{r}'].Parent = home end\n" for h, r in roots.values()) + "new:Destroy() return 'synced'"))
+        f"do local home = game:GetService('{h.split('.')[0]}'){'.' + h.split('.')[1] if '.' in h else ''} local old = home:FindFirstChild('{r}') if old then old:Destroy() end new['{r}'].Parent = home end\n" for h, r in roots.values()) + "new:Destroy() game:GetService('ChangeHistoryService'):ResetWaypoints() return 'synced'"))
 
 
 def shot(out, eye, at, where="Edit"):
