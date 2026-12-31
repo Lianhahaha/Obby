@@ -29,9 +29,13 @@ glade with a fire, a teller's chair, bulbs on posts and a ring of stones with ru
 ## The tree village
 
 Stairs wind up between the roots of the great tree to the market square, a round deck 164 studs across with cherry trees in tubs, swings under wisteria,
-hammocks, a flower cart and a telescope. Five log houses
-hang in the branches round it: a hearth, a tea room, a library, a dream room and a lookout. Rope bridges join them to the
+hammocks, a flower cart and a telescope. Four log houses and a fairy court
+hang in the branches round it: a hearth, a tea room, a story room and a dream room. Rope bridges join them to the
 square and to each other. They dip under your feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
+
+The house without walls is the **fairy court**: eight living stems under a roof of blossom, a floor laid as a flower, and nine
+petal chairs round a moonwell. Fairies live behind small doors in the bark and in acorns that hang from the boughs. They fly
+about the village, look at whoever stands still, and dance over the well when people sit together: two for every guest.
 
 ## The garden, the hill and the falls
 
@@ -117,6 +121,9 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `assets/Sleigh.rbxm` | The reindeer and the body of Santa's sleigh |
 | `src/server/World.luau`, `Forest.luau` | The field and the one forest of about 1,400 trees |
 | `src/shared/TreePlan.luau`, `src/server/WorldTree.luau` | The great tree: where its limbs grow, the stairs, bridges and houses |
+| `src/server/Canopy.luau` | What grows over the houses and round the trunk: boughs, ivy, vines |
+| `src/server/Court.luau`, `src/server/Fairy.luau` | The fairy court; bellflowers, doors and acorn cottages |
+| `src/client/Fairies.luau` | Those who live there |
 | `src/server/Garden.luau` | Flowers, falls, brook, bridges, the path up the hill and the hollow |
 | `src/shared/Market.luau`, `src/shared/FourRules.luau` | Goods, prices, stamps, where acorns lie, and the rules of four in a row |
 | `src/server/Square.luau` | Everything that stands on the market square |
@@ -156,6 +163,7 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `dev/bot/Garden.luau` walks the path up the hill, the bridges over the brook and the way behind the falls.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
 - `dev/bot/Woods.luau` walks the forest path, the glade, the clearing and the workshop.
+- `dev/bot/Court.luau` sits in every chair of the fairy court and waits for the fairies.
 - `dev/bot/Crowd.luau` puts 30 moving avatars in one place to measure how smooth a full server is. It checks nothing by itself.
 
 ## Outside code

@@ -153,22 +153,23 @@ end
 
 -- The greens of the great tree: deep inside, fresh at the tips, and now and then a bough that has turned to gold.
 local function green(random: Random): Color3
-	local shade = Color3.fromRGB(116, 196, 92):Lerp(Color3.fromRGB(176, 246, 118), random:NextNumber())
+	local shade = Color3.fromRGB(140, 218, 104):Lerp(Color3.fromRGB(200, 255, 136), random:NextNumber())
 	return if random:NextNumber() < 0.05 then shade:Lerp(Color3.fromRGB(255, 214, 104), 0.6) else shade
 end
 
 -- Leaves for one twig of the great tree. Scans in many shades and sizes, so no two boughs look alike.
 local SPRAYS = { "Beech", "BeechSlim", "Beech", "BeechSlim", "Beech", "BeechSlim", "Beech", "Broadleaf" }
-function Forest.spray(parent: Instance, at: Vector3, across: number, random: Random)
-	local from = (Models:FindFirstChild(SPRAYS[random:NextInteger(1, #SPRAYS)]) :: Model):FindFirstChild("Leaves") :: MeshPart
+function Forest.spray(parent: Instance, at: Vector3, across: number, random: Random, kind: string?, color: Color3?): MeshPart
+	local from = (Models:FindFirstChild(kind or SPRAYS[random:NextInteger(1, #SPRAYS)]) :: Model):FindFirstChild("Leaves") :: MeshPart
 	local p = from:Clone()
 	local most = math.max(from.Size.X, from.Size.Z)
 	p.Size = from.Size * (across / most) * V(1, math.min(1, 0.7 * most / from.Size.Y), 1)
 	p.CFrame = CFrame.new(at) * CFrame.Angles(random:NextNumber(-0.4, 0.4), random:NextNumber(0, 6.28), random:NextNumber(-0.4, 0.4))
 	p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
 	local skin = p:FindFirstChildOfClass("SurfaceAppearance") :: any
-	skin.Color = green(random)
+	skin.Color = color or green(random)
 	p.Parent = parent
+	return p
 end
 
 -- A whole cloud of leaves, as wide as a house. Many of them fill the crown, so no sky shows through its heart.

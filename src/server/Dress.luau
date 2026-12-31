@@ -232,24 +232,5 @@ function Dress.outside(m: Instance, room: CFrame, w: number, d: number, holes: {
 	end
 end
 
--- The lookout has no walls to hang a lamp on: they stand on its posts.
-function Dress.lookout(m: Instance, room: CFrame, random: Random)
-	for _, p in { { -10.4, -7, 45 }, { 10.4, -7, -45 }, { -10.4, 10.4, 135 }, { 10.4, 10.4, -135 } } do
-		Rooms.hanging(m, room * V(p[1] * 0.93, 10, p[2] * 0.9), 2.4, 24, 0.3)
-	end
-	for _, x in { -5, 5 } do
-		Rooms.hanging(m, room * V(x, 13, 1.4), 3.2, 28, 0.25)
-	end
-	for _, x in { -11, 11 } do
-		Rooms.bulbs(m, room * V(x, 10, -7.6), room * V(x, 10, 11), 1.2, 16)
-		Forest.put(m, "Laurel", room * CFrame.new(x * 0.96, 0, -7), 3)
-		for i = 0, 2 do
-			Forest.wisteria(m, room * V(x, 10.1, -4 + i * 5), random:NextNumber(1.6, 2.6), random)
-		end
-	end
-	floorLamp(m, room * CFrame.new(-8.6, 0, 6.6), LINEN)
-	floorLamp(m, room * CFrame.new(8.6, 0, -4), OCHRE)
-end
-
 Dress.floorLamp = floorLamp
 return Dress

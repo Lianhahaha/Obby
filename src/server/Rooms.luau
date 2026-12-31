@@ -1,5 +1,5 @@
 --!strict
--- Furniture, and five rooms made of it. Every room has one thing you look at first, seats that face each other round a rug,
+-- Furniture, and four rooms made of it. Every room has one thing you look at first, seats that face each other round a rug,
 -- light at three heights, and a clear way in from the door.
 local CollectionService = game:GetService("CollectionService")
 local Build = require(script.Parent.Build)
@@ -406,31 +406,6 @@ Rooms.List.Dream = function(m: Instance, cf: CFrame, w: number, d: number, tall:
 end
 
 -- No walls: cushions round a low table, a telescope at the rail, the whole field below.
-Rooms.List.Lookout = function(m: Instance, cf: CFrame, w: number, d: number, tall: number, random: Random)
-	rug(m, cf * CFrame.new(0, 0, 0), 14, 11, C(70, 76, 104), OCHRE)
-	tableAt(m, cf * CFrame.new(0, 0, 0.2), 3.6, 1.05, OAK)
-	candles(m, cf * CFrame.new(0, 1.2, 0.2), 5)
-	for i = 0, 7 do
-		local a = i / 8 * math.pi * 2 + 0.3
-		local at = cf * CFrame.new(math.cos(a) * 4.6, 0, 0.2 + math.sin(a) * 4)
-		cushion(m, at * CFrame.new(0, 0.38, 0), V(1.9, 0.5, 1.9), ({ RUST, OCHRE, SEA, MOSS, WOOL, C(110, 78, 104) })[i % 6 + 1])
-		Build.seat(m, "Sit", CFrame.lookAt((at * CFrame.new(0, 0.6, 0)).Position, (cf * V(0, 0.6, 0.2))), V(1.8, 0.2, 1.8))
-	end
-	-- A long bench each side, under the bulbs.
-	for _, side in { -1, 1 } do
-		sofa(m, cf * CFrame.new(side * (w / 2 - 1.6), 0, 1.4) * CFrame.Angles(0, math.rad(side * 90), 0), 6.4, if side < 0 then SEA else WOOL, OCHRE)
-	end
-	local eye = cf * CFrame.new(4.4, 0, d / 2 - 1.6)
-	for i = 0, 2 do
-		local a = i / 3 * math.pi * 2
-		soft(rod(m, "Tripod", eye * V(math.cos(a) * 0.95, 0, math.sin(a) * 0.95), eye * V(0, 2.9, 0), 0.16, WALNUT, wood))
-	end
-	soft(rod(m, "Telescope", eye * V(0, 2.7, -1.1), eye * V(0, 3.6, 1.5), 0.42, BRASS, metal)).Reflectance = 0.15
-	soft(rod(m, "Telescope", eye * V(0, 3.5, 1.2), eye * V(0, 3.75, 1.95), 0.58, BRASS, metal)).Reflectance = 0.15
-	soft(rod(m, "Telescope", eye * V(0, 2.55, -1.5), eye * V(0, 2.72, -1.05), 0.26, Build.Iron, metal))
-	plant(m, cf * CFrame.new(-w / 2 + 1, 0, d / 2 - 1), "Fern", 3.2, C(150, 92, 66))
-end
-
 Rooms.curtain, Rooms.rug, Rooms.shelf, Rooms.cushion, Rooms.sofa, Rooms.tableAt, Rooms.stool = curtain, rug, shelf, cushion, sofa, tableAt, stool
 Rooms.mug, Rooms.candles, Rooms.plant, Rooms.kettle, Rooms.stove, Rooms.picture = mug, candles, plant, kettle, stove, picture
 return Rooms

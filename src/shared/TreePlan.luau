@@ -77,7 +77,8 @@ TreePlan.Lines = {
 } :: { Line }
 
 -- No wood and no leaves here: houses with their roofs, porches, bridges and the way round the trunk.
-function TreePlan.taken(x: number, y: number, z: number, room: number): boolean
+-- close: only the walls, the roof and the porch of a house count, so leaves may lie against them (Canopy.luau).
+function TreePlan.taken(x: number, y: number, z: number, room: number, close: boolean?): boolean
 	local flat = math.sqrt(x * x + z * z)
 	if flat < 85 + room and y < TreePlan.Ring.y + 27 + room then
 		return true
@@ -102,7 +103,13 @@ function TreePlan.taken(x: number, y: number, z: number, room: number): boolean
 	for i, h in TreePlan.Houses do
 		local c, s = math.cos(h.angle), math.sin(h.angle)
 		local out, across = x * c + z * s - h.far, x * s - z * c
-		if math.abs(across) < 20 + room and out > -16 - room and out < 21 + room and y > h.y - 2 - room and y < h.y + 29 + room then
+		if close then
+			local inside = math.abs(across) < 15 and out > -4.5 and out < 18.5 and y < h.y + 27 - math.abs(across) * 1.03
+			local porch = math.abs(across) < 20 + room and out > -16 - room and out < 20 + room and y > h.y - 2 - room and y < h.y + (if out < -3 or math.abs(across) > 15 then 11 else 0) + room
+			if inside or porch then
+				return true
+			end
+		elseif math.abs(across) < 20 + room and out > -16 - room and out < 21 + room and y > h.y - 2 - room and y < h.y + 29 + room then
 			return true
 		end
 		local n = TreePlan.Houses[i % #TreePlan.Houses + 1]

@@ -2,6 +2,8 @@
 -- The great tree: seven trunks twisted into one, limbs that grew toward the light (TreePlan.luau), and a small village in it.
 local CollectionService = game:GetService("CollectionService")
 local Build = require(script.Parent.Build)
+local Canopy = require(script.Parent.Canopy)
+local Court = require(script.Parent.Court)
 local Cabin = require(script.Parent.Cabin)
 local Forest = require(script.Parent.Forest)
 local Heart = require(script.Parent.Heart)
@@ -196,6 +198,8 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 			Forest.cloud(tree, base + V(x, up, z), across, random)
 		end
 	end
+
+	Canopy.build(tree, base, bark)
 
 	-- Lamps that people light by bringing gifts (Progress.luau, Sky.luau). They hang on cords and swing.
 	random:Shuffle(ends)
@@ -589,32 +593,12 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 			still(rod(g, "Pipe", pipe * V(0, 2.5, 0), pipe * V(0, 2.7, 0), 1.3, Color3.fromRGB(38, 36, 40), Enum.Material.Metal))
 		end
 	else
-		-- The lookout is only a roof on four posts.
-		local room = cf * CFrame.new(0, 0, 3.6)
-		for _, x in { -11, 11 } do
-			for _, z in { -7.6, 11 } do
-				rod(g, "Post", room * V(x, 0, z), room * V(x, 10.4, z), 1, TIMBER, wood)
-			end
-			still(rod(g, "Beam", room * V(x, 10.4, -9.4), room * V(x, 10.4, 12.8), 1, TIMBER, wood))
-		end
-		for _, side in { -1, 1 } do
-			local slope = room * CFrame.new(0, 17.7, 1.7) * CFrame.Angles(0, if side > 0 then 0 else math.pi, 0) * CFrame.Angles(0, 0, math.rad(-31))
-			part(g, "Roof", V(15.2, 0.3, 24), slope * CFrame.new(7.6, 0, 0), TIMBER, planks)
-			-- Thatch, laid in thick rows.
-			for c = 0, 13 do
-				still(part(g, "Thatch", V(2, 0.42, 24.4), slope * CFrame.new(14.9 - c * 1.12, 0.35, 0) * CFrame.Angles(0, 0, math.rad(8)), Color3.fromRGB(152, 126, 78):Lerp(Color3.fromRGB(110, 98, 62), random:NextNumber()), Enum.Material.Grass))
-			end
-		end
-		still(rod(g, "Ridge", room * V(0, 18.1, -10.6), room * V(0, 18.1, 14), 1.1, Color3.fromRGB(120, 102, 64), Enum.Material.Grass))
-		Rooms.List.Lookout(g, room, 22, 22, 10, random)
-		Rooms.hanging(g, room * V(0, 16.8, 0), 5, 36, 0.2)
-		Dress.lookout(g, room, random)
-		for _, z in { -7.6, 11 } do
-			Rooms.bulbs(g, room * V(-11, 10, z), room * V(11, 10, z), 1.2, 20)
-		end
+		Court.build(g, cf, random)
 	end
 	-- Pots and a bench on the porch.
-	Forest.put(g, "Fern", cf * CFrame.new(-8, 0, -5.4), 2.6)
+	if look then
+		Forest.put(g, "Fern", cf * CFrame.new(-8, 0, -5.4), 2.6)
+	end
 	for _, x in { -18, 18 } do
 		still(part(g, "Box", V(1.2, 0.9, 4.4), cf * CFrame.new(x, 0.45, 3.4), TIMBER, planks))
 		for i = -1, 1 do
