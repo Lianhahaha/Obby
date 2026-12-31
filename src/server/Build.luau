@@ -86,11 +86,15 @@ function Build.seat(parent: Instance, name: string, cf: CFrame, size: Vector3): 
 end
 
 -- A street lamp. Warm in the field, cold at the stops.
-function Build.lamp(parent: Instance, cf: CFrame, height: number, color: Color3, range: number): Model
+function Build.lamp(parent: Instance, cf: CFrame, height: number, color: Color3, range: number, hanging: boolean?): Model
 	local m = Build.group(parent, "Lamp")
 	local at = cf.Position
-	Build.rod(m, "Post", at - Vector3.new(0, 1.5, 0), at + Vector3.new(0, height, 0), 0.36, Build.Iron, Enum.Material.Metal)
-	Build.rod(m, "Foot", at - Vector3.new(0, 0.5, 0), at + Vector3.new(0, 0.8, 0), 0.9, Build.Iron, Enum.Material.Metal)
+	if hanging then
+		Build.rod(m, "Hook", at + Vector3.new(0, height + 1.8, 0), at + Vector3.new(0, height + 2.5, 0), 0.14, Build.Iron, Enum.Material.Metal)
+	else
+		Build.rod(m, "Post", at - Vector3.new(0, 1.5, 0), at + Vector3.new(0, height, 0), 0.36, Build.Iron, Enum.Material.Metal)
+		Build.rod(m, "Foot", at - Vector3.new(0, 0.5, 0), at + Vector3.new(0, 0.8, 0), 0.9, Build.Iron, Enum.Material.Metal)
+	end
 	Build.part(m, "Tray", Vector3.new(1.3, 0.18, 1.3), cf * CFrame.new(0, height, 0), Build.Iron, Enum.Material.Metal)
 	Build.part(m, "Cap", Vector3.new(1.5, 0.22, 1.5), cf * CFrame.new(0, height + 1.75, 0), Build.Iron, Enum.Material.Metal)
 	for _, x in { -0.52, 0.52 } do
@@ -103,6 +107,31 @@ function Build.lamp(parent: Instance, cf: CFrame, height: number, color: Color3,
 	flame.CastShadow = false
 	Build.glow(flame, range * 0.8, 0.55, color)
 	return m
+end
+
+-- Words on a board, readable from both sides.
+function Build.sign(parent: Instance, cf: CFrame, size: Vector3, words: string, small: string)
+	local board = Build.part(parent, "Board", size, cf, Build.Wood, Enum.Material.WoodPlanks)
+	for _, side in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local face = Instance.new("SurfaceGui")
+		face.Face = side
+		face.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		face.PixelsPerStud = 44
+		face.LightInfluence = 0.25
+		face.Parent = board
+		for i, text in { words, small } do
+			local l = Instance.new("TextLabel")
+			l.BackgroundTransparency = 1
+			l.Position = UDim2.fromScale(0.04, if i == 1 then 0.08 else 0.56)
+			l.Size = UDim2.fromScale(0.92, if i == 1 then 0.48 else 0.36)
+			l.FontFace = Font.new("rbxasset://fonts/families/Merriweather.json", if i == 1 then Enum.FontWeight.Bold else Enum.FontWeight.Regular)
+			l.TextSize = if i == 1 then 46 else 23
+			l.TextWrapped = true
+			l.TextColor3 = Color3.fromRGB(255, 236, 206)
+			l.Text = text
+			l.Parent = face
+		end
+	end
 end
 
 return Build

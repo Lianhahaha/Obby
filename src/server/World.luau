@@ -10,6 +10,7 @@ local Land = require(Shared.Land)
 
 local Build = require(script.Parent.Build)
 local Trees = require(script.Parent.Trees)
+local Christmas = require(script.Parent.Christmas)
 local part, rod, ground, group = Build.part, Build.rod, Build.ground, Build.group
 
 local World = {}
@@ -20,10 +21,9 @@ local WOOD, BARK, IRON, STONE = Build.Wood, Build.Bark, Build.Iron, Build.Stone
 local function terrain()
 	local t = workspace.Terrain
 	t:Clear()
-	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(96, 122, 88))
+	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(80, 112, 84))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
 	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(150, 122, 82))
-	t:SetMaterialColor(Enum.Material.Snow, Color3.fromRGB(150, 164, 194))
 	t:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(104, 95, 86))
 
 	local cells = 40 -- a chunk is 160 studs across
@@ -52,10 +52,9 @@ local function terrain()
 					local x, z = cx + i * 4 - 2, cz + k * 4 - 2
 					local h = heights[(i - 1) * cells + k]
 					local skin = Enum.Material.Grass
-					local sx, sz = x - Land.Station.x, z - Land.Station.z
-					if math.sqrt(sx * sx + sz * sz) < 66 + math.noise(x / 17, z / 17, 4) * 22 then
-						skin = Enum.Material.Snow
-					elseif h < Config.WaterLevel + 3.4 then
+					-- Room under the still pool for the upside-down tree (Christmas.luau).
+					local well = math.sqrt((x - Land.Mirror.x) ^ 2 + (z - Land.Mirror.z) ^ 2) < Land.Mirror.r + 12
+					if h < Config.WaterLevel + 3.4 then
 						skin = Enum.Material.Sand
 					elseif math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) < 15 + math.noise(x / 9, z / 9, 2) * 4 then
 						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
@@ -71,6 +70,9 @@ local function terrain()
 						elseif solid > 0 then
 							materials[i][j][k], fill[i][j][k] = skin, solid
 						else
+							materials[i][j][k], fill[i][j][k] = Enum.Material.Air, 0
+						end
+						if well and y < h - 9 then
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Air, 0
 						end
 					end
@@ -310,51 +312,7 @@ local function sign(parent: Instance, at: Vector3, toward: Vector3, words: strin
 	for _, x in { -2.9, 2.9 } do
 		rod(m, "Post", cf * Vector3.new(x, -1.5, 0), cf * Vector3.new(x, 6.4, 0), 0.5, BARK, Enum.Material.Wood)
 	end
-	local board = part(m, "Board", Vector3.new(7.4, 3, 0.4), cf * CFrame.new(0, 4.8, 0), WOOD, Enum.Material.WoodPlanks)
-	local face = Instance.new("SurfaceGui")
-	face.Face = Enum.NormalId.Front
-	face.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	face.PixelsPerStud = 44
-	face.LightInfluence = 0.25
-	face.Parent = board
-	for i, text in { words, small } do
-		local l = Instance.new("TextLabel")
-		l.BackgroundTransparency = 1
-		l.Position = UDim2.fromScale(0.04, if i == 1 then 0.08 else 0.54)
-		l.Size = UDim2.fromScale(0.92, 0.4)
-		l.FontFace = Font.new("rbxasset://fonts/families/Merriweather.json", if i == 1 then Enum.FontWeight.Bold else Enum.FontWeight.Regular)
-		l.TextSize = if i == 1 then 46 else 25
-		l.TextWrapped = true
-		l.TextColor3 = Color3.fromRGB(255, 236, 206)
-		l.Text = text
-		l.Parent = face
-	end
-end
-
-local function station(parent: Instance)
-	local m = group(parent, "Station")
-	local x, z = Land.Station.x, Land.Station.z
-	for i = -2, 2 do
-		Build.lamp(m, CFrame.new(ground(x + i * 19, z - 15)), 8, Build.Warm, 36)
-		Build.lamp(m, CFrame.new(ground(x + i * 19, z + 17)), 8, Build.Warm, 36)
-	end
-	sign(m, ground(108, 104), Vector3.new(80, 0, 40), "Santa's sleigh", "Hop in. It stops where it wants to.")
-	-- Small firs, bent by snow.
-	local random = Random.new(9)
-	for _, spot in Land.Firs do
-		local at = ground(spot[1], spot[2])
-		local tall = random:NextNumber(17, 27)
-		rod(m, "Fir", at - Vector3.new(0, 1, 0), at + Vector3.new(0, tall, 0), tall * 0.045, BARK, Enum.Material.Wood)
-		for ring = 0, 7 do
-			local up, reach = tall * (0.16 + ring * 0.105), tall * 0.27 * (1 - ring / 8.6)
-			for k = 1, 9 do
-				local a = k / 9 * math.pi * 2 + ring * 0.7
-				local cf = CFrame.new(at + Vector3.new(0, up, 0)) * CFrame.Angles(0, a, 0) * CFrame.Angles(math.rad(-19), 0, 0) * CFrame.new(0, 0, -reach / 2)
-				Build.egg(m, "Fir", Vector3.new(reach * 0.5, 0.55, reach * 1.15), cf, Color3.fromRGB(40, 68, 62), Enum.Material.LeafyGrass)
-				Build.egg(m, "Fir", Vector3.new(reach * 0.4, 0.4, reach * 0.95), cf * CFrame.new(0, 0.26, -reach * 0.06), Build.Snow, Enum.Material.Snow).CastShadow = false
-			end
-		end
-	end
+	Build.sign(m, cf * CFrame.new(0, 4.8, 0), Vector3.new(7.4, 3, 0.4), words, small)
 end
 
 -- Warm air between the roots carries you up to the crown.
@@ -426,7 +384,7 @@ function World.build(): Folder
 	end
 	campfire(props)
 	pathLamps(props)
-	station(props)
+	Christmas.build(props)
 	draught(props)
 	sign(props, ground(38, -46), Vector3.new(52, 0, -30), "The way out", "Gold holds if you face the glow. Blue if you do not.")
 	poles(props)
