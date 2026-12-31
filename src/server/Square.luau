@@ -88,7 +88,7 @@ local function chair(m: Instance, cf: CFrame, color: Color3)
 		small(rod(m, "Leg", cf * V(x * 1.1, 0, 0.9), cf * V(x * 1.02, 3.9, 0.98), 0.22, WALNUT, wood))
 	end
 	soft(rod(m, "Chair", cf * V(0, 1.5, 0), cf * V(0, 1.7, 0), 1.95, OAK, wood))
-	small(egg(m, "Cushion", V(1.7, 0.42, 1.7), cf * CFrame.new(0, 1.76, 0), color, cloth))
+	small(egg(m, "Cushion", V(1.7, 0.42, 1.7), cf * CFrame.new(0, 1.76, 0), color:Lerp(LINEN, 0.35), Enum.Material.Carpet))
 	for _, y in { 2.7, 3.7 } do
 		small(part(m, "Slat", V(1.7, 0.42, 0.12), cf * CFrame.new(0, y, 0.95), OAK, wood))
 	end
@@ -114,6 +114,10 @@ end
 
 -- A round table with chairs, and over some of them a cloth umbrella.
 local function table4(m: Instance, cf: CFrame, chairs: number, color: Color3, shade: Color3?, n: number)
+	-- A round mat of two colours under every table keeps the wide floor from looking empty.
+	small(rod(m, "Mat", cf * V(0, 0, 0), cf * V(0, 0.07, 0), 10.4, color:Lerp(Color3.new(), 0.1), Enum.Material.Carpet))
+	small(rod(m, "Mat", cf * V(0, 0, 0), cf * V(0, 0.1, 0), 9.4, LINEN, Enum.Material.Carpet))
+	small(rod(m, "Mat", cf * V(0, 0, 0), cf * V(0, 0.13, 0), 8.6, color:Lerp(LINEN, 0.25), Enum.Material.Carpet))
 	Rooms.tableAt(m, cf, 3.5, 2.6, OAK)
 	small(rod(m, "Runner", cf * V(0, 2.74, 0), cf * V(0, 2.77, 0), 2.2, color, cloth))
 	Rooms.mug(m, cf * V(1.1, 2.75, 0.3), if n % 2 == 0 then SEA else RUST)
@@ -153,7 +157,10 @@ local function planter(m: Instance, cf: CFrame, long: number, random: Random)
 	small(part(m, "Rim", V(long + 0.2, 0.16, 1.9), cf * CFrame.new(0, 1.5, 0), OAK, wood))
 	small(part(m, "Soil", V(long - 0.3, 0.1, 1.4), cf * CFrame.new(0, 1.55, 0), C(58, 44, 36), Enum.Material.Ground))
 	for i = 1, math.floor(long / 1.1) do
-		Forest.put(m, ({ "FlowerA", "Fern", "FlowerC", "FlowerB", "FlowerD" })[random:NextInteger(1, 5)], cf * CFrame.new(-long / 2 + i * 1.1 - 0.3, 1.5, random:NextNumber(-0.3, 0.3)), random:NextNumber(1.3, 2.3))
+		Forest.put(m, ({ "Tulip", "Lavender", "Rose", "Daisy", "Iris", "Hydrangea" })[random:NextInteger(1, 6)], cf * CFrame.new(-long / 2 + i * 1.1 - 0.3, 1.4, random:NextNumber(-0.3, 0.3)) * CFrame.Angles(0, i * 1.7, 0), random:NextNumber(1.7, 2.4))
+	end
+	for _, x in { -long / 2 + 0.5, long / 2 - 0.5 } do
+		Forest.wisteria(m, cf * V(x, 1.7, -0.95), 1.2, random)
 	end
 end
 
@@ -761,6 +768,38 @@ function Square.build(parent: Instance, base: Vector3)
 		Build.sign(edge, spot(a, 80.6) * CFrame.new(0, 10.4, 0), V(7, 1.9, 0.3), ({ Hearth = "The hearth", Tea = "Tea room", Books = "Story room", Dream = "Dream room", Lookout = "Lookout" })[h.name] or h.name, "over the bridge")
 		for _, x in { -2.9, 2.9 } do
 			rod(edge, "Post", spot(a, 80.6) * V(x * 1.25, 0, 0), spot(a, 80.6) * V(x * 1.25, 11.6, 0), 0.42, WALNUT, wood)
+		end
+	end
+	-- Garlands of bulbs and flags from lamp to lamp, all the way round.
+	local FLAGS = { RUST, OCHRE, SEA, MOSS, PLUM }
+	for i, h in Plan.Houses do
+		local from, to = math.deg(h.angle) + 5, math.deg(Plan.Houses[i % 5 + 1].angle) - 5
+		to += if to < from then 360 else 0
+		local last = spot(from, 78.4) * V(0, 12.8, 0)
+		for k = 1, 3 do
+			local a = from + (to - from) * k / 3
+			local next_ = spot(a, 78.4) * V(0, 12.8, 0)
+			if k < 3 then
+				local foot = spot(a, 78.4)
+				rod(edge, "Post", foot.Position, next_ + V(0, 0.4, 0), 0.5, WALNUT, wood)
+				small(ball(edge, "Knob", next_ + V(0, 0.6, 0), 0.7, BRASS, metal))
+				-- A basket of flowers on every post, at the height of the eyes.
+				small(egg(edge, "Basket", V(2, 1.3, 2), foot * CFrame.new(0, 7, 1.1), C(150, 112, 74), cloth))
+				Forest.put(edge, if k == 1 then "Hydrangea" else "Rose", foot * CFrame.new(0, 7.2, 1.1), 1.9)
+				Forest.wisteria(edge, foot * V(0, 7, 1.7), 1.7, random)
+			end
+			Rooms.bulbs(edge, last, next_, 1.7, 13)
+			for f = 1, 9 do
+				local t = f / 10
+				local p = last:Lerp(next_, t) - V(0, 4 * 1.7 * t * (1 - t) + 0.75, 0)
+				local flag = Instance.new("WedgePart")
+				flag.Name, flag.Anchored, flag.Material, flag.Color = "Flag", true, cloth, FLAGS[(f + k) % 5 + 1]
+				flag.Size = V(0.06, 1.1, 1.1)
+				flag.CFrame = CFrame.lookAt(p, V(next_.X, p.Y, next_.Z)) * CFrame.Angles(math.rad(135), 0, 0)
+				small(flag)
+				flag.Parent = edge
+			end
+			last = next_
 		end
 	end
 	-- What there is to do, at the top of the stairs.

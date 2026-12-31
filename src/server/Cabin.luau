@@ -46,6 +46,9 @@ local function wall(m: Instance, at: CFrame, long: number, tall: number, holes: 
 				plain(p)
 				-- Cut ends show paler wood.
 				for _, e in { a, b } do
+					if math.abs(math.abs(e) - long / 2 - past) > 0.01 then
+						continue -- the window frame hides it
+					end
 					local cap = rod(m, "End", at * V(e - 0.03, y + (if e == a then bent else -bent), -0.5), at * V(e + 0.03, y + (if e == a then bent else -bent), -0.5), width * 0.86, Color3.fromRGB(186, 146, 102), Enum.Material.Wood)
 					plain(cap)
 					cap.CastShadow = false
@@ -116,7 +119,7 @@ local function roof(m: Instance, cf: CFrame, plan: Plan, random: Random)
 			local u = long - 0.45 - c * (long - 0.6) / (courses - 1)
 			local z = -deep / 2
 			while z < deep / 2 - 0.1 do
-				local w = math.min(random:NextNumber(1.7, 3.6), deep / 2 - z)
+				local w = math.min(random:NextNumber(2.8, 5.2), deep / 2 - z)
 				if deep / 2 - z - w < 0.8 then
 					w = deep / 2 - z
 				end

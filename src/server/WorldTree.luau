@@ -6,6 +6,7 @@ local Cabin = require(script.Parent.Cabin)
 local Forest = require(script.Parent.Forest)
 local Heart = require(script.Parent.Heart)
 local Rooms = require(script.Parent.Rooms)
+local Dress = require(script.Parent.Dress)
 local Square = require(script.Parent.Square)
 local Plan = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").TreePlan)
 
@@ -13,6 +14,7 @@ local WorldTree = {}
 local V = Vector3.new
 local part, rod, ball, egg = Build.part, Build.rod, Build.ball, Build.egg
 local TIMBER, PALE, ROPE = Color3.fromRGB(90, 74, 62), Color3.fromRGB(130, 112, 94), Color3.fromRGB(158, 130, 92)
+local HONEY = Color3.fromRGB(176, 146, 112)
 local wood, planks = Enum.Material.Wood, Enum.Material.WoodPlanks
 
 local function still(p: BasePart): any
@@ -306,7 +308,12 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 			end
 			local long = far - near + (if b == #ring.bands - 1 then random:NextNumber(-0.25, 0.3) else 0)
 			local middle = on(a, near + long / 2, ring.y - 0.17)
-			local tone = PALE:Lerp(TIMBER, (b % 2) * 0.35 + random:NextNumber(0, 0.5))
+			local tone = PALE:Lerp(TIMBER, (b % 2) * 0.35 + random:NextNumber(0, 0.4))
+			if b == 3 and i % 5 < 2 or b == 5 and i % 8 == 0 then
+				tone = HONEY:Lerp(tone, random:NextNumber(0, 0.3)) -- rays run out from the trunk
+			elseif b == 1 or b == 4 and i % 4 == 0 then
+				tone = TIMBER:Lerp(Color3.fromRGB(70, 50, 42), 0.45)
+			end
 			part(m, "Board", V(TAU * far / count + 0.04, 0.32 + (i % 2) * 0.02, long), CFrame.lookAt(middle, middle + V(math.cos(a), 0, math.sin(a))), tone, wood)
 		end
 		if b > 1 then
@@ -560,6 +567,8 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 		local top = Cabin.build(house, room, plan)
 		local inside = Build.group(g, "Room")
 		Rooms.List[h.name](inside, room, w - 0.6, d - 0.6, tall, random)
+		Dress.inside(h.name, inside, room, w - 0.62, d - 0.62, tall, look.holes, random)
+		Dress.outside(Build.group(g, "Porch"), room, w, d, look.holes, random)
 		for _, hole in look.holes do
 			local c = if hole.wall == "front" then CFrame.new(hole.at, 0, -d / 2 + 0.6) * CFrame.Angles(0, math.pi, 0)
 				elseif hole.wall == "back" then CFrame.new(hole.at, 0, d / 2 - 0.6)
@@ -599,6 +608,7 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 		still(rod(g, "Ridge", room * V(0, 18.1, -10.6), room * V(0, 18.1, 14), 1.1, Color3.fromRGB(120, 102, 64), Enum.Material.Grass))
 		Rooms.List.Lookout(g, room, 22, 22, 10, random)
 		Rooms.hanging(g, room * V(0, 16.8, 0), 5, 36, 0.4)
+		Dress.lookout(g, room, random)
 		for _, z in { -7.6, 11 } do
 			Rooms.bulbs(g, room * V(-11, 10, z), room * V(11, 10, z), 1.2, 20)
 		end
