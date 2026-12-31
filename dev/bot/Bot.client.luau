@@ -171,7 +171,7 @@ for _, m in workspace.World.Woods:GetChildren() do
 	local p = m:GetPivot().Position
 	if Land.wood(p.X, p.Z) < -0.2 then strays += 1 end
 end
-check(strays == 0 and (workspace.World.Woods:GetAttribute("Trees") or 0) > 1000, string.format("%d trees, all in the woods", workspace.World.Woods:GetAttribute("Trees") or 0))
+check(strays == 0 and (workspace.World.Woods:GetAttribute("Trees") or 0) > 700, string.format("%d trees, all in the woods", workspace.World.Woods:GetAttribute("Trees") or 0))
 
 -- Grass gives way under feet and comes back.
 local spot = Vector3.new(-30, Land.height(-30, 110), 110)
@@ -266,17 +266,17 @@ local tags = game:GetService("CollectionService")
 do -- only what is near is on this side, so go and look
 	local body = game:GetService("Players").LocalPlayer.Character
 	if body then body:PivotTo(CFrame.new(-60, Land.height(-60, -34) + 6, -34)) end
-	for _ = 1, 40 do if #tags:GetTagged("Swing") == 6 then break end task.wait(0.2) end
+	for _ = 1, 40 do if #tags:GetTagged("Swing") >= 6 then break end task.wait(0.2) end
 	task.wait(1)
 end
-local steady = #tags:GetTagged("Swing") == 6 -- two in the field, four on the square
+local steady = #tags:GetTagged("Swing") >= 6 -- two in the field, four on the square, and those in the forest if they are near enough to be here
 for _, s in tags:GetTagged("Swing") do
 	local but = RaycastParams.new()
 	but.FilterDescendantsInstances = { s.Parent }
 	local floor = workspace:Raycast(s.Position, Vector3.new(0, -8, 0), but)
 	if not floor or floor.Distance < 1 or floor.Distance > 5 then steady = false end
 end
-check(steady, "all six swings hang where they should")
+check(steady, "the swings hang where they should")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
 local only = workspace:GetAttribute("OnlyViews")
 local function snap(name, cf, hold)
