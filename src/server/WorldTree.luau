@@ -181,7 +181,7 @@ end
 -- Posts with two ropes that sag between them. Nobody walks through, but anybody can jump over.
 local function rail(m: Instance, points: { Vector3 }, lamp: boolean?)
 	for i, p in points do
-		rod(m, "Post", p - V(0, 0.8, 0), p + V(0, 3.5, 0), 0.42, TIMBER, wood)
+		still(rod(m, "Post", p - V(0, 0.8, 0), p + V(0, 3.5, 0), 0.42, TIMBER, wood))
 		still(rod(m, "Knob", p + V(0, 3.45, 0), p + V(0, 3.62, 0), 0.6, PALE, wood))
 		local q = points[i + 1]
 		if q then
@@ -194,7 +194,8 @@ local function rail(m: Instance, points: { Vector3 }, lamp: boolean?)
 					last = here
 				end
 			end
-			local wall = part(m, "Guard", V(0.3, 3.4, (q - p).Magnitude), CFrame.lookAt(p:Lerp(q, 0.5) + V(0, 1.8, 0), q + V(0, 1.8, 0)), PALE, wood)
+			-- Taller than the rail: a character steps over whatever is lower than its legs, and some have very long legs.
+			local wall = part(m, "Guard", V(0.3, 6.6, (q - p).Magnitude), CFrame.lookAt(p:Lerp(q, 0.5) + V(0, 3.2, 0), q + V(0, 3.2, 0)), PALE, wood)
 			wall.Transparency, wall.CastShadow, wall.CanQuery = 1, false, false
 		end
 	end
@@ -371,11 +372,11 @@ local function bridge(m: Instance, a: Vector3, b: Vector3, random: Random)
 			loose(still(rod(g, "Tie", on(t) + off * 1.05 + V(0, 3.3, 0), on((t + u) / 2) + off * 0.95 - V(0, 0.2, 0), 0.08, ROPE, Enum.Material.Fabric)), (t + u) / 2)
 			loose(still(rod(g, "Tie", on((t + u) / 2) + off * 0.95 - V(0, 0.2, 0), on(u) + off * 1.05 + V(0, 3.3, 0), 0.08, ROPE, Enum.Material.Fabric)), (t + u) / 2)
 			local p, q = on(t) + off * 1.1, on(u) + off * 1.1
-			local guard = part(g, "Guard", V(0.3, 4.4, (q - p).Magnitude + 0.2), CFrame.lookAt(p:Lerp(q, 0.5) + V(0, 1.5, 0), q + V(0, 1.5, 0)), PALE, wood)
+			local guard = part(g, "Guard", V(0.3, 7.2, (q - p).Magnitude + 0.2), CFrame.lookAt(p:Lerp(q, 0.5) + V(0, 2.9, 0), q + V(0, 2.9, 0)), PALE, wood)
 			guard.Transparency, guard.CastShadow, guard.CanQuery = 1, false, false
 		end
 		for _, p in { a, b } do
-			rod(g, "Post", p + off * 1.06 - V(0, 1.4, 0), p + off * 1.06 + V(0, 4.2, 0), 0.62, TIMBER, wood)
+			still(rod(g, "Post", p + off * 1.06 - V(0, 1.4, 0), p + off * 1.06 + V(0, 4.2, 0), 0.62, TIMBER, wood))
 			still(rod(g, "Lash", p + off * 1.06 + V(0, 3.1, 0), p + off * 1.06 + V(0, 3.5, 0), 0.78, ROPE, Enum.Material.Fabric))
 		end
 	end

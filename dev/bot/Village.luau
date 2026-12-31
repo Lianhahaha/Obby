@@ -39,11 +39,23 @@ for i = 1, 6 do
 	if i > 1 then
 		local g = Plan.Houses[i - 1] local p = Plan.beside(g, -11, 0, Plan.Walk) local q = Plan.beside(h, 11, 0, Plan.Walk)
 		local a, b = base + Vector3.new(p[1], p[2], p[3]), base + Vector3.new(q[1], q[2], q[3])
+		go(g.name .. " way out", a) -- a bridge is entered through its gap, not across the rail
 		local mid = a:Lerp(b, 0.5) go("bridge " .. i, mid - Vector3.new(0, (b - a).Magnitude * 0.045, 0), 3.2)
 		task.wait(0.4) sagged = math.max(sagged, mid.Y - (b - a).Magnitude * 0.045 - feet())
 	end
+	if i > 1 then go(h.name .. " way in", at(11, Plan.Walk)) end
 	go(h.name .. " porch", at(0, Plan.Walk))
 	if i < 6 then go(h.name .. " door", at(0, -1)) go(h.name .. " inside", at(0, 0.6)) go(h.name .. " porch", at(0, Plan.Walk)) end
+end
+-- Walk straight at the rails. Nobody may get over one without jumping.
+for _, h in Plan.Houses do
+	local function at(x, z) local p = Plan.beside(h, x, 0, z) return base + Vector3.new(p[1], p[2], p[3]) end
+	for _, x in { -8, 8 } do
+		character:PivotTo(CFrame.new(at(x, -6) + Vector3.new(0, human.HipHeight + 1.2, 0))) task.wait(0.3)
+		local stop, high = os.clock() + 0.8, -9
+		while os.clock() < stop do human:MoveTo(at(x * 1.3, -14)) high = math.max(high, feet() - base.Y - h.y) Run.Heartbeat:Wait() end
+		if high > 1.5 or feet() < base.Y + h.y - 2 then bad += 1 table.insert(out, string.format("FAIL over the rail of %s: %.1f high, then %.1f", h.name, high, feet() - base.Y - h.y)) end
+	end
 end
 human.WalkSpeed = 16
 workspace:SetAttribute("Village", string.format("%d failed; a bridge sagged %.2f; nature %.2f ms\n%s", bad, sagged, workspace:GetAttribute("NatureMs") or -1, table.concat(out, "\n")))
