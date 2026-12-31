@@ -125,6 +125,7 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 |---|---|---|
 | Run | Hold Left Shift | Run button, once to run and once to walk |
 | Glide | Hold Space in the air | Hold jump in the air |
+| Fly, and walk again | F (you go where you look, Space up, C or Ctrl down, Shift faster) | Fly button |
 | Back to the start, or to your last lantern behind the gate | R | Back button |
 
 ## Where things are
@@ -182,6 +183,7 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `dev/bot/Library.luau` climbs the library, borrows and reads every book, and carries one too far.
 - `dev/bot/Market.luau` uses every stall, line, bell and table on the square in the running game.
 - `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops in the open Studio window, then removes the robot again.
+- `python3 dev/live/fly.py` presses the keys for flying in the running game. Keep your hands off the keyboard meanwhile.
 - `dev/bot/Garden.luau` walks the path up the hill, the bridges over the brook and the way behind the falls.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
 - `dev/bot/Woods.luau` walks the forest path, the glade, all nooks (and sits on every seat in them), the clearing and the workshop.
