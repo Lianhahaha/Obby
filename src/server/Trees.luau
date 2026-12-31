@@ -2,6 +2,7 @@
 -- Trees made of several trunks twisted together, like the old drawings of Yggdrasil.
 local CollectionService = game:GetService("CollectionService")
 local Build = require(script.Parent.Build)
+local Forest = require(script.Parent.Forest)
 
 local Trees = {}
 
@@ -9,7 +10,7 @@ export type Shape = {
 	height: number,
 	trunk: number, -- how far the trunks stand from the middle at the ground
 	strands: number,
-	leaves: number, -- at the end of every branch
+	leaves: number, -- how many branch ends carry a crown, from 0 to 1
 	seed: number,
 	lights: number?, -- hang this many lights in the crown
 	veins: boolean?,
@@ -23,26 +24,18 @@ function Trees.grow(parent: Instance, x: number, z: number, shape: Shape): Model
 	local ends: { Vector3 } = {}
 
 	local function wood(a: Vector3, b: Vector3, width: number)
-		local shade = Build.Bark:Lerp(Color3.fromRGB(46, 44, 56), random:NextNumber(0, 0.5))
+		local shade = Color3.fromRGB(186, 172, 160):Lerp(Color3.fromRGB(140, 130, 128), random:NextNumber())
 		local limb = Build.rod(tree, "Wood", a, b, width, shade, Enum.Material.Wood)
 		local knot = Build.ball(tree, "Wood", b, width * 0.99, shade, Enum.Material.Wood)
+		limb.MaterialVariant, knot.MaterialVariant = "Bark", "Bark"
 		local solid = width > 1.6
 		limb.CanCollide, knot.CanCollide = solid, solid
 		knot.CastShadow = false
 	end
 
-	local function leaves(at: Vector3, amount: number)
-		for _ = 1, amount do
-			local d = random:NextUnitVector() * random:NextNumber(0.15, 1)
-			local offset = Vector3.new(d.X * H * 0.1, d.Y * H * 0.05, d.Z * H * 0.1)
-			local length = H * random:NextNumber(0.034, 0.06) + 1.6
-			local leaf = Build.egg(tree, "Leaf", Vector3.new(length, 0.12, length * 0.42),
-				CFrame.new(at + offset) * CFrame.Angles(random:NextNumber(-0.8, 0.8), random:NextNumber(0, 6.28), random:NextNumber(-0.8, 0.8)),
-				Color3.fromRGB(random:NextInteger(74, 118), random:NextInteger(136, 178), random:NextInteger(132, 164)), Enum.Material.LeafyGrass)
-			leaf.CanTouch = false
-			leaf.CanQuery = false
-			leaf.CastShadow = random:NextNumber() < 0.25
-			CollectionService:AddTag(leaf, "WindShake")
+	local function leaves(at: Vector3)
+		if shape.leaves >= 1 or random:NextNumber() < shape.leaves then
+			Forest.crown(tree, at, H * random:NextNumber(0.17, 0.23), random)
 		end
 	end
 
@@ -54,12 +47,9 @@ function Trees.grow(parent: Instance, x: number, z: number, shape: Shape): Model
 		wood(from, middle, width)
 		wood(middle, tip, width * 0.82)
 		if depth == 0 then
-			leaves(tip, shape.leaves)
+			leaves(tip)
 			table.insert(ends, tip)
 			return
-		end
-		if depth == 1 then
-			leaves(tip, math.floor(shape.leaves / 2))
 		end
 		local flat = Vector3.new(bent.X, 0, bent.Z).Unit
 		local across = Vector3.new(-flat.Z, 0, flat.X)

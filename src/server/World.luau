@@ -85,17 +85,6 @@ local function terrain()
 		end
 		task.wait()
 	end
-
-	local random = Random.new(11)
-	for _ = 1, 34 do
-		local x, z = random:NextNumber(-560, 560), random:NextNumber(-560, 560)
-		if Land.pathDistance(x, z) > 16 and Land.height(x, z) > 2 then
-			for _ = 1, random:NextInteger(1, 3) do
-				local spot = ground(x + random:NextNumber(-5, 5), z + random:NextNumber(-5, 5))
-				t:FillBall(spot, random:NextNumber(2.5, 5), Enum.Material.Rock)
-			end
-		end
-	end
 end
 
 -- Faces along the CFrame's look direction. Origin is on the ground under the middle.
@@ -157,7 +146,7 @@ local function poles(parent: Instance)
 	for i = 0, 11 do
 		local base = ground(420 - i * 82, -150 + math.sin(i * 0.7) * 10)
 		local top = base + Vector3.new(0, 27, 0)
-		rod(m, "Pole", base - Vector3.new(0, 2, 0), top, 1, BARK, Enum.Material.Wood)
+		rod(m, "Pole", base - Vector3.new(0, 2, 0), top, 1, Color3.fromRGB(150, 138, 130), Enum.Material.Wood).MaterialVariant = "RedBark"
 		local arm = part(m, "Arm", Vector3.new(0.5, 0.5, 8), CFrame.new(top - Vector3.new(0, 2, 0)), BARK, Enum.Material.Wood)
 		local here = {}
 		for _, side in { -3.6, 0, 3.6 } do
@@ -255,10 +244,10 @@ end
 local function campfire(parent: Instance)
 	local m = group(parent, "Campfire")
 	local middle = ground(Land.Fire.x, Land.Fire.z)
-	for i = 1, 11 do
-		local a = i / 11 * math.pi * 2
-		local at = ground(middle.X + math.cos(a) * 3, middle.Z + math.sin(a) * 3)
-		Build.egg(m, "Stone", Vector3.new(1.9, 1.3, 1.5), CFrame.new(at + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, a * 3, 0), STONE, Enum.Material.Slate)
+	local random = Random.new(6)
+	for i = 1, 13 do
+		local a = i / 13 * math.pi * 2
+		Forest.rock(m, if i % 2 == 0 then "StoneFlat" else "Stone", ground(middle.X + math.cos(a) * 3, middle.Z + math.sin(a) * 3), random:NextNumber(1, 1.4), random)
 	end
 	for i = 1, 5 do
 		local a = i / 5 * math.pi * 2
@@ -271,6 +260,27 @@ local function campfire(parent: Instance)
 	fire.Size, fire.Heat = 11, 14
 	fire.Color, fire.SecondaryColor = Color3.fromRGB(255, 164, 82), Color3.fromRGB(214, 70, 34)
 	fire.Parent = ember
+	-- Sparks go up with the heat and drift off with the wind.
+	local sparks = Instance.new("ParticleEmitter")
+	sparks.Rate, sparks.Lifetime = 16, NumberRange.new(1.4, 3.4)
+	sparks.Speed, sparks.SpreadAngle = NumberRange.new(5, 11), Vector2.new(16, 16)
+	sparks.Acceleration, sparks.Drag = Vector3.new(-2.4, 1.5, 1.3), 0.7
+	sparks.Size = NumberSequence.new(0.13, 0.03)
+	sparks.Color = ColorSequence.new(Color3.fromRGB(255, 190, 96), Color3.fromRGB(255, 84, 30))
+	sparks.LightEmission, sparks.LightInfluence, sparks.Brightness = 1, 0, 3
+	sparks.EmissionDirection = Enum.NormalId.Top
+	sparks.Parent = ember
+	local smoke = Instance.new("ParticleEmitter")
+	smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	smoke.Rate, smoke.Lifetime = 5, NumberRange.new(4, 7)
+	smoke.Speed, smoke.SpreadAngle = NumberRange.new(4, 6), Vector2.new(8, 8)
+	smoke.Acceleration = Vector3.new(-1.2, 0.3, 0.7)
+	smoke.RotSpeed, smoke.Rotation = NumberRange.new(-20, 20), NumberRange.new(0, 360)
+	smoke.Size = NumberSequence.new(1.4, 7)
+	smoke.Color = ColorSequence.new(Color3.fromRGB(150, 128, 122))
+	smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.82), NumberSequenceKeypoint.new(1, 1) })
+	smoke.EmissionDirection = Enum.NormalId.Top
+	smoke.Parent = ember
 	local light = Build.glow(ember, 44, 1.6, Color3.fromRGB(255, 158, 84))
 	light.Shadows = true
 	light.Name = "FireLight"
@@ -279,7 +289,8 @@ local function campfire(parent: Instance)
 		local a = (i - 0.5) / 6 * math.pi * 2
 		local at = ground(middle.X + math.cos(a) * 9, middle.Z + math.sin(a) * 9)
 		local cf = CFrame.lookAt(at, Vector3.new(middle.X, at.Y, middle.Z))
-		rod(m, "Log", cf * Vector3.new(-2.9, 0.9, 0), cf * Vector3.new(2.9, 0.9, 0), 1.7, WOOD, Enum.Material.Wood)
+		local log = rod(m, "Log", cf * Vector3.new(-2.9, 0.9, 0), cf * Vector3.new(2.9, 0.9, 0), 1.7, Color3.fromRGB(200, 184, 172), Enum.Material.Wood)
+		log.MaterialVariant = "RedBark"
 		for _, x in { -1.4, 1.4 } do
 			Build.seat(m, "Sit", cf * CFrame.new(x, 1.85, 0), Vector3.new(2, 0.2, 1.6))
 		end
@@ -298,7 +309,11 @@ local function pathLamps(parent: Instance)
 			for j = 1, steps do
 				local p = a:Lerp(b, (j - 0.4) / steps) + across * side * 7
 				side = -side
-				Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, 34)
+				local dim = Land.wood(p.X, p.Z) > 0
+				local lamp = Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, if dim then 58 else 34)
+				if dim then
+					((lamp:FindFirstChild("Flame") :: Instance):FindFirstChildOfClass("PointLight") :: PointLight).Brightness = 1.3
+				end
 			end
 		end
 	end
@@ -384,15 +399,59 @@ local function woods(parent: Instance)
 			if grown % 60 == 0 then
 				task.wait()
 			end
-			if random:NextNumber() < 0.35 then
+			if random:NextNumber() < 0.42 then
 				local bx, bz = x + random:NextNumber(-7, 7), z + random:NextNumber(-7, 7)
 				if Land.clear(bx, bz) > -4 then
-					Forest.plant(folder, "bush", ground(bx, bz), random:NextNumber(0.7, 1.4), random)
+					Forest.bush(folder, ground(bx, bz), random:NextNumber(0.7, 1.3), random)
 				end
 			end
 		end
 	end
 	folder:SetAttribute("Trees", grown)
+end
+
+-- Boulders, dead wood and flowers. Few in the open, more under the trees.
+local function litter(parent: Instance)
+	local folder = Instance.new("Folder")
+	folder.Name = "Litter"
+	folder.Parent = parent
+	local random = Random.new(11)
+	local function spot(inWoods: boolean, room: number): Vector3?
+		for _ = 1, 40 do
+			local x, z = random:NextNumber(-560, 560), random:NextNumber(-560, 560)
+			if x * x + z * z < 560 ^ 2 and (Land.wood(x, z) > 0) == inWoods and Land.clear(x, z) > room and Land.height(x, z) > 3 then
+				return ground(x, z)
+			end
+		end
+		return nil
+	end
+	for i = 1, 60 do
+		local at = spot(i > 26, 6)
+		if at then
+			local name = ({ "BoulderMoss", "BoulderWide", "Boulder" })[random:NextInteger(1, 3)]
+			Forest.rock(folder, name, at, random:NextNumber(2.5, 6) * (if name == "Boulder" then 1.4 else 1), random)
+			for _ = 1, random:NextInteger(1, 4) do
+				Forest.rock(folder, ({ "Stone", "StoneFlat", "Pebbles" })[random:NextInteger(1, 3)], ground(at.X + random:NextNumber(-7, 7), at.Z + random:NextNumber(-7, 7)), random:NextNumber(0.5, 1.3), random)
+			end
+		end
+	end
+	for i = 1, 30 do
+		local at = spot(true, 5)
+		if at then
+			if i % 3 == 0 then
+				Forest.rock(folder, "Stump", at, random:NextNumber(3, 5), random)
+			else
+				Forest.rock(folder, if i % 3 == 1 then "LogMossy" else "Log", at, random:NextNumber(3, 4.6), random)
+			end
+		end
+	end
+	for i = 1, 150 do
+		local at = spot(i > 105, -3)
+		if at then
+			Forest.flowers(folder, at.X, at.Z, random, ground)
+		end
+	end
+	task.wait()
 end
 
 -- The land goes on level to where the air hides it, so no edge and no mountains can be seen.
@@ -465,7 +524,7 @@ local function realm(parent: Instance, start: Vector3, last: Courses.Step, home:
 		local x, z = R.x + math.cos(a) * d, R.z + math.sin(a) * d
 		if planted < 5 and open(x, z, 34) then
 			planted += 1
-			Trees.grow(folder, x, z, { height = random:NextNumber(60, 84), trunk = 4.6, strands = 4, leaves = 5, seed = 300 + planted, veins = true })
+			Trees.grow(folder, x, z, { height = random:NextNumber(60, 84), trunk = 4.6, strands = 4, leaves = 0.4, seed = 300 + planted, veins = true })
 		elseif open(x, z, 10) then
 			-- Broken pillars
 			local tall = random:NextNumber(4, 26)
@@ -498,9 +557,10 @@ function World.build(): Folder
 		course(world, data, i)
 	end
 
-	Trees.grow(props, Land.Tree.x, Land.Tree.z, { height = 185, trunk = 15, strands = 7, leaves = 30, seed = 5, lights = 72, veins = true })
+	Trees.grow(props, Land.Tree.x, Land.Tree.z, { height = 185, trunk = 15, strands = 7, leaves = 1, seed = 5, lights = 72, veins = true })
 	for i, spot in Land.Giants do
-		Trees.grow(props, spot[1], spot[2], { height = spot[3], trunk = spot[3] * 0.062, strands = 4, leaves = 11, seed = 40 + i })
+		local redwood = i % 2 == 0
+		Forest.tree(props, if redwood then "RedwoodFull" else "BeechGiant", ground(spot[1], spot[2]), spot[3] * (if redwood then 1.5 else 1.05), Random.new(40 + i))
 	end
 
 	local function west(x: number, z: number): CFrame
@@ -526,6 +586,7 @@ function World.build(): Folder
 	sign(props, ground(44, -58), Vector3.new(56, 0, -34), "The old gate", "Something is still on the other side.")
 	realm(world, start, last, CFrame.lookAt(gate + Vector3.new(3.4, 4, 9), gate + Vector3.new(12, 4, 32)))
 	woods(world)
+	litter(world)
 	plain()
 	poles(props)
 
