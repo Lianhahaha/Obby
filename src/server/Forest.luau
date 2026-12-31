@@ -197,7 +197,7 @@ end
 
 -- Blossoms that hang like wisteria: a tuft of lavender upside down, its leaves at the top.
 function Forest.wisteria(parent: Instance, at: Vector3, long: number, random: Random): Model
-	local m = Forest.put(parent, if random:NextNumber() < 0.6 then "Bellflower" else "Delphinium", CFrame.new(at) * CFrame.Angles(math.pi, random:NextNumber(0, 6), 0), long) -- turned over, its bells hang from the leaves
+	local m = Forest.put(parent, if (at.X * 7.3 + at.Z * 3.1) % 1 < 0.6 then "Bellflower" else "Delphinium", CFrame.new(at) * CFrame.Angles(math.pi, random:NextNumber(0, 6), 0), long) -- turned over, its bells hang from the leaves
 	Forest.tint(m, Color3.fromRGB(196, 206, 255):Lerp(Color3.fromRGB(228, 206, 255), random:NextNumber()))
 	m:SetAttribute("Kind", "hang")
 	m:SetAttribute("Tall", long)
