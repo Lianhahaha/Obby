@@ -20,9 +20,24 @@ gift lights another lamp in the tree for everyone. The design is in [PLAN.md](PL
 
 ## The tree village
 
-Stairs wind up between the roots of the great tree to a ring round its trunk. From there five log houses hang in the
-branches: a hearth, a tea room, a library, a dream room and a lookout. Rope bridges join them. They dip under your
-feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
+Stairs wind up between the roots of the great tree to the market square, a round deck 120 studs across. Five log houses
+hang in the branches round it: a hearth, a tea room, a library, a dream room and a lookout. Rope bridges join them to the
+square and to each other. They dip under your feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
+
+## The market square
+
+A bear makes coffee, a fox bakes and an owl sells lights. They turn to look at you and wave when you come near.
+
+- **Golden acorns** lie all over the land and pay for everything. New players start with 10.
+- **Cups and cakes** are sipped and bitten in your hand. A honey latte makes you faster, a balloon lets you jump higher, and
+  two people who hold cups near each other say cheers and both get acorns.
+- **The wishing pool** gives acorns once a day, more for every day in a row.
+- **The stamp book** has ten places. A full book earns the golden trail. Trails and fireflies are kept for good.
+- **Four in a row**: sit down alone to play the owl, or across from somebody.
+- **Bell tiles** on the stage ring under your feet, and everybody hears them.
+- **Two lines** run down to the campfire and to Santa's clearing. Warm air beside the square brings you back up.
+
+Prices and rewards are in `src/shared/Market.luau`.
 
 ## The old gate
 
@@ -59,6 +74,11 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `assets/Sleigh.rbxm` | The reindeer and the body of Santa's sleigh |
 | `src/server/World.luau`, `Forest.luau` | The field and the one forest of about 1,400 trees |
 | `src/shared/TreePlan.luau`, `src/server/WorldTree.luau` | The great tree: where its limbs grow, the stairs, bridges and houses |
+| `src/shared/Market.luau`, `src/shared/FourRules.luau` | Goods, prices, stamps, where acorns lie, and the rules of four in a row |
+| `src/server/Square.luau` | Everything that stands on the market square |
+| `src/server/Keeping.luau`, `Four.luau` | Buying, acorns, wishes, stamps, and the game tables |
+| `src/client/Square.luau`, `Pocket.luau` | Keepers, bells, lanterns and lines that move; the shop and the stamp book on the screen |
+| `assets/Keepers.rbxm` | The bear, the fox and the owl |
 | `src/server/Cabin.luau`, `Rooms.luau` | Log cabins, and what stands inside them |
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
@@ -75,12 +95,14 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 ## Tests
 
 - `lune run tests/courses.luau` checks that every jump on the course can be made and that the land is clear.
+- `lune run tests/market.luau` checks the game rules, the wishes, the lines down and the places where acorns lie.
+- `dev/bot/Market.luau` uses every stall, line, bell and table on the square in the running game.
 - `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops in the open Studio window, then removes the robot again.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
 
 ## Outside code
 
 Trees, bushes, flowers, rocks and bark: the free [Forest Pack](https://create.roblox.com/store/asset/6432306802) by Roblox, packed in `assets/Nature.rbxm`.
-The reindeer and the sleigh body were made with Roblox's own mesh generator in Studio (`dev/live/pack_sleigh.py`).
+The reindeer, the sleigh body and the three keepers were made with Roblox's own mesh generator in Studio (`dev/live/pack_sleigh.py`, `pack_keepers.py`).
 The branches grow by the space colonization method of Runions, Lane and Prusinkiewicz (2007).
 The sky is a free skybox from the Roblox Creator Store (images 2673270998 to 2673271813).

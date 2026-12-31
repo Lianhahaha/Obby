@@ -316,7 +316,8 @@ if workspace:GetAttribute("Views") ~= false then
 end
 
 -- The draught
-local column = tags:GetTagged("Updraft")[1]
+local column -- the tall one, up to the crown
+for _, c in tags:GetTagged("Updraft") do if not column or c:GetAttribute("Top") > column:GetAttribute("Top") then column = c end end
 character:PivotTo(CFrame.new(column.Position.X, Land.height(column.Position.X, column.Position.Z) + 5, column.Position.Z))
 shot = nil
 local high = -math.huge
