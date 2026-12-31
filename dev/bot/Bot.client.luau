@@ -142,9 +142,14 @@ if workspace:GetAttribute("Views") ~= false then
 	view("field", 104, 9, 10, -100, 44, 14)
 	view("tree", -52, 6, 104, -150, 58, 20)
 	view("fire", -42, 8, 74, -66, 1, 55)
-	view("station", 66, 10, 92, 140, 4, 134)
-	view("deer", 84, 6, 116, 106, 4, 130)
-	view("cart", 146, 8, 116, 160, 3, 131)
+	view("arrive", 101, 7, 54, 124, 9, 104)
+	view("station", 84, 13, 112, 142, 7, 140)
+	view("deer", 88, 6, 118, 108, 5, 130)
+	view("mirror", 128, 7, 144, 138, 15, 184)
+	view("mirror2", 108, 17, 160, 138, 4, 183)
+	view("cocoa", 155, 7, 121, 160, 5, 99)
+	view("cart", 146, 7, 118, 160, 4, 132)
+	view("above", 78, 40, 86, 142, 4, 150)
 	view("pond", -232, 14, -26, -340, 14, -90)
 end
 
