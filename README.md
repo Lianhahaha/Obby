@@ -26,6 +26,9 @@ shelves of toys and a stove, a fire with log seats by the pool, and two nutcrack
 Two leaning stems make the gate. The path goes on under a giant that fell long ago, past mushrooms, ferns and foxgloves, to a
 glade with a fire, a teller's chair, bulbs on posts and a ring of stones with runes that glow.
 
+Five nooks lie beside the path (`src/server/Nooks.luau`, places in `Land.Nooks`): a picnic with four in a row, hammocks, a camp
+with two tents and a fire, swings in a meadow, and a lily pond with a pier and deck chairs.
+
 ## The tree village
 
 Stairs wind up between the roots of the great tree to the market square, a round deck 164 studs across with cherry trees in tubs, swings under wisteria,
@@ -33,7 +36,7 @@ hammocks, a flower cart and a telescope. Four log houses and a fairy court
 hang in the branches round it: a hearth, a tea room, a story room and a dream room. Rope bridges join them to the
 square and to each other. They dip under your feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
 
-The house without walls is the **fairy court**: eight living stems under a roof of blossom, a floor laid as a flower, and nine
+The house without walls is the **fairy court**: eight living stems under a roof of green and gold leaves, a floor laid as a flower, and nine
 petal chairs round a moonwell. Fairies live behind small doors in the bark and in acorns that hang from the boughs. They fly
 about the village, look at whoever stands still, and dance over the well when people sit together: two for every guest.
 
@@ -77,8 +80,8 @@ the only obstacle course in the game, "The Way Out". The gate on its last deck b
 
 ## On phones
 
-`src/client/Ease.luau` has three levels of detail. Computers start on the full one and phones on the middle one. A device that
-stays below 26 frames a second for nine seconds steps down by itself. The lower levels leave out what cannot be seen from
+`src/client/Ease.luau` has four levels of detail, from potato to high. Computers start on the full one and phones on the middle one. A device that
+stays below 26 frames a second for nine seconds steps down by itself, unless its player chose a level. The lower levels leave out what cannot be seen from
 where you stand: small things far away, every second flower and cloud of leaves in the distance, trees deep in the forest,
 the shadows of small things. Only the land around a player is sent to their device (streaming, set in `default.project.json`).
 Solid wood shuts the library in, so from inside the land is not drawn, and from outside the library is not. Bridges nobody
@@ -89,7 +92,11 @@ In a crowd, `src/client/Crowd.luau` lists everybody once per frame for all that 
 nearest eight bodies bend the grass, and people far away lose their shadows, trails and small accessories. Players walk through
 each other (`src/server/People.luau`), so nobody is ever stuck in a doorway or on a bridge.
 
-To try a level out while playing, set the attribute `EaseWish` on Workspace to 1, 2 or 3.
+To try a level out while playing, set the attribute `EaseWish` on Workspace to 0, 1, 2 or 3.
+
+**Settings** (the button under the stamp book) let everybody choose: graphics (auto, potato, low, medium, high), music,
+other sounds, whether trees and grass move, and whether fairies and butterflies fly. `src/shared/Options.luau` lists the
+choices, `src/client/Settings.luau` applies them, and `Progress.luau` saves them with the rest.
 
 ## Open it
 
@@ -119,7 +126,7 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/shared/Courses.luau` | The course behind the gate, "The Way Out" |
 | `assets/Nature.rbxm` | The scanned plants and rocks, scaled and placed by `Forest.luau` |
 | `assets/Sleigh.rbxm` | The reindeer and the body of Santa's sleigh |
-| `src/server/World.luau`, `Forest.luau` | The field and the one forest of about 1,400 trees |
+| `src/server/World.luau`, `Forest.luau` | The field and the one forest of about 800 trees: pine, birch, oak, redwood, maple and beech, no leaf lower than 15 studs |
 | `src/shared/TreePlan.luau`, `src/server/WorldTree.luau` | The great tree: where its limbs grow, the stairs, bridges and houses |
 | `src/server/Canopy.luau` | What grows over the houses and round the trunk: boughs, ivy, vines |
 | `src/server/Court.luau`, `src/server/Fairy.luau` | The fairy court; bellflowers, doors and acorn cottages |
@@ -139,6 +146,8 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
 | `src/server/Workshop.luau` | The boarding platform, Santa's workshop, the nutcrackers and the fire |
+| `src/server/Nooks.luau` | The five places to rest beside the forest path |
+| `src/shared/Options.luau`, `src/client/Settings.luau` | The settings |
 | `src/server/Woodland.luau` | The forest gate, the fallen giant, the wayside and the glade |
 | `src/client/Crowd.luau`, `src/server/People.luau` | Many players in one place |
 | `src/server/SleighModel.luau` | Harness, sleigh, sledges |
@@ -162,7 +171,9 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops in the open Studio window, then removes the robot again.
 - `dev/bot/Garden.luau` walks the path up the hill, the bridges over the brook and the way behind the falls.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
-- `dev/bot/Woods.luau` walks the forest path, the glade, the clearing and the workshop.
+- `dev/bot/Woods.luau` walks the forest path, the glade, all nooks (and sits on every seat in them), the clearing and the workshop.
+- `dev/bot/Headroom.luau` (on the server) checks that no leaf in the forest hangs at head height.
+- `dev/bot/settings.sh` makes every choice of the settings and looks at what it does.
 - `dev/bot/Court.luau` sits in every chair of the fairy court and waits for the fairies.
 - `dev/bot/Crowd.luau` puts 30 moving avatars in one place to measure how smooth a full server is. It checks nothing by itself.
 
