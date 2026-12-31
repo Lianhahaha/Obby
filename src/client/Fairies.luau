@@ -9,7 +9,7 @@ local Settings = require(script.Parent.Settings)
 local Fairies = {}
 local COUNT, NEAR = { [0] = 1, 3, 6, 11 }, 95 -- how many on each level of detail
 local V, C = Vector3.new, Color3.fromRGB
-local DRESS = { C(214, 128, 156), C(152, 128, 206), C(136, 186, 128), C(226, 178, 104), C(118, 178, 206) }
+local DRESS = { C(226, 178, 104), C(118, 178, 206), C(136, 186, 128), C(224, 132, 92), C(152, 138, 206) }
 local HAIR = { C(120, 72, 44), C(196, 150, 88), C(76, 54, 48), C(176, 96, 62) }
 type Fairy = {
 	parts: { BasePart }, at: Vector3, v: Vector3, goal: Vector3, face: number, wait: number, seed: number, dance: number,

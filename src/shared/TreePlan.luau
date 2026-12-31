@@ -8,7 +8,7 @@ local TreePlan = {}
 
 export type P = { number }
 export type Node = { at: P, from: number, width: number, kids: number, weight: number }
-export type House = { name: string, angle: number, far: number, y: number }
+export type House = { name: string, angle: number, far: number, y: number, back: number? }
 
 TreePlan.Height, TreePlan.Radius, TreePlan.Strands = 372, 24, 7
 TreePlan.Crown = { r = 228, y = 236, tall = 136 } -- the dome of leaves: how far it reaches, its middle, how far up and down from there
@@ -34,7 +34,7 @@ TreePlan.Houses = {
 	{ name = "Tea", angle = OPEN - math.rad(10) + FIFTH, far = 138, y = 68 },
 	{ name = "Books", angle = OPEN - math.rad(10) + FIFTH * 2, far = 139, y = 73 },
 	{ name = "Dream", angle = OPEN - math.rad(10) + FIFTH * 3, far = 138, y = 70 },
-	{ name = "Lookout", angle = OPEN - math.rad(10) + FIFTH * 4, far = 138, y = 66 },
+	{ name = "Lookout", angle = OPEN - math.rad(10) + FIFTH * 4, far = 138, y = 66, back = 34 },
 } :: { House }
 
 -- How far the crown reaches at a height, from 0 to 1. y runs from -1 at its underside to 1 at its top: a round, broad dome.
@@ -61,7 +61,7 @@ function TreePlan.limb(house: House): { P }
 	local out: { P } = {}
 	for _, p in {
 		{ 11, 40 }, { 26, 48 }, { 46, 51 }, { 66, 52.4 }, { 86, 53.5 }, { house.far - 12, house.y - 6.2 }, -- under the square, then up to the house
-		{ house.far + 20, house.y - 5 }, { house.far + 42, house.y + 1 }, { house.far + 62, house.y + 10 },
+		{ house.far + 20, house.y - (if house.back then 6.6 else 5) }, { house.far + 42, house.y + (if house.back then -6 else 1) }, { house.far + 62, house.y + (if house.back then 6 else 10) }, -- it stays under a long deck
 	} do
 		table.insert(out, { math.cos(house.angle) * p[1], p[2], math.sin(house.angle) * p[1] })
 	end
@@ -102,14 +102,15 @@ function TreePlan.taken(x: number, y: number, z: number, room: number, close: bo
 	end
 	for i, h in TreePlan.Houses do
 		local c, s = math.cos(h.angle), math.sin(h.angle)
+		local back = h.back or TreePlan.Deck.back
 		local out, across = x * c + z * s - h.far, x * s - z * c
 		if close then
 			local inside = math.abs(across) < 15 and out > -4.5 and out < 18.5 and y < h.y + 27 - math.abs(across) * 1.03
-			local porch = math.abs(across) < 20 + room and out > -16 - room and out < 20 + room and y > h.y - 2 - room and y < h.y + (if out < -3 or math.abs(across) > 15 then 11 else 0) + room
+			local porch = math.abs(across) < 20 + room and out > -16 - room and out < back + room and y > h.y - 2 - room and y < h.y + (if out < -3 or math.abs(across) > 15 then 11 else 0) + room
 			if inside or porch then
 				return true
 			end
-		elseif math.abs(across) < 20 + room and out > -16 - room and out < 21 + room and y > h.y - 2 - room and y < h.y + 29 + room then
+		elseif math.abs(across) < 20 + room and out > -16 - room and out < back + 1 + room and y > h.y - 2 - room and y < h.y + 29 + room then
 			return true
 		end
 		local n = TreePlan.Houses[i % #TreePlan.Houses + 1]

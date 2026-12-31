@@ -10,7 +10,8 @@ local V, C = Vector3.new, Color3.fromRGB
 local part, rod, ball, egg = Build.part, Build.rod, Build.ball, Build.egg
 local wood, metal, smooth = Enum.Material.Wood, Enum.Material.Metal, Enum.Material.SmoothPlastic
 local BRASS, WALNUT, VINE, MOSS = C(190, 146, 78), C(84, 62, 50), C(84, 102, 58), C(88, 110, 62)
-Fairy.Rose, Fairy.Lilac, Fairy.Cream, Fairy.Sage = C(200, 128, 148), C(156, 132, 190), C(226, 208, 190), C(136, 162, 128)
+-- Forest colours: old teal, honey, evening blue, moss, and cream to rest between them.
+Fairy.Teal, Fairy.Honey, Fairy.Dusk, Fairy.Cream, Fairy.Sage = C(62, 112, 112), C(204, 156, 84), C(112, 126, 172), C(226, 212, 188), C(118, 142, 92)
 
 local function small(p: BasePart): any
 	p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
@@ -141,7 +142,7 @@ function Fairy.vine(parent: Instance, at: Vector3, long: number, random: Random,
 		y += tuft * 0.8
 	end
 	if bell then
-		Fairy.bell(parent, at - V(0, long, 0), 0.5, 1, if random:NextNumber() < 0.5 then Fairy.Cream else Fairy.Lilac)
+		Fairy.bell(parent, at - V(0, long, 0), 0.5, 1, if random:NextNumber() < 0.5 then Fairy.Cream else Fairy.Dusk)
 	end
 end
 

@@ -15,7 +15,7 @@ human.Sit = false character:PivotTo(CFrame.new(at(0, 5, -13))) task.wait(3)
 human:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
 for _, x in { 0, -1.6, 1.6 } do
 	character:PivotTo(CFrame.new(at(x, 5, -13))) task.wait(0.5)
-	local stop, goal = os.clock() + 4, at(x * 0.5, 0, -0.6)
+	local stop, goal = os.clock() + 4, at(x * 0.5, 0, 6)
 	while os.clock() < stop and ((goal - root.Position) * Vector3.new(1, 0, 1)).Magnitude > 1.8 do human:MoveTo(goal) Run.Heartbeat:Wait() end
 	check(((goal - root.Position) * Vector3.new(1, 0, 1)).Magnitude < 2.2 and math.abs(feet() - at(0, 0, 0).Y) < 1.5, "the way in at " .. x)
 end
@@ -25,6 +25,12 @@ check(#chairs == 9, "nine chairs, found " .. #chairs)
 local court = chairs[1] and chairs[1].Parent
 local seats = {}
 for _, s in court and court:GetChildren() or {} do if s:IsA("Seat") then table.insert(seats, s) end end
+-- Room to walk: a full round outside the chairs and one inside them.
+human:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+for _, r in { 13.4, 6 } do for i = 0, 8 do local a = i / 9 * math.pi * 2 local goal, stop = at(math.sin(a) * r, 0, 13 - math.cos(a) * r), os.clock() + 4
+	while os.clock() < stop and ((goal - root.Position) * Vector3.new(1, 0, 1)).Magnitude > 1.8 do human:MoveTo(goal) Run.Heartbeat:Wait() end
+	check(((goal - root.Position) * Vector3.new(1, 0, 1)).Magnitude < 2.2 and math.abs(feet() - at(0, 0, 0).Y) < 1.5, "round the court at " .. r .. " step " .. i) end end
+human:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
 check(#seats == 11, "eleven seats, found " .. #seats)
 for i, s in seats do
 	human.Sit = false task.wait(0.25) s:Sit(human)
@@ -36,7 +42,7 @@ end
 if chairs[1] then
 	human.Sit = false task.wait(0.3) chairs[1]:Sit(human) task.wait(6)
 	local near = 0
-	for _, p in workspace.Fairies:GetChildren() do if p.Name == "Dress" and (p.Position - at(0, 4, 5.6)).Magnitude < 8 then near += 1 end end
+	for _, p in workspace.Fairies:GetChildren() do if p.Name == "Dress" and (p.Position - at(0, 4, 13)).Magnitude < 8 then near += 1 end end
 	check(near >= 2, "two fairies dance over the well, saw " .. near)
 	human.Sit = false task.wait(1.2)
 	check(workspace:GetAttribute("Court") == 0, "nobody is counted after standing up")

@@ -1,6 +1,6 @@
 --!strict
 -- The fairy court: the open house of the village, where people meet. Eight living stems close over a floor laid as a flower.
--- Under a roof of blossom nine petal chairs stand round a moonwell; the more people sit there, the more fairies come
+-- Under a roof of green and gold nine petal chairs stand round a moonwell; the more people sit there, the more fairies come
 -- (Fairies.luau). cf stands on the middle of the deck and looks at the trunk (-Z).
 local CollectionService = game:GetService("CollectionService")
 local Build = require(script.Parent.Build)
@@ -37,7 +37,7 @@ end
 
 -- The floor: boards in three rings with brass between them, and a flower of eight petals round the well.
 local function floor(m: Instance, mid: CFrame, random: Random)
-	local rings = { { 2.6, 5.6, 22 }, { 5.6, 9.4, 32 }, { 9.4, 13.2, 44 } }
+	local rings = { { 2.6, 6.2, 24 }, { 6.2, 11.6, 40 }, { 11.6, 17.4, 56 } }
 	for b, r in rings do
 		for i = 0, r[3] - 1 do
 			local a = i / r[3] * TAU
@@ -51,9 +51,9 @@ local function floor(m: Instance, mid: CFrame, random: Random)
 	end
 	for i = 0, 7 do
 		local turn = mid * CFrame.Angles(0, i / 8 * TAU, 0)
-		small(egg(m, "Petal", V(3, 0.1, 5.6), turn * CFrame.new(0, 0.07, -8.4), if i % 2 == 0 then C(168, 112, 118) else C(140, 122, 158), wood))
-		small(egg(m, "Petal", V(1.5, 0.12, 3.6), turn * CFrame.new(0, 0.08, -8.1), C(214, 180, 150), wood))
-		small(egg(m, "Leaf", V(1.1, 0.1, 2.6), turn * CFrame.Angles(0, TAU / 16, 0) * CFrame.new(0, 0.07, -10.8), C(112, 132, 92), wood))
+		small(egg(m, "Petal", V(2.9, 0.1, 7.4), turn * CFrame.new(0, 0.07, -9.6), if i % 2 == 0 then C(52, 88, 88) else C(96, 76, 58), wood))
+		small(egg(m, "Petal", V(1.2, 0.12, 4.8), turn * CFrame.new(0, 0.08, -9.2), C(206, 172, 118), wood))
+		small(egg(m, "Leaf", V(1.3, 0.1, 3.6), turn * CFrame.Angles(0, TAU / 16, 0) * CFrame.new(0, 0.07, -14), C(98, 118, 80), wood))
 	end
 end
 
@@ -75,14 +75,14 @@ local function moonwell(m: Instance, mid: CFrame, random: Random)
 	for i = 0, 2 do -- lotus lights that float on it
 		local at = mid * CFrame.Angles(0, i * 2.2, 0) * CFrame.new(0, 1.58, -1.05)
 		for k = 0, 5 do
-			small(egg(m, "Lotus", V(0.3, 0.1, 0.62), at * CFrame.Angles(0, k / 6 * TAU, 0) * CFrame.new(0, 0.06, -0.3) * CFrame.Angles(math.rad(28), 0, 0), if k % 2 == 0 then C(232, 190, 204) else Fairy.Cream, smooth))
+			small(egg(m, "Lotus", V(0.3, 0.1, 0.62), at * CFrame.Angles(0, k / 6 * TAU, 0) * CFrame.new(0, 0.06, -0.3) * CFrame.Angles(math.rad(28), 0, 0), if k % 2 == 0 then C(236, 204, 140) else Fairy.Cream, smooth))
 		end
 		small(egg(m, "Wick", V(0.14, 0.3, 0.14), at * CFrame.new(0, 0.2, 0), Build.Flame, Enum.Material.Neon))
 	end
 	-- Tea for whoever comes.
 	Rooms.kettle(m, (mid * CFrame.Angles(0, 0.35, 0)) * V(0, 1.74, -2.75), C(140, 150, 176))
 	for i = 1, 6 do
-		Rooms.mug(m, (mid * CFrame.Angles(0, 0.35 + i * 0.86, 0)) * V(0, 1.72, -2.8), ({ Fairy.Rose, Fairy.Lilac, Fairy.Cream, Fairy.Sage })[i % 4 + 1])
+		Rooms.mug(m, (mid * CFrame.Angles(0, 0.35 + i * 0.86, 0)) * V(0, 1.72, -2.8), ({ Fairy.Teal, Fairy.Honey, Fairy.Cream, Fairy.Sage })[i % 4 + 1])
 	end
 	local motes = Instance.new("ParticleEmitter")
 	motes.Name = "Motes"
@@ -111,7 +111,7 @@ local function moon(m: Instance, at: CFrame)
 		last, was = p, thick
 	end
 	for _, x in { -1.1, 1.1 } do
-		small(egg(m, "Cushion", V(2, 0.6, 1.9), at * CFrame.new(x, 1.62, -0.1) * CFrame.Angles(0, 0, x * 0.12), if x < 0 then Fairy.Lilac else Fairy.Rose, cloth))
+		small(egg(m, "Cushion", V(2, 0.6, 1.9), at * CFrame.new(x, 1.62, -0.1) * CFrame.Angles(0, 0, x * 0.12), if x < 0 then Fairy.Teal else Fairy.Honey, cloth))
 		Build.seat(m, "Sit", at * CFrame.new(x, 1.98, -0.2), V(1.8, 0.2, 1.6))
 	end
 	part(m, "Foot", V(3, 0.7, 1.7), at * CFrame.new(0, 0.35, 0), WALNUT, wood)
@@ -124,15 +124,15 @@ end
 
 function Court.build(parent: Instance, cf: CFrame, random: Random)
 	local m = Build.group(parent, "Court")
-	local mid = cf * CFrame.new(0, 0, 5.6)
+	local mid = cf * CFrame.new(0, 0, 13)
 	floor(m, mid, random)
 	moonwell(m, mid, random)
 	for i = 1, 9 do
-		chair(m, mid * CFrame.Angles(0, i / 10 * TAU, 0) * CFrame.new(0, 0.08, -6.6) * CFrame.Angles(0, math.pi, 0), ({ Fairy.Rose, Fairy.Lilac, Fairy.Sage })[i % 3 + 1])
+		chair(m, mid * CFrame.Angles(0, i / 10 * TAU, 0) * CFrame.new(0, 0.08, -9.6) * CFrame.Angles(0, math.pi, 0), ({ Fairy.Teal, Fairy.Honey, Fairy.Sage })[i % 3 + 1])
 	end
 
 	-- Eight stems, each a pair of twisted ones, and a crown where they meet.
-	local crown = mid * V(0, 20.4, 0)
+	local crown = mid * V(0, 24, 0)
 	local function bark(p: Instance, a: Vector3, b: Vector3, wide: number, solid: boolean): Part
 		local limb = small(rod(p, "Stem", a, b, wide, BARK:Lerp(WALNUT, random:NextNumber(0, 0.3)), wood))
 		limb.MaterialVariant, limb.CanCollide = "Bark", solid
@@ -144,7 +144,7 @@ function Court.build(parent: Instance, cf: CFrame, random: Random)
 		return (mid * CFrame.Angles(0, (i + 0.5) / 8 * TAU, 0)) * V(0, y, -r)
 	end
 	for i = 0, 7 do
-		local line = Canopy.curve({ rib(i, 12.6, -0.4), rib(i, 13.3, 5.5), rib(i, 13, 11), rib(i, 9, 16.4), rib(i, 2, 19.8) }, 1.5, 0.6, 4)
+		local line = Canopy.curve({ rib(i, 16.9, -0.4), rib(i, 17.7, 7), rib(i, 17.2, 13.4), rib(i, 12, 19.8), rib(i, 2.4, 23.4) }, 1.5, 0.6, 4)
 		for k = 2, #line do
 			bark(m, line[k - 1].at, line[k].at, line[k].wide, k < 6)
 		end
@@ -157,36 +157,38 @@ function Court.build(parent: Instance, cf: CFrame, random: Random)
 			end
 			last = p
 		end
-		-- Roof of blossom, thick at the shoulders, with an eye of sky left in the middle.
+		-- Roof of leaves, thick at the shoulders, with an eye of sky left in the middle.
 		local group = Instance.new("Model")
 		group.Name = "Bough"
-		group.WorldPivot = CFrame.new(rib(i, 13, 11))
+		group.WorldPivot = CFrame.new(rib(i, 17, 13))
 		group:SetAttribute("Kind", "crown")
 		group:SetAttribute("Tall", 22)
-		group:SetAttribute("Leaf", C(255, 190, 214))
+		group:SetAttribute("Leaf", C(150, 170, 84))
 		CollectionService:AddTag(group, "Sway")
 		group.Parent = m
-		local pink = C(255, 226, 236):Lerp(C(255, 250, 250), random:NextNumber())
-		Forest.spray(group, rib(i, 13.6, 14.6), random:NextNumber(10, 12), random, "Cherry", pink)
-		Forest.spray(group, rib(i, 8.8, 19), random:NextNumber(9.5, 11), random, "Cherry", pink)
-		Forest.spray(group, rib(i + 0.5, 12.2, 16.6), random:NextNumber(10, 12), random, "Cherry", pink)
-		Forest.spray(group, rib(i + 0.5, 15, 12.8), random:NextNumber(6, 7.5), random, "BeechSlim")
+		-- Young green, and every other bough turned to gold.
+		local gold = C(255, 222, 122):Lerp(C(255, 240, 160), random:NextNumber())
+		local fresh = C(176, 240, 120):Lerp(C(224, 255, 156), random:NextNumber())
+		Forest.spray(group, rib(i, 18, 17.6), random:NextNumber(12, 14), random, "BeechSlim", if i % 2 == 0 then gold else fresh)
+		Forest.spray(group, rib(i, 11.6, 22.6), random:NextNumber(12, 14), random, "Beech", fresh)
+		Forest.spray(group, rib(i + 0.5, 16.2, 20), random:NextNumber(12, 14), random, "BeechSlim", fresh)
+		Forest.spray(group, rib(i + 0.5, 19, 16.4), random:NextNumber(7, 9), random, "BeechSlim", if i % 2 == 0 then fresh else gold)
 		-- Garlands from stem to stem, with wisteria and lights in them. The way in (7 to 0) and the bridges stay clear.
-		local a, b = rib(i, 13.2, 10.8), rib(i + 1, 13.2, 10.8)
-		Rooms.bulbs(m, a, b, if i == 7 then 0.2 else 1.1, 12)
-		for k = 1, if i == 7 then 0 else 4 do
+		local a, b = rib(i, 17.4, 12.6), rib(i + 1, 17.4, 12.6)
+		Rooms.bulbs(m, a, b, if i == 7 then 0.2 else 1.1, 16)
+		for k = 2, if i % 2 == 0 then 3 else 0 do
 			local t = k / 5
 			local at = a:Lerp(b, t) + V(0, 0.8 - 4.4 * t * (1 - t), 0)
-			Forest.wisteria(m, at, random:NextNumber(2, 3.6), random)
+			Forest.wisteria(m, at, random:NextNumber(1.8, 2.8), random)
 		end
 		-- A bellflower at every stem, and a small garden at its foot.
-		Fairy.bell(m, rib(i, 12.2, 12.4), 2.6, 1.5, ({ Fairy.Cream, Fairy.Lilac, Fairy.Rose })[i % 3 + 1], if i % 2 == 0 then 0.14 else nil)
-		local foot = mid * CFrame.Angles(0, (i + 0.5) / 8 * TAU, 0) * CFrame.new(0, 0, -12.7)
+		Fairy.bell(m, rib(i, 16, 14.6), 2.6, 1.6, if i % 2 == 0 then Fairy.Cream else Fairy.Honey, if i % 2 == 0 then 0.14 else nil)
+		local foot = mid * CFrame.Angles(0, (i + 0.5) / 8 * TAU, 0) * CFrame.new(0, 0, -17)
 		small(egg(m, "Moss", V(3.8, 0.9, 3), foot * CFrame.new(0, 0.1, 0), C(84, 106, 58), Enum.Material.LeafyGrass))
-		Fairy.toadstool(m, foot * CFrame.new(-1.3, 0.3, 0.6), 1.1, if i % 2 == 0 then C(120, 38, 34) else C(46, 90, 84), i % 2 == 1)
-		Fairy.toadstool(m, foot * CFrame.new(-0.8, 0.3, 1.4), 0.6, if i % 2 == 0 then C(120, 38, 34) else C(46, 90, 84), i % 2 == 1)
-		Forest.put(m, ({ "Fern", "Hydrangea", "Lily", "Rose" })[i % 4 + 1], foot * CFrame.new(1.3, 0.1, 0.5) * CFrame.Angles(0, i * 2, 0), 2.2)
-		Forest.put(m, ({ "Lavender", "Tulip", "Daisy", "Iris" })[i % 4 + 1], foot * CFrame.new(0.3, 0.2, 1.5) * CFrame.Angles(0, i, 0), 1.5)
+		Fairy.toadstool(m, foot * CFrame.new(-1.3, 0.3, 0.6), 1.1, if i % 2 == 0 then C(150, 92, 40) else C(46, 90, 84), i % 2 == 1)
+		Fairy.toadstool(m, foot * CFrame.new(-0.8, 0.3, 1.4), 0.6, if i % 2 == 0 then C(150, 92, 40) else C(46, 90, 84), i % 2 == 1)
+		Forest.put(m, ({ "Fern", "Lily", "Fern", "Iris" })[i % 4 + 1], foot * CFrame.new(1.3, 0.1, 0.5) * CFrame.Angles(0, i * 2, 0), 2.2)
+		Forest.put(m, ({ "Lavender", "Daisy", "Iris", "Daisy" })[i % 4 + 1], foot * CFrame.new(0.3, 0.2, 1.5) * CFrame.Angles(0, i, 0), 1.5)
 	end
 	-- The great flower over the well: a hoop of brass with seven bells.
 	local last = crown + V(1.7, 0, 0)
@@ -206,7 +208,7 @@ function Court.build(parent: Instance, cf: CFrame, random: Random)
 		last = p
 		if i % 3 == 0 then
 			small(rod(m, "Chain", crown + V(math.cos(a), 0, math.sin(a)) * 1.5, p, 0.05, BRASS, metal))
-			Fairy.bell(m, p, 0.5 + (i % 2) * 0.7, 0.9, if i % 2 == 0 then Fairy.Rose else Fairy.Lilac)
+			Fairy.bell(m, p, 0.5 + (i % 2) * 0.7, 0.9, if i % 2 == 0 then Fairy.Honey else Fairy.Cream)
 		end
 	end
 	-- Light falls through the eye of the roof onto the water.
@@ -223,8 +225,8 @@ function Court.build(parent: Instance, cf: CFrame, random: Random)
 	beam.Parent = shaft
 
 	-- The corners: a moon to sit in, a glass that looks over the land, and two cottages.
-	moon(m, cf * CFrame.new(16.2, 0, 14.6) * CFrame.Angles(0, math.rad(48), 0))
-	local eye = cf * CFrame.new(-16, 0, 15.4) * CFrame.Angles(0, math.rad(-30), 0)
+	moon(m, cf * CFrame.new(16, 0, 29.4) * CFrame.Angles(0, math.rad(48), 0))
+	local eye = cf * CFrame.new(-16.2, 0, 30) * CFrame.Angles(0, math.rad(-30), 0)
 	for i = 0, 2 do
 		local a = i / 3 * TAU
 		small(rod(m, "Tripod", eye * V(math.cos(a) * 0.95, 0, math.sin(a) * 0.95), eye * V(0, 2.9, 0), 0.16, WALNUT, wood))
@@ -232,9 +234,9 @@ function Court.build(parent: Instance, cf: CFrame, random: Random)
 	small(rod(m, "Telescope", eye * V(0, 2.7, -1.1), eye * V(0, 3.6, 1.5), 0.42, BRASS, metal)).Reflectance = 0.15
 	small(rod(m, "Telescope", eye * V(0, 3.5, 1.2), eye * V(0, 3.75, 1.95), 0.58, BRASS, metal)).Reflectance = 0.15
 	small(rod(m, "Telescope", eye * V(0, 2.55, -1.5), eye * V(0, 2.72, -1.05), 0.26, Build.Iron, metal))
-	Fairy.cottage(m, rib(2, 15, 12.6) + V(0, 1, 0), 4, mid.Position, C(116, 66, 60))
-	Fairy.cottage(m, rib(5, 15, 12.6) + V(0, 1, 0), 5, mid.Position, C(96, 82, 112))
-	Build.sign(m, CFrame.lookAt(rib(7, 14.4, 9.7):Lerp(rib(0, 14.4, 9.7), 0.5), cf * V(0, 9.7, -40)), V(8.2, 1.9, 0.3), "The fairy court", "Sit together and they come")
+	Fairy.cottage(m, rib(2, 19, 14.6) + V(0, 1, 0), 4, mid.Position, C(112, 82, 50))
+	Fairy.cottage(m, rib(5, 19, 14.6) + V(0, 1, 0), 5, mid.Position, C(70, 92, 88))
+	Build.sign(m, CFrame.lookAt(rib(7, 18.4, 11.2):Lerp(rib(0, 18.4, 11.2), 0.5), cf * V(0, 11.2, -40)), V(8.2, 1.9, 0.3), "The fairy court", "Sit together and they come")
 end
 
 return Court

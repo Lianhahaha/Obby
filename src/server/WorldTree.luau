@@ -533,10 +533,10 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 	local random = Random.new(60 + index)
 	local g = Build.group(m, h.name)
 	local cf = houseFrame(base, h)
-	local deck = Plan.Deck
+	local deck = { side = Plan.Deck.side, front = Plan.Deck.front, back = h.back or Plan.Deck.back } -- the court is longer
 	boards(g, cf * CFrame.new(0, 0, (deck.back + deck.front) / 2), deck.side * 2, deck.back - deck.front, random)
 	-- Beams across the limb, and struts back down to it.
-	for _, z in { -9, 1, 11 } do
+	for _, z in if h.back then { -9, 1, 11, 21, 31 } else { -9, 1, 11 } do
 		rod(g, "Beam", cf * V(-deck.side, -1.4, z), cf * V(deck.side, -1.4, z), 1.05, TIMBER, wood)
 		for _, side in { -1, 1 } do
 			still(rod(g, "Strut", cf * V(side * 13.4, -1.6, z), cf * V(side * 1.8, -7, z - 1.5), 1.05, TIMBER, wood))

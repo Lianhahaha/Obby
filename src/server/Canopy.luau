@@ -98,7 +98,7 @@ function Canopy.build(tree: Instance, base: Vector3, bark: Bark)
 		local m = Build.group(tree, "Arbor")
 		local court = h.name == "Lookout"
 		local function at(x: number, y: number, z: number): Vector3
-			local p = Plan.beside(h, x, y, z)
+			local p = Plan.beside(h, x, y, if court then z + 14 else z) -- its deck is longer
 			return base + V(p[1], p[2], p[3])
 		end
 		-- Stems leave the limb behind the porch, bow out round the corners and meet over the ridge.
