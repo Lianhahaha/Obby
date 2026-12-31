@@ -9,7 +9,6 @@ Build.Wood = Color3.fromRGB(108, 78, 56)
 Build.Bark = Color3.fromRGB(74, 60, 54)
 Build.Iron = Color3.fromRGB(46, 44, 48)
 Build.Stone = Color3.fromRGB(118, 114, 116)
-Build.Snow = Color3.fromRGB(158, 172, 200)
 Build.Warm = Color3.fromRGB(255, 186, 104)
 Build.Flame = Color3.fromRGB(255, 138, 60) -- what glows. Neon washes out toward yellow, so it starts redder than its light
 Build.Gold, Build.Blue = Color3.fromRGB(255, 176, 74), Color3.fromRGB(96, 150, 255)
@@ -85,7 +84,7 @@ function Build.seat(parent: Instance, name: string, cf: CFrame, size: Vector3): 
 	return s
 end
 
--- A street lamp. Warm in the field, cold at the stops.
+-- A street lamp. Always warm.
 function Build.lamp(parent: Instance, cf: CFrame, height: number, color: Color3, range: number, hanging: boolean?): Model
 	local m = Build.group(parent, "Lamp")
 	local at = cf.Position

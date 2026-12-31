@@ -1,11 +1,11 @@
 --!strict
--- Six houses that look the same. Read the signs: only one of them is warm, and the signs move.
+-- Six houses that look the same. Read the signs: only one of them will light up, and the signs move.
 local Build = require(script.Parent.Parent.Build)
 local Kit = require(script.Parent.Kit)
 
 local MIDDLE = -34
 local RING = 50
-local SIGNS = { "Star", "Pine", "Bell", "Candle", "Wreath", "Snow" }
+local SIGNS = { "Star", "Pine", "Bell", "Candle", "Wreath", "Moon" }
 local ROUNDS = { 13, 11, 10, 9 }
 
 local function houseAt(origin: CFrame, i: number): CFrame
@@ -15,8 +15,9 @@ local function houseAt(origin: CFrame, i: number): CFrame
 end
 
 local function build(place: Model, origin: CFrame)
-	Kit.snow(place, Vector3.new(900, 8, 900), origin * CFrame.new(0, -4, -80))
-	Build.lamp(place, origin * CFrame.new(0, 0, MIDDLE), 14, Kit.Cold, 60)
+	Kit.grass(place, Vector3.new(900, 8, 900), origin * CFrame.new(0, -4, -80))
+	Kit.blades(origin * CFrame.new(0, 0, MIDDLE), 420, 420)
+	Build.lamp(place, origin * CFrame.new(0, 0, MIDDLE), 14, Kit.Lamp, 60)
 	local wall, roof = Color3.fromRGB(150, 156, 172), Color3.fromRGB(58, 60, 76)
 	for i = 1, #SIGNS do
 		local h = Build.group(place, "House" .. i)
@@ -28,11 +29,11 @@ local function build(place: Model, origin: CFrame)
 			Build.part(h, "Wall", Vector3.new(0.6, 10, 16), cf * CFrame.new(side * 8.7, 5.6, 0), wall, planks)
 			Build.part(h, "Wall", Vector3.new(5.6, 10, 0.6), cf * CFrame.new(side * 6.2, 5.6, -7.7), wall, planks)
 			Build.part(h, "Roof", Vector3.new(12.4, 0.8, 19), cf * CFrame.new(side * 5, 13.3, 0) * CFrame.Angles(0, 0, math.rad(-side * 32)), roof, Enum.Material.Slate)
-			Build.part(h, "Drift", Vector3.new(12.2, 0.5, 18.6), cf * CFrame.new(side * 5.2, 13.9, 0) * CFrame.Angles(0, 0, math.rad(-side * 32)), Build.Snow, Enum.Material.Snow)
+			Build.part(h, "Moss", Vector3.new(12.2, 0.5, 18.6), cf * CFrame.new(side * 5.2, 13.9, 0) * CFrame.Angles(0, 0, math.rad(-side * 32)), Color3.fromRGB(70, 92, 58), Enum.Material.LeafyGrass)
 			local pane = Build.part(h, "Window", Vector3.new(3, 3.4, 0.7), cf * CFrame.new(side * 6.2, 5.8, -7.75), Color3.fromRGB(52, 62, 86), Enum.Material.Glass)
 			pane.CastShadow = false
-			Build.part(h, "Sash", Vector3.new(3.3, 0.22, 0.85), cf * CFrame.new(side * 6.2, 5.8, -7.78), Build.Snow, planks)
-			Build.part(h, "Sash", Vector3.new(0.22, 3.7, 0.85), cf * CFrame.new(side * 6.2, 5.8, -7.78), Build.Snow, planks)
+			Build.part(h, "Sash", Vector3.new(3.3, 0.22, 0.85), cf * CFrame.new(side * 6.2, 5.8, -7.78), Color3.fromRGB(190, 186, 176), planks)
+			Build.part(h, "Sash", Vector3.new(0.22, 3.7, 0.85), cf * CFrame.new(side * 6.2, 5.8, -7.78), Color3.fromRGB(190, 186, 176), planks)
 		end
 		Build.part(h, "Lintel", Vector3.new(7, 2.4, 0.6), cf * CFrame.new(0, 9.4, -7.7), wall, planks)
 		-- Closes the triangle under the roof.
@@ -63,10 +64,10 @@ local function build(place: Model, origin: CFrame)
 		Build.glow(hearth, 30, 2.2, Build.Warm).Enabled = false
 	end
 	local random = Random.new(21)
-	for i = 1, 24 do
-		local angle = i / 24 * math.pi * 2
-		local r = random:NextNumber(96, 150)
-		Kit.bareTree(place, origin, Vector3.new(math.cos(angle) * r, 0, MIDDLE + math.sin(angle) * r), random:NextNumber(26, 44), random)
+	for i = 1, 60 do
+		local angle = i / 60 * math.pi * 2
+		local r = random:NextNumber(92, 170)
+		Kit.tree(place, origin, Vector3.new(math.cos(angle) * r, 0, MIDDLE + math.sin(angle) * r), random)
 	end
 end
 
@@ -99,21 +100,21 @@ local function play(place: Model, origin: CFrame, game_: Kit.Game)
 			((sign:FindFirstChildOfClass("SurfaceGui") :: SurfaceGui):FindFirstChild("Word") :: TextLabel).Text = words[i]
 		end
 		local warm = random:NextInteger(1, #SIGNS)
-		game_.tell("Find the " .. words[warm], if round == 1 then "Only that house is warm. Read the signs." else "The signs have moved.", seconds)
+		game_.tell("Find the " .. words[warm], if round == 1 then "Only that house will light up. Read the signs." else "The signs have moved.", seconds)
 		task.wait(seconds)
 		lights(place, warm)
-		game_.sound("Ice", 0.6)
+		game_.sound("Turn", 0.6)
 		local inside = houseAt(origin, warm)
 		for _, player in game_.players() do
 			local root = game_.root(player)
 			if root then
 				local p = inside:PointToObjectSpace(root.Position)
 				if math.abs(p.X) > 9.4 or math.abs(p.Z) > 9.2 then
-					game_.out(player, "The cold got there first.")
+					game_.out(player, "You were outside when the lamps went out.")
 				end
 			end
 		end
-		game_.tell("The " .. words[warm] .. " was warm", if round < #ROUNDS then "Stay a moment. It moves again." else "That was the last one.", 3)
+		game_.tell("The " .. words[warm] .. " lit up", if round < #ROUNDS then "Stay a moment. It moves again." else "That was the last one.", 3)
 		task.wait(3)
 	end
 	lights(place, nil)
@@ -122,4 +123,4 @@ local function play(place: Model, origin: CFrame, game_: Kit.Game)
 	end
 end
 
-return { name = "The Warm House", rule = "Six houses, one is warm. Find its sign before the cold comes.", build = build, play = play } :: Kit.Stop
+return { name = "The Warm House", rule = "Six houses, one will light up. Get inside it in time.", build = build, play = play } :: Kit.Stop

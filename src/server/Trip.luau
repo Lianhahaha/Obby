@@ -14,7 +14,7 @@ local Kit = require(Stops.Kit)
 
 local Trip = {}
 
-local STOPS: { Kit.Stop } = { require(Stops.SilentNight), require(Stops.ThinIce), require(Stops.WarmHouse), require(Stops.TheSlope) }
+local STOPS: { Kit.Stop } = { require(Stops.SilentNight), require(Stops.LilyPond), require(Stops.WarmHouse), require(Stops.TheSlope) }
 
 type Rider = { character: Model, seat: Seat, survived: number, state: "in" | "out" | "safe" }
 
@@ -162,14 +162,15 @@ local function playStop(index: number)
 		end,
 		tell = tell,
 		sound = function(name, volume)
-			set({ ["Sound" .. name] = volume })
+			-- Bells are a level that stays; the others are counted, so the same one can play again.
+			set({ ["Sound" .. name] = if name == "Bells" then volume else (sleigh:GetAttribute("Sound" .. name) or 0) :: number + 1 })
 		end,
 	}
 	local ok, problem = pcall(stop.play, place, here, game_)
 	if not ok then
 		warn("[Trip] " .. stop.name .. ": " .. tostring(problem))
 	end
-	set({ SoundBells = 0, SoundIce = 0 })
+	set({ SoundBells = 0 })
 	tell("Back to the sleigh", "It leaves with everybody.", 5)
 	task.wait(5)
 	for player in riders do

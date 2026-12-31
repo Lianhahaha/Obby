@@ -126,7 +126,7 @@ local function santaSleigh(car: Model, base: CFrame)
 	-- Santa's sack fills the back.
 	Build.egg(car, "Sack", V(4, 4.2, 3.2), base * CFrame.new(0, 4.3, 2.4), Color3.fromRGB(96, 70, 52), Enum.Material.Fabric)
 	gift(car, base * CFrame.new(-0.9, 6.3, 2.2) * CFrame.Angles(0.2, 0.5, 0.1), V(1.3, 1.1, 1.3), GREEN, GOLD)
-	gift(car, base * CFrame.new(0.8, 6.4, 2.6) * CFrame.Angles(-0.1, 0.9, 0.2), V(1.1, 1.4, 1.1), RED, Build.Snow)
+	gift(car, base * CFrame.new(0.8, 6.4, 2.6) * CFrame.Angles(-0.1, 0.9, 0.2), V(1.1, 1.4, 1.1), RED, Color3.fromRGB(176, 170, 156))
 	for _, x in { -1.15, 1.15 } do
 		Build.seat(car, "SleighSeat", base * CFrame.new(x, 3.6, -0.9), V(2, 0.2, 1.8))
 	end
@@ -160,7 +160,7 @@ local function cart(car: Model, base: CFrame, color: Color3)
 		end
 	end
 	gift(car, base * CFrame.new(-1.3, 2.9, 4) * CFrame.Angles(0, 0.3, 0), V(1.5, 1.3, 1.3), RED, GOLD)
-	gift(car, base * CFrame.new(0.9, 2.8, 4.1) * CFrame.Angles(0, -0.2, 0), V(1.2, 1.1, 1.2), GREEN, Build.Snow)
+	gift(car, base * CFrame.new(0.9, 2.8, 4.1) * CFrame.Angles(0, -0.2, 0), V(1.2, 1.1, 1.2), GREEN, Color3.fromRGB(176, 170, 156))
 	local lamp = Build.part(car, "Lamp", V(0.5, 0.8, 0.5), base * CFrame.new(0, 4.5, -5.1), Build.Flame, Enum.Material.Neon)
 	lamp.CanCollide = false
 	Build.glow(lamp, 16, 0.45, Build.Warm)

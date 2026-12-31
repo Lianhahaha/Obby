@@ -6,12 +6,13 @@ local Kit = require(script.Parent.Kit)
 local LENGTH = 200
 
 local function build(place: Model, origin: CFrame)
-	Kit.snow(place, Vector3.new(900, 8, 900), origin * CFrame.new(0, -4, -120))
+	Kit.grass(place, Vector3.new(900, 8, 900), origin * CFrame.new(0, -4, -120))
+	Kit.blades(origin * CFrame.new(0, 0, -100), 400, 480)
 	Kit.lampRows(place, origin, 34, 20, -LENGTH, 44)
 	local random = Random.new(3)
-	for _ = 1, 26 do
+	for _ = 1, 70 do
 		local side = if random:NextNumber() < 0.5 then -1 else 1
-		Kit.bareTree(place, origin, Vector3.new(side * random:NextNumber(46, 130), 0, random:NextNumber(-LENGTH - 60, 40)), random:NextNumber(24, 44), random)
+		Kit.tree(place, origin, Vector3.new(side * random:NextNumber(48, 150), 0, random:NextNumber(-LENGTH - 60, 40)), random)
 	end
 	-- The gate at the end, with the only warm light here.
 	for _, side in { -1, 1 } do
