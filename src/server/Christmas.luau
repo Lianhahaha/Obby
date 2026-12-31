@@ -4,6 +4,8 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 local Build = require(script.Parent.Build)
+local Forest = require(script.Parent.Forest)
+local Workshop = require(script.Parent.Workshop)
 local Nature = game:GetService("ServerStorage"):WaitForChild("Nature")
 
 local Christmas = {}
@@ -155,7 +157,7 @@ local function star(parent: Instance, at: Vector3, size: number)
 		local ray = egg(parent, "Ray", V(size * 0.3, long, size * 0.2), cf * CFrame.new(0, long * 0.42, 0), Color3.fromRGB(255, 170, 70), Enum.Material.Neon)
 		ray.CastShadow = false
 	end
-	Build.glow(middle, 44, 1.1, Build.Warm)
+	Build.glow(middle, 40, 0.6, Build.Warm)
 end
 
 -- The same thing upside down. Seen through dark glass it is a true reflection, which Roblox
@@ -165,8 +167,10 @@ local function reflect(from: Instance, into: Instance, level: number)
 		return V(v.X, -v.Y, v.Z)
 	end
 	for _, item in from:GetDescendants() do
-		if item:IsA("BasePart") then
+		-- Wires, caps and bows are too thin to see through dark water.
+		if item:IsA("BasePart") and math.max(item.Size.X, item.Size.Y, item.Size.Z) > 0.4 and item.Name ~= "Wire" and item.Name ~= "Cap" and item.Name ~= "Bow" then
 			local copy = item:Clone()
+			copy:RemoveTag("Twinkle")
 			local p = item.Position
 			copy.CFrame = CFrame.fromMatrix(V(p.X, 2 * level - p.Y, p.Z), flip(item.CFrame.RightVector), flip(item.CFrame.UpVector))
 			copy.CanCollide, copy.CanTouch, copy.CanQuery, copy.CastShadow = false, false, false, false
@@ -197,13 +201,15 @@ local function pool(parent: Instance, tree: Instance)
 	reflect(tree, group(m, "Reflection"), level)
 
 	local random = Random.new(31)
-	local around = math.floor(r * 2.9)
+	local around = math.floor(r * 2.6)
 	for i = 1, around do
 		local a = i / around * math.pi * 2
-		local far = r + random:NextNumber(0.2, 0.9)
-		local wide = random:NextNumber(2, 3.4)
-		local stone = egg(m, "Rim", V(wide, random:NextNumber(1.1, 1.8), wide * 1.1), CFrame.new(at.X + math.cos(a) * far, at.Y + 0.05, at.Z + math.sin(a) * far) * CFrame.Angles(0, random:NextNumber(0, 6), random:NextNumber(-0.15, 0.15)), Color3.fromRGB(96, 96, 104):Lerp(Color3.fromRGB(66, 70, 80), random:NextNumber()), Enum.Material.Slate)
-		stone.CanCollide = true
+		local far = r + random:NextNumber(0.3, 1.1)
+		local x, z = at.X + math.cos(a) * far, at.Z + math.sin(a) * far
+		Forest.rock(m, if i % 3 == 0 then "Stone" else "StoneFlat", V(x, at.Y + 0.1, z), random:NextNumber(1.1, 1.9), random)
+		if i % 4 == 0 then
+			Forest.put(m, if i % 8 == 0 then "Fern" else "Iris", CFrame.new(at.X + math.cos(a) * (far + 1.8), at.Y, at.Z + math.sin(a) * (far + 1.8)) * CFrame.Angles(0, i, 0), random:NextNumber(1.8, 2.6))
+		end
 	end
 end
 
@@ -220,7 +226,7 @@ local function candle(parent: Instance, at: Vector3)
 	rod(m, "Candle", at + V(0, 0.2, 0), at + V(0, 1, 0), 0.42, CREAM, Enum.Material.SmoothPlastic)
 	local flame = egg(m, "Wick", V(0.2, 0.46, 0.2), CFrame.new(at + V(0, 1.24, 0)), Build.Flame, Enum.Material.Neon)
 	flame.CastShadow = false
-	Build.glow(flame, 11, 0.8, Build.Warm)
+	Build.glow(flame, 10, 0.4, Build.Warm)
 end
 
 -- The hook of a cane bends toward cf's look direction.
@@ -275,7 +281,7 @@ local function arch(parent: Instance, cf: CFrame, words: string, small: string)
 	end
 	local over = part(m, "Light", V(0.2, 0.2, 0.2), cf * CFrame.new(0, 11, -2), Build.Warm, Enum.Material.SmoothPlastic)
 	over.Transparency, over.CanCollide = 1, false
-	Build.glow(over, 24, 0.9, Build.Warm)
+	Build.glow(over, 20, 0.35, Build.Warm)
 end
 
 -- Four tall posts on each side of the sleigh, with lights zigzagging over it.
@@ -289,15 +295,21 @@ local function canopy(parent: Instance)
 			local at = ground(x, z + side)
 			rod(m, "Post", at - V(0, 1.5, 0), at + V(0, 20.4, 0), 0.62, Build.Bark, Enum.Material.Wood)
 			ball(m, "Knob", at + V(0, 20.6, 0), 1, GOLD, Enum.Material.Metal).Reflectance = 0.25
-			for k = 1, 40 do
-				local a = k * 0.62
-				bulb(m, at + V(math.cos(a) * 0.4, 0.6 + k * 0.48, math.sin(a) * 0.4), 0.2, WARM)
+			for k = 1, 26 do
+				local a = k * 0.8
+				bulb(m, at + V(math.cos(a) * 0.4, 0.6 + k * 0.74, math.sin(a) * 0.4), 0.2, WARM)
 			end
 			local inward = CFrame.lookAt(at, at - V(0, 0, side))
 			wreath(m, inward * CFrame.new(0, 12, -0.5), 1.25, random)
 			-- A lantern on an arm, over people's heads.
 			rod(m, "Arm", inward * V(0, 9.4, 0), inward * V(0, 9.4, -2), 0.2, Build.Iron, Enum.Material.Metal)
-			Build.lamp(m, inward * CFrame.new(0, 6.9, -2), 0.1, Build.Warm, 34, true)
+			local lamp = Build.lamp(m, inward * CFrame.new(0, 6.9, -2), 0.1, Build.Warm, 24, true)
+			local shine = (lamp:FindFirstChild("Flame") :: Instance):FindFirstChildOfClass("PointLight") :: PointLight
+			if i % 2 == (if row == 1 then 0 else 1) then
+				shine.Brightness = 0.3
+			else
+				shine:Destroy() -- every second lantern only glows
+			end
 			tops[row][i] = at + V(0, 20, 0)
 		end
 	end
@@ -311,7 +323,7 @@ local function canopy(parent: Instance)
 			-- What so many bulbs would throw on the grass and on the sleigh.
 			local spread = part(m, "Light", V(0.2, 0.2, 0.2), CFrame.new((tops[1][i] + tops[2][i + 1]) / 2 - V(0, 3, 0)), Build.Warm, Enum.Material.SmoothPlastic)
 			spread.Transparency, spread.CanCollide = 1, false
-			Build.glow(spread, 40, 0.75, Build.Warm).Shadows = i == 2
+			Build.glow(spread, 32, 0.2, Build.Warm) -- soft, or light clothes burn out to white
 		end
 	end
 end
@@ -421,7 +433,7 @@ function Christmas.build(parent: Instance)
 	for i, spot in Land.Firs do
 		local tall = random:NextNumber(18, 27)
 		local at = ground(spot[1], spot[2])
-		local small = fir(m, at, { tall = tall, reach = tall * 0.29, lights = 70, turns = 8, bulb = 0.36, baubles = 14 }, random)
+		local small = fir(m, at, { tall = tall, reach = tall * 0.29, lights = 46, turns = 6, bulb = 0.42, baubles = 9 }, random)
 		if i % 2 == 0 then
 			Build.glow(small:FindFirstChild("Trunk") :: Instance, 30, 0.5, Build.Warm)
 		end
@@ -447,6 +459,7 @@ function Christmas.build(parent: Instance)
 	end
 	local place = ground(160, 99)
 	stall(m, CFrame.lookAt(place, place + V(-3, 0, 12)))
+	Workshop.build(m, { hang = hang, garland = garland, gift = gift, wreath = wreath, warm = WARM, many = MANY })
 end
 
 return Christmas

@@ -14,6 +14,7 @@ local Trees = require(script.Parent.Trees)
 local WorldTree = require(script.Parent.WorldTree)
 local Christmas = require(script.Parent.Christmas)
 local Forest = require(script.Parent.Forest)
+local Woodland = require(script.Parent.Woodland)
 local Portals = require(script.Parent.Portals)
 local Garden = require(script.Parent.Garden)
 local Near = require(script.Parent.Near)
@@ -28,6 +29,7 @@ local function terrain()
 	local t = workspace.Terrain
 	t:Clear()
 	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(80, 112, 84))
+	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(72, 104, 62))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
 	t:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(62, 56, 48))
 	t:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(104, 95, 86))
@@ -64,10 +66,14 @@ local function terrain()
 						skin = Enum.Material.Mud
 					elseif math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) < 15 + math.noise(x / 9, z / 9, 2) * 4 then
 						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
+					elseif (x - Land.Glade.x) ^ 2 + (z - Land.Glade.z) ^ 2 < (10.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 or (x - Land.SantaFire.x) ^ 2 + (z - Land.SantaFire.z) ^ 2 < (9.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 then
+						skin = Enum.Material.Ground
 					elseif (x - Land.Rotunda.x) ^ 2 + (z - Land.Rotunda.z) ^ 2 < 12.5 ^ 2 then
 						skin = Enum.Material.Ground
 					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 or Land.trail(x, z) < 3.4 then
 						skin = Enum.Material.Ground
+					elseif (x - Land.Station.x) ^ 2 + (z - Land.Station.z) ^ 2 < (68 + math.noise(x / 11, z / 11, 4) * 8) ^ 2 or (x - Land.Workshop.x) ^ 2 + (z - Land.Workshop.z) ^ 2 < 24 ^ 2 then
+						skin = Enum.Material.LeafyGrass -- short grass: the long kind would grow through the platform and the floors
 					end
 					local level, bank = Land.water(x, z)
 					if bank < 1.5 then
@@ -86,7 +92,7 @@ local function terrain()
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Water, wet
 						elseif solid > 0 then
 							-- Grass is only a skin: where a cliff cuts into the hill, the inside is stone.
-							local inside = skin == Enum.Material.Grass and h - RISE - y > 7
+							local inside = (skin == Enum.Material.Grass or skin == Enum.Material.LeafyGrass) and h - RISE - y > 7
 							materials[i][j][k], fill[i][j][k] = if inside then Enum.Material.Rock else skin, solid
 						else
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Air, 0
@@ -316,7 +322,7 @@ local function pathLamps(parent: Instance)
 				local dim = Land.wood(p.X, p.Z) > 0
 				local lamp = Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, if dim then 58 else 34)
 				if dim then
-					((lamp:FindFirstChild("Flame") :: Instance):FindFirstChildOfClass("PointLight") :: PointLight).Brightness = 1.3
+					((lamp:FindFirstChild("Flame") :: Instance):FindFirstChildOfClass("PointLight") :: PointLight).Brightness = 0.17
 				end
 			end
 		end
@@ -574,7 +580,7 @@ function World.build(): Folder
 	end
 	swing(props, west(-72, -34))
 	-- Benches come in pairs that face each other.
-	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -78, 128 }, { Land.Glade.x - 12, Land.Glade.z - 5 }, { Land.Glade.x + 12, Land.Glade.z - 5 } } do
+	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -78, 128 } } do
 		local a, c = ground(spot[1], spot[2]), ground(spot[1], spot[2] + 9)
 		Build.bench(props, CFrame.lookAt(a, Vector3.new(c.X, a.Y, c.Z)))
 		Build.bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))
@@ -582,6 +588,7 @@ function World.build(): Folder
 	campfire(props)
 	pathLamps(props)
 	Christmas.build(props)
+	Woodland.build(props)
 	draught(props, Land.Draught.x, Land.Draught.z, 236)
 	local lift = TreePlan.Lift
 	local lx, lz = Land.Tree.x + math.cos(lift.angle) * lift.r, Land.Tree.z + math.sin(lift.angle) * lift.r
