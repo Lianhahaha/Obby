@@ -4,6 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 local Build = require(script.Parent.Build)
+local Nature = game:GetService("ServerStorage"):WaitForChild("Nature")
 
 local Christmas = {}
 local V = Vector3.new
@@ -73,7 +74,7 @@ local function garland(parent: Instance, a: Vector3, b: Vector3, thick: number, 
 	for i = 0, count do
 		local p = a:Lerp(b, i / count)
 		local shade = Color3.fromRGB(22, 58, 38):Lerp(Color3.fromRGB(48, 96, 60), random:NextNumber())
-		egg(parent, "Garland", V(thick * 0.5, thick * 0.34, thick * 1.5), CFrame.new(p) * CFrame.Angles(random:NextNumber(0, 6.3), random:NextNumber(0, 6.3), 0), shade, Enum.Material.LeafyGrass).CastShadow = false
+		egg(parent, "Garland", V(thick * 0.5, thick * 0.34, thick * 1.5), CFrame.new(p) * CFrame.Angles(random:NextNumber(0, 6.3), random:NextNumber(0, 6.3), 0), shade, Enum.Material.Grass).CastShadow = false
 		if i % 3 == 1 then
 			bulb(parent, p + random:NextUnitVector() * thick * 0.55, 0.28, colors)
 		elseif i % 5 == 0 then
@@ -88,7 +89,7 @@ local function wreath(parent: Instance, cf: CFrame, radius: number, random: Rand
 	for i = 1, 18 do
 		local a = i / 18 * math.pi * 2
 		local shade = Color3.fromRGB(22, 58, 38):Lerp(Color3.fromRGB(48, 96, 60), random:NextNumber())
-		egg(parent, "Wreath", V(radius * 0.62, radius * 0.4, radius * 0.4), cf * CFrame.Angles(0, 0, a) * CFrame.new(0, radius, 0) * CFrame.Angles(random:NextNumber(-0.5, 0.5), random:NextNumber(-0.5, 0.5), random:NextNumber(-0.5, 0.5)), shade, Enum.Material.LeafyGrass)
+		egg(parent, "Wreath", V(radius * 0.62, radius * 0.4, radius * 0.4), cf * CFrame.Angles(0, 0, a) * CFrame.new(0, radius, 0) * CFrame.Angles(random:NextNumber(-0.5, 0.5), random:NextNumber(-0.5, 0.5), random:NextNumber(-0.5, 0.5)), shade, Enum.Material.Grass)
 		if i % 3 == 0 then
 			bulb(parent, (cf * CFrame.Angles(0, 0, a) * CFrame.new(0, radius, -radius * 0.24)).Position, 0.26, WARM)
 		end
@@ -99,7 +100,7 @@ local function wreath(parent: Instance, cf: CFrame, radius: number, random: Rand
 	end
 end
 
-type Fir = { tall: number, reach: number, rings: number, lights: number, turns: number, bulb: number, baubles: number }
+type Fir = { tall: number, reach: number, lights: number, turns: number, bulb: number, baubles: number }
 
 local function fir(parent: Instance, base: Vector3, shape: Fir, random: Random): Model
 	local m = group(parent, "Fir")
@@ -107,25 +108,19 @@ local function fir(parent: Instance, base: Vector3, shape: Fir, random: Random):
 	rod(m, "Trunk", base - V(0, 1, 0), base + V(0, tall * 0.5, 0), reach * 0.13, Build.Bark, Enum.Material.Wood)
 	rod(m, "Tip", base + V(0, tall * 0.5, 0), base + V(0, tall * 0.97, 0), reach * 0.035, Build.Bark, Enum.Material.Wood)
 	local function size(s: number): (number, number)
-		return tall * (0.1 + 0.84 * s), reach * (1 - s * 0.91)
+		return tall * (0.1 + 0.84 * s), reach * (1 - s * 0.68 - s ^ 6 * 0.24) * math.min(1, 0.8 + s * 2) -- the outline of the boughs
 	end
-	for ring = 0, shape.rings do
-		local s = ring / shape.rings
-		local up, out = size(s)
-		local count = math.max(5, math.floor(14 * (1 - s * 0.6)))
-		local turn = random:NextNumber(0, 6.3)
-		for k = 1, count do
-			local long = out * random:NextNumber(0.86, 1.06)
-			local cf = CFrame.new(base + V(0, up + random:NextNumber(-0.25, 0.25), 0)) * CFrame.Angles(0, turn + k / count * math.pi * 2, 0) * CFrame.Angles(math.rad(-19), 0, 0)
-			local shade = Color3.fromRGB(20, 50, 38):Lerp(Color3.fromRGB(44, 88, 60), random:NextNumber())
-			local wide = long * 0.42 + 0.3
-			egg(m, "Needles", V(wide, long * 0.13 + 0.25, long * 1.08), cf * CFrame.new(0, 0, -long * 0.5), shade, Enum.Material.LeafyGrass)
-			for _, side in { -1, 1 } do
-				-- Twigs that fork off near the end and break up the outline.
-				local twig = egg(m, "Needles", V(wide * 0.5, long * 0.1 + 0.2, long * 0.5), cf * CFrame.new(side * wide * 0.28, 0.1, -long * 0.66) * CFrame.Angles(0, math.rad(-side * 26), 0) * CFrame.new(0, 0, -long * 0.14), shade:Lerp(Color3.fromRGB(70, 116, 78), 0.35), Enum.Material.LeafyGrass)
-				twig.CastShadow = false
-			end
-		end
+	-- Four tiers of boughs from a scanned conifer, each narrower and higher than the last and turned
+	-- its own way, so the bare lower trunk of the scan never shows.
+	local boughs = (Nature:FindFirstChild("RedwoodFull") :: Model):FindFirstChild("Leaves") :: MeshPart
+	for _, tier in { { 0.05, 0.56, 1 }, { 0.2, 0.54, 0.84 }, { 0.38, 0.48, 0.63 }, { 0.57, 0.45, 0.42 } } do
+		local wide = reach * 2.2 * tier[3]
+		local leaves = boughs:Clone()
+		leaves.Name = "Needles"
+		leaves.Size = V(wide, tall * tier[2], wide * 0.97)
+		leaves.CFrame = CFrame.new(base + V(0, tall * (tier[1] + tier[2] / 2), 0)) * CFrame.Angles(0, random:NextNumber(0, 6.3), 0)
+		leaves.Anchored, leaves.CanCollide, leaves.CanTouch, leaves.CanQuery = true, false, false, false
+		leaves.Parent = m
 	end
 	local function onCone(s: number, angle: number, push: number): Vector3
 		local up, out = size(s)
@@ -395,7 +390,7 @@ function Christmas.build(parent: Instance)
 	-- The big tree, its presents, and what the pool shows of them.
 	local tree = group(m, "GrandTree")
 	local base = ground(Land.GrandTree.x, Land.GrandTree.z)
-	local shape: Fir = { tall = 46, reach = 13, rings = 17, lights = 250, turns = 12, bulb = 0.52, baubles = 80 }
+	local shape: Fir = { tall = 46, reach = 13, lights = 250, turns = 12, bulb = 0.52, baubles = 80 }
 	rod(tree, "Trunk", base - V(0, 1, 0), base + V(0, 5, 0), 1.9, Build.Bark, Enum.Material.Wood)
 	fir(tree, base + V(0, 3.6, 0), shape, random)
 	-- A round island of turf under it.
@@ -407,7 +402,7 @@ function Christmas.build(parent: Instance)
 		local a = i / 5 * math.pi * 2
 		local glowAt = part(tree, "Light", V(0.2, 0.2, 0.2), CFrame.new(base + V(math.cos(a) * (13 - i * 1.5), 8 + i * 5.2, math.sin(a) * (13 - i * 1.5))), Build.Warm, Enum.Material.SmoothPlastic)
 		glowAt.Transparency, glowAt.CanCollide = 1, false
-		Build.glow(glowAt, 26, 0.8, Build.Warm)
+		Build.glow(glowAt, 26, 0.45, Build.Warm)
 	end
 	local papers = { { RED, GOLD }, { GREEN, CREAM }, { Color3.fromRGB(132, 122, 106), RED }, { Color3.fromRGB(30, 62, 112), GOLD }, { GOLD, GREEN } }
 	for i = 1, 20 do
@@ -426,7 +421,7 @@ function Christmas.build(parent: Instance)
 	for i, spot in Land.Firs do
 		local tall = random:NextNumber(18, 27)
 		local at = ground(spot[1], spot[2])
-		local small = fir(m, at, { tall = tall, reach = tall * 0.29, rings = 11, lights = 70, turns = 8, bulb = 0.36, baubles = 14 }, random)
+		local small = fir(m, at, { tall = tall, reach = tall * 0.29, lights = 70, turns = 8, bulb = 0.36, baubles = 14 }, random)
 		if i % 2 == 0 then
 			Build.glow(small:FindFirstChild("Trunk") :: Instance, 30, 0.5, Build.Warm)
 		end
