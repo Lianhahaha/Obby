@@ -101,9 +101,15 @@ function Build.lamp(parent: Instance, cf: CFrame, height: number, color: Color3,
 			Build.part(m, "Rib", Vector3.new(0.1, 1.6, 0.1), cf * CFrame.new(x, height + 0.9, z), Build.Iron, Enum.Material.Metal)
 		end
 	end
-	local flame = Build.part(m, "Flame", Vector3.new(0.7, 1.1, 0.7), cf * CFrame.new(0, height + 0.8, 0), if color == Build.Warm then Build.Flame else color, Enum.Material.Neon)
+	local flame = Build.part(m, "Flame", Vector3.new(0.26, 0.62, 0.26), cf * CFrame.new(0, height + 0.55, 0), if color == Build.Warm then Build.Flame else color, Enum.Material.Neon)
 	flame.CanCollide = false
 	flame.CastShadow = false
+	local round = Instance.new("SpecialMesh")
+	round.MeshType = Enum.MeshType.Sphere
+	round.Parent = flame
+	local pane = Build.part(m, "Pane", Vector3.new(0.96, 1.5, 0.96), cf * CFrame.new(0, height + 0.86, 0), color:Lerp(Color3.new(1, 0.5, 0.2), 0.3), Enum.Material.Neon)
+	pane.Transparency = 0.62
+	pane.CanCollide, pane.CastShadow = false, false
 	Build.glow(flame, range * 0.8, 0.55, color)
 	return m
 end
