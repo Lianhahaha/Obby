@@ -2,6 +2,7 @@
 local World = require(script.Parent.World)
 local Trip = require(script.Parent.Trip)
 local Progress = require(script.Parent.Progress)
+local Portals = require(script.Parent.Portals)
 
 if not workspace:FindFirstChild("World") then
 	local started = os.clock()
@@ -9,6 +10,7 @@ if not workspace:FindFirstChild("World") then
 	print(string.format("[LastLight] world built in %.1fs", os.clock() - started))
 end
 Progress.run()
+Portals.run()
 Trip.run()
 workspace:SetAttribute("Ready", true)
 

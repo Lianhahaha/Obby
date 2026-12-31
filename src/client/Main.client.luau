@@ -10,6 +10,7 @@ end
 require(script.Parent.Look).run()
 require(script.Parent.Sleigh).run()
 require(script.Parent.Sky).run()
+require(script.Parent.Gate).run()
 require(script.Parent.Move).run()
 
 local WindShake = require(ReplicatedStorage:WaitForChild("WindShake")) :: any
