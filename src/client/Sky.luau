@@ -47,7 +47,8 @@ function Sky.run()
 	local grade = Lighting:WaitForChild("Grade") :: ColorCorrectionEffect
 	local clouds = workspace.Terrain:WaitForChild("Clouds") :: Clouds
 	-- The burning sky is a photograph all the way round. Beyond the gate the plain Roblox sky takes over.
-	local GLOW = Lighting.ColorShift_Top
+	local GLOW, AMBIENT = Lighting.ColorShift_Top, Lighting.Ambient
+	local UNDER = Color3.fromRGB(172, 156, 142)
 	local fire: { [string]: string }, NIGHT: { [string]: string } = {}, {}
 	for _, side in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
 		fire["Skybox" .. side] = (heaven :: any)["Skybox" .. side]
@@ -152,7 +153,7 @@ function Sky.run()
 	local here = Vector3.new(Land.Station.x, Land.Station.y, Land.Station.z)
 	local turn = 0
 
-	local away, beyond = 0, 0
+	local away, beyond, shade = 0, 0, 0
 	RunService.RenderStepped:Connect(function(delta)
 		local camera = workspace.CurrentCamera
 		local gone = camera.CFrame.Position.X > 1800
@@ -180,8 +181,13 @@ function Sky.run()
 		Lighting.ClockTime = base.clock
 		air.Haze, air.Density = number("haze"), number("density")
 		air.Color, air.Decay = color("air"), color("decay")
-		Lighting.ExposureCompensation = number("exposure")
-		Lighting.OutdoorAmbient = color("ambient")
+		-- Eyes get used to the dim light under the trees, a little slower going in than coming out.
+		local at = camera.CFrame.Position
+		local under = if gone or beyond == 1 or at.Y > 45 then 0 else math.clamp(Land.wood(at.X, at.Z) * 7 + 0.3, 0, 1)
+		shade += (under - shade) * math.min(1, delta * (if under > shade then 0.9 else 1.6))
+		Lighting.ExposureCompensation = number("exposure") + shade * 1.3
+		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.8)
+		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.6)
 		grade.TintColor = color("tint")
 		fireflies.Enabled = not gone
 		snow.Rate = number("snow")
