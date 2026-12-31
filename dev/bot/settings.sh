@@ -1,0 +1,8 @@
+# makes every choice of the settings through the function the buttons call, and checks the client and the server
+cd "/home/peon/Documents/roblox studio"; L() { timeout 60 python3 dev/live/live.py "$@"; }
+C='local p=game.Players.LocalPlayer local S=require(p.PlayerScripts.Client.Settings) local SS=game:GetService("SoundService") local o={} local function see(id,v) S.set(id,v) task.wait(1.6) local n=0 for _,d in workspace.World:GetDescendants() do if d:IsA("BasePart") and d.CastShadow then n+=1 end end local m,s for _,g in SS:GetChildren() do if g:IsA("SoundGroup") and SS.Music.SoundGroup==g then m=g.Volume elseif g:IsA("SoundGroup") and SS.Wind.SoundGroup==g then s=g.Volume end end table.insert(o,string.format("%s=%s: level %s casting %d bloom %s music %.1f sounds %.1f fairy parts %d grass %d",id,v,tostring(workspace:GetAttribute("Ease")),n,tostring(game.Lighting.Bloom.Enabled),m,s,#workspace.Fairies:GetChildren(),#workspace.Grass:GetChildren())) end '
+L run "$C see('graphics','3') see('graphics','0') see('graphics','1') see('graphics','2') see('graphics','3') see('music','off') see('sounds','soft') see('wings','off') see('sway','off') return table.concat(o,'\n')" Client 40
+S='local p=game.Players:GetPlayers()[1] local o={} for _,k in {"graphics","music","sounds","sway","wings"} do table.insert(o,k.."="..tostring(p:GetAttribute("Set_"..k))) end return "server: "..table.concat(o," ")'
+L run "$S" Server
+L run "$C game.ReplicatedStorage.Option:FireServer('graphics','99') game.ReplicatedStorage.Option:FireServer('hack',{}) see('music','full') see('sounds','full') see('wings','on') see('sway','on') see('graphics','auto') return table.concat(o,'\n')" Client 40
+L run "$S" Server

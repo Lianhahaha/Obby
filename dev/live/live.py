@@ -3,7 +3,8 @@ live.py sync            puts the scripts on disk into the place
 live.py run 'luau' [Edit|Client|Server] [seconds]
 live.py play | stop
 live.py shot out.png ex,ey,ez tx,ty,tz [Edit|Client]
-live.py log [words]"""
+live.py log [words]
+live.py click LocalPlayer.PlayerGui.Path... presses buttons of the running game, one after the other"""
 import base64, json, pathlib, sys
 from ask import ask
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -104,6 +105,9 @@ if __name__ == "__main__":
     elif what == "run": print(run(rest[0], *(rest[1:2] or ["Edit"]), int(rest[2]) if len(rest) > 2 else 60))
     elif what in ("play", "stop"): print(play(what == "play"))
     elif what == "shot": shot(*rest)
+    elif what == "click":
+        for path in rest:
+            print(text(call("user_mouse_input", 20, datamodel_type="Client", actions=[{"action": "mouseButtonClick", "mouse_button": "left", "instance_path": path}, {"action": "wait", "wait_time_ms": 400}])))
     elif what == "log":
         t = text(call("get_console_output", 20))
         print("\n".join(l for l in t.split("\n") if not rest or any(w in l for w in rest)))

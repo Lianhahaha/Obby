@@ -111,6 +111,7 @@ function Pocket.run()
 	round(sheet, 14)
 	pad(sheet, 20, 16)
 	stack(sheet, 8)
+	sheet.Name = "Sheet"
 	sheet.Parent = gui
 	local open: string? = nil
 	local spot: Vector3? = nil
@@ -266,6 +267,7 @@ function Pocket.run()
 		for i, o in Options.List do
 			local wide = #o.values > 3
 			local line = Instance.new("Frame")
+			line.Name = o.id
 			line.Size, line.BackgroundTransparency, line.LayoutOrder = UDim2.new(1, 0, 0, if wide then 72 else 44), 1, 2 + i
 			local name = Hud.label(line, 16, CREAM, Enum.FontWeight.Regular)
 			name.AutomaticSize, name.Size = Enum.AutomaticSize.None, if wide then UDim2.new(1, 0, 0, 24) else UDim2.fromScale(0.5, 1)
@@ -274,6 +276,7 @@ function Pocket.run()
 			bar.AnchorPoint, bar.Position = Vector2.new(1, 1), UDim2.fromScale(1, 1)
 			bar.Size, bar.BackgroundColor3, bar.BorderSizePixel = if wide then UDim2.new(1, 0, 0, 44) else UDim2.new(0.5, 0, 0, 44), LINE, 0
 			round(bar, 10)
+			bar.Name = "Bar"
 			bar.Parent = line
 			local keys: { [string]: TextButton } = {}
 			local function show()
@@ -310,7 +313,7 @@ function Pocket.run()
 		end
 		local foot = Hud.label(sheet, 14, PALE, Enum.FontWeight.Regular)
 		foot.LayoutOrder, foot.TextXAlignment = 20, Enum.TextXAlignment.Left
-		foot.Text = "Auto steps down by itself when your phone is slow. Potato is the fastest."
+		foot.Text = "Auto lowers itself when the game is slow. Potato is fastest."
 		appear("settings")
 	end
 

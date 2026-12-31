@@ -176,9 +176,9 @@ end
 List.pond = function(m: Instance, cf: CFrame, random: Random)
 	local at = on(cf, 0, 2)
 	local mid = at.Position
-	local bed = small(rod(m, "Bed", mid - V(0, 0.6, 0), mid + V(0, 0.22, 0), 17.4, C(24, 58, 60), smooth))
+	local bed = small(rod(m, "Bed", mid - V(0, 0.6, 0), mid + V(0, 0.22, 0), 17.4, C(34, 92, 98), smooth))
 	bed.Material = Enum.Material.Slate
-	local water = small(rod(m, "Water", mid + V(0, 0.22, 0), mid + V(0, 0.42, 0), 17.6, C(86, 142, 140), Enum.Material.Glass))
+	local water = small(rod(m, "Water", mid + V(0, 0.22, 0), mid + V(0, 0.42, 0), 17.6, C(96, 178, 182), Enum.Material.Glass))
 	water.Transparency, water.Reflectance = 0.35, 0.22
 	for i = 0, 26 do
 		local a = i / 27 * TAU
@@ -201,7 +201,7 @@ List.pond = function(m: Instance, cf: CFrame, random: Random)
 	end
 	for i = 0, 5 do
 		local a = 0.4 + i * 0.36
-		local p = mid + V(math.cos(a), 0, math.sin(a)) * 10
+		local p = (at * CFrame.Angles(0, a - 1.3, 0)) * V(0, 0, 10) -- on the far side, clear of the pier
 		Forest.put(m, if i % 2 == 0 then "Iris" else "Fern", CFrame.new(ground(p.X, p.Z)), 3)
 	end
 	-- A little pier from the near side, and two chairs that lean back.
@@ -231,7 +231,7 @@ end
 
 local WORDS = {
 	hammocks = { "Hammocks", "Lie down a while" }, picnic = { "The picnic", "Sit, eat, play a game" }, camp = { "The camp", "Two tents and a fire" },
-	swings = { "The swings", "Mind the flowers" }, pond = { "The lily pond", "Quiet water" },
+	swings = { "The swings", "Mind the flowers" }, pond = { "Lily pond", "Quiet water" },
 }
 
 function Nooks.build(parent: Instance)

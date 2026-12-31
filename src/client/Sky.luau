@@ -201,11 +201,11 @@ function Sky.run()
 		end
 		-- A golden haze between the stems: it lights the wood from behind and takes the wall of dark trunks away.
 		local mist = math.clamp((shade - 0.2) / 0.8, 0, 1)
-		air.Density = number("density") + mist * 0.17
-		air.Haze = number("haze") + mist * 0.9
+		air.Density = number("density") + mist * 0.09
+		air.Haze = number("haze") + mist * 0.25
 		air.Color = color("air"):Lerp(LEAFY, mist * 0.8)
 		air.Decay = color("decay"):Lerp(LEAFY, mist * 0.6)
-		Lighting.ExposureCompensation = number("exposure") + shade * 0.8
+		Lighting.ExposureCompensation = number("exposure") + shade * 0.88
 		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.8)
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.6)
 		grade.TintColor = color("tint")

@@ -332,6 +332,9 @@ local function pathLamps(parent: Instance)
 					continue
 				end
 				local dim = Land.wood(p.X, p.Z) > 0
+				if dim and path ~= Land.Paths[#Land.Paths] then
+					continue -- the nooks have their own lanterns
+				end
 				local lamp = Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, if dim then 58 else 34)
 				if dim then
 					((lamp:FindFirstChild("Flame") :: Instance):FindFirstChildOfClass("PointLight") :: PointLight).Brightness = 0.17
