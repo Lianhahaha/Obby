@@ -8,7 +8,7 @@ type Bump = { x: number, z: number, r: number, h: number }
 
 Land.Spawn = { x = 70, z = 0 }
 Land.Tree = { x = -150, z = 20 }
-Land.Station = { x = 137, z = 130, flat = 52, blend = 100, y = 9 } -- the sleigh stands here
+Land.Station = { x = 137, z = 130, flat = 78, blend = 122, y = 9 } -- the sleigh stands here
 Land.Fire = { x = -62, z = 58 }
 Land.Pond = { x = -330, z = -70, r = 62 }
 
@@ -27,7 +27,10 @@ local BUMPS: { Bump } = {
 }
 
 -- Firs round the clearing. The row of cars and the way it flies out (z = 130) stays open.
-Land.Firs = { { 74, 158 }, { 196, 100 }, { 204, 160 }, { 168, 186 }, { 112, 182 }, { 178, 82 }, { 88, 84 } }
+Land.Firs = { { 74, 158 }, { 196, 100 }, { 204, 160 }, { 172, 180 }, { 104, 180 }, { 178, 82 }, { 88, 84 } }
+
+Land.GrandTree = { x = 137, z = 182 }
+Land.Mirror = { x = 137, z = 182, r = 23 } -- the still pool it stands in
 
 Land.Paths = {
 	{ { 70, 0 }, { 45, -35 }, { 32, -60 } },
