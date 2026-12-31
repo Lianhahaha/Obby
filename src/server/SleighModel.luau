@@ -1,91 +1,91 @@
 --!strict
--- Six reindeer, Santa's sleigh and three carts. Every car faces its own -Z with its feet at y = 0.
+-- Six reindeer, Santa's sleigh and three farm sledges. Every car faces its own -Z with its feet at y = 0.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Build = require(script.Parent.Build)
 local Flight = require(ReplicatedStorage:WaitForChild("Shared").Flight)
 
 local SleighModel = {}
 
-local RED, GREEN = Color3.fromRGB(132, 30, 36), Color3.fromRGB(36, 78, 60)
+local Parts = game:GetService("ServerStorage"):WaitForChild("SleighParts") -- assets/Sleigh.rbxm
+
+local RED, GREEN = Color3.fromRGB(118, 22, 28), Color3.fromRGB(30, 70, 52)
 local GOLD = Color3.fromRGB(212, 170, 92)
-local COAT, PALE, HORN = Color3.fromRGB(88, 62, 46), Color3.fromRGB(150, 130, 110), Color3.fromRGB(202, 180, 148)
+local HIDE, IVORY, OAK = Color3.fromRGB(74, 40, 26), Color3.fromRGB(176, 166, 146), Color3.fromRGB(104, 74, 52)
 local V = Vector3.new
 
+local function loose(p: Part): Part
+	p.CanCollide = false
+	return p
+end
+
 local function reindeer(car: Model, base: CFrame, first: boolean)
-	local fur = Enum.Material.Carpet
-	local function egg(name: string, size: Vector3, at: Vector3, tilt: number, color: Color3): Part
-		return Build.egg(car, name, size, base * CFrame.new(at) * CFrame.Angles(math.rad(tilt), 0, 0), color, fur)
+	local core = (car.PrimaryPart :: BasePart).CFrame
+	local deer = (Parts:FindFirstChild("Deer") :: Model):Clone()
+	for _, p in deer:GetChildren() do
+		if p:IsA("BasePart") then
+			local hip = p:GetAttribute("Hip") :: Vector3?
+			p.CFrame = base * p.CFrame
+			if hip then
+				-- A gallop: the front pair and the back pair take turns, each leg a little after its neighbour.
+				p:SetAttribute("Hip", core:PointToObjectSpace(base * hip))
+				p:SetAttribute("Stride", (if hip.Z > 0 then math.pi else 0) + (if hip.X > 0 then 0.5 else 0))
+			end
+			p.Parent = car
+		end
 	end
-	local function rod(name: string, a: Vector3, b: Vector3, width: number, color: Color3, material: Enum.Material): Part
-		local p = Build.rod(car, name, base * a, base * b, width, color, material)
-		p.CanCollide = false
-		return p
+	deer:Destroy()
+	local function egg(name: string, size: Vector3, at: Vector3, tilt: number, color: Color3, material: Enum.Material): Part
+		return Build.egg(car, name, size, base * CFrame.new(at) * CFrame.Angles(math.rad(tilt), 0, 0), color, material)
 	end
-	egg("Body", V(2.1, 2.3, 4.7), V(0, 4, 0.2), 0, COAT)
-	egg("Chest", V(1.95, 2.5, 2.2), V(0, 4.15, -1.5), 18, COAT)
-	egg("Haunch", V(2.15, 2.5, 2.3), V(0, 4.05, 1.5), -10, COAT)
-	egg("Belly", V(1.7, 1.5, 3.6), V(0, 3.45, 0.1), 0, COAT:Lerp(PALE, 0.35))
-	egg("Ruff", V(1.6, 2.1, 1.5), V(0, 4.7, -2.15), 32, PALE)
-	egg("Neck", V(1.05, 2.7, 1.25), V(0, 5.6, -2.55), 32, COAT)
-	egg("Head", V(1.05, 1.15, 1.7), V(0, 6.75, -3.4), 14, COAT)
-	egg("Muzzle", V(0.72, 0.72, 1.15), V(0, 6.5, -4.25), 12, PALE)
-	egg("Tail", V(0.5, 0.8, 0.5), V(0, 4.7, 2.5), -30, PALE)
-	local nose = Build.ball(car, "Nose", base * V(0, 6.62, -4.8), if first then 0.46 else 0.3, if first then Color3.fromRGB(255, 58, 48) else Color3.fromRGB(28, 22, 24), if first then Enum.Material.Neon else Enum.Material.SmoothPlastic)
-	nose.CanCollide = false
 	if first then
+		local nose = loose(Build.ball(car, "Nose", base * V(0, 4.5, -4.2), 0.52, Color3.fromRGB(255, 44, 36), Enum.Material.Neon))
 		Build.glow(nose, 12, 0.7, Color3.fromRGB(255, 90, 70))
 	end
+	-- Harness: each strap is a flat disc a finger wider than the body it goes round.
+	local leather = Enum.Material.Leather
+	egg("Cloth", V(2.3, 1.9, 2.1), V(0, 4.44, 0.7), 0, RED, Enum.Material.Fabric)
+	egg("Hem", V(2.34, 1.96, 0.3), V(0, 4.42, -0.18), 0, GOLD, Enum.Material.Fabric)
+	egg("Hem", V(2.32, 1.9, 0.3), V(0, 4.42, 1.58), 0, GOLD, Enum.Material.Fabric)
+	egg("Girth", V(2.26, 2.86, 0.36), V(0, 3.91, 0.7), 0, HIDE, leather)
 	for _, side in { -1, 1 } do
-		Build.ball(car, "Eye", base * V(side * 0.48, 6.95, -3.75), 0.2, Color3.fromRGB(18, 14, 16), Enum.Material.Glass).CanCollide = false
-		local ear = egg("Ear", V(0.85, 0.36, 0.2), V(side * 0.82, 7.15, -2.95), 0, COAT)
-		ear.CFrame *= CFrame.Angles(0, 0, math.rad(side * 24))
-		-- Antlers: one long sweep, with tines standing off it.
-		local a, b, c, d = V(side * 0.3, 7.25, -3), V(side * 1.05, 8.3, -2.35), V(side * 1.75, 9.5, -2.2), V(side * 1.55, 10.6, -2.8)
-		rod("Antler", a, b, 0.24, HORN, Enum.Material.Sandstone)
-		rod("Antler", b, c, 0.2, HORN, Enum.Material.Sandstone)
-		rod("Antler", c, d, 0.15, HORN, Enum.Material.Sandstone)
-		rod("Antler", b, V(side * 0.9, 8.9, -3.3), 0.14, HORN, Enum.Material.Sandstone)
-		rod("Antler", c, V(side * 1.7, 10.1, -1.4), 0.13, HORN, Enum.Material.Sandstone)
-		rod("Antler", a, V(side * 0.35, 7.7, -4), 0.14, HORN, Enum.Material.Sandstone)
-		for _, back in { false, true } do
-			local hip = V(side * 0.62, 3.7, if back then 1.7 else -1.5)
-			local knee = hip + V(0, -1.75, if back then 0.35 else -0.05)
-			local foot = V(hip.X, 0.3, hip.Z + (if back then 0.1 else 0))
-			for _, p in {
-				rod("Leg", hip, knee, if back then 0.72 else 0.58, COAT, fur),
-				rod("Leg", knee, foot, 0.36, COAT, fur),
-				rod("Hoof", foot + V(0, 0.12, 0), foot - V(0, 0.3, 0), 0.46, Color3.fromRGB(34, 28, 30), Enum.Material.SmoothPlastic),
-			} do
-				p:SetAttribute("Hip", (car.PrimaryPart :: BasePart).CFrame:PointToObjectSpace(base * hip))
-				p:SetAttribute("Stride", (if back then math.pi else 0) + (if side > 0 then 0.5 else 0))
+		loose(Build.rod(car, "Trace", base * V(side * 1.24, 4.05, -0.9), base * V(side * 1.14, 3.95, 0.7), 0.15, HIDE, leather))
+		loose(Build.rod(car, "Trace", base * V(side * 1.14, 3.95, 0.7), base * V(side * 1.02, 3.85, 4.1), 0.15, HIDE, leather))
+		loose(Build.ball(car, "Buckle", base * V(side * 1.16, 3.95, 0.7), 0.26, GOLD, Enum.Material.Metal))
+		for i = 0, 2 do
+			loose(Build.ball(car, "Bell", base * V(side * (1.1 - i * 0.12), 4.5 + i * 0.36, 0.7), 0.26, GOLD, Enum.Material.Metal))
+		end
+	end
+	-- The bar the two traces pull on.
+	loose(Build.rod(car, "Bar", base * V(-1.25, 3.85, 4.1), base * V(1.25, 3.85, 4.1), 0.2, OAK, Enum.Material.Wood))
+end
+
+-- Two bent runners: brass on wood, with a scroll at the front.
+local function runners(car: Model, base: CFrame, width: number, length: number, deck: number, scroll: number)
+	for _, side in { -1, 1 } do
+		local x = side * width / 2
+		local line = { V(x, 0.62, length / 2 + 0.5), V(x, 0.26, length / 2 - 0.5), V(x, 0.2, length / 2 - 1.6), V(x, 0.2, -length / 2 + 0.8) }
+		-- Up and over in a curl that tightens as it goes.
+		local at, r = V(x, 0.2, -length / 2 + 0.8), scroll
+		local turn = 0
+		for _ = 1, 11 do
+			turn += 0.36
+			at += V(0, math.sin(turn - 0.18), -math.cos(turn - 0.18)) * r * 0.36
+			r *= 0.92
+			table.insert(line, at)
+		end
+		for i = 1, #line - 1 do
+			loose(Build.rod(car, "Runner", base * line[i], base * line[i + 1], 0.3, GOLD, Enum.Material.Metal))
+			loose(Build.ball(car, "Runner", base * line[i + 1], 0.3, GOLD, Enum.Material.Metal))
+		end
+		loose(Build.part(car, "Sole", V(0.36, 0.3, length - 2.2), base * CFrame.new(x, 0.46, 0.2), OAK, Enum.Material.Wood))
+		for _, z in { -length * 0.3, 0, length * 0.32 } do
+			for _, lean in { -0.55, 0.55 } do
+				loose(Build.rod(car, "Strut", base * V(x, 0.4, z + lean), base * V(x * 0.8, deck, z), 0.2, GOLD, Enum.Material.Metal))
 			end
 		end
 	end
-	-- Harness and bells
-	local band = egg("Band", V(2.2, 2.62, 0.5), V(0, 4.1, -0.7), 0, RED)
-	band.Material = Enum.Material.Leather
-	rod("Strap", V(-1.08, 4.4, -0.7), V(-1.08, 4.2, 2.6), 0.16, RED, Enum.Material.Leather)
-	rod("Strap", V(1.08, 4.4, -0.7), V(1.08, 4.2, 2.6), 0.16, RED, Enum.Material.Leather)
-	for i = -2, 2 do
-		Build.ball(car, "Bell", base * V(i * 0.42, 3.15 + math.abs(i) * 0.25, -2.35 + math.abs(i) * 0.12), 0.32, GOLD, Enum.Material.Metal).CanCollide = false
-	end
-end
-
--- Two long curved runners under a car.
-local function runners(car: Model, base: CFrame, width: number, length: number, curl: number)
-	for _, side in { -1, 1 } do
-		local x = side * width / 2
-		local line = {
-			V(x, 0.8, length / 2 + 0.6), V(x, 0.2, length / 2 - 1), V(x, 0.2, -length / 2 + 0.5),
-			V(x, 0.7, -length / 2 - 1.2), V(x, 1.9, -length / 2 - 2.2), V(x, 3, -length / 2 - 1.9), V(x, 3 + curl, -length / 2 - 0.9),
-		}
-		for i = 1, #line - 1 do
-			Build.rod(car, "Runner", base * line[i], base * line[i + 1], 0.32, GOLD, Enum.Material.Metal).CanCollide = false
-			Build.ball(car, "Runner", base * line[i + 1], 0.32, GOLD, Enum.Material.Metal).CanCollide = false
-		end
-		for _, z in { -length * 0.32, 0, length * 0.32 } do
-			Build.rod(car, "Strut", base * V(x, 0.2, z), base * V(x * 0.86, 1.9, z), 0.22, GOLD, Enum.Material.Metal).CanCollide = false
-		end
+	for _, z in { -length * 0.3, 0, length * 0.32 } do
+		loose(Build.part(car, "Axle", V(width * 0.86, 0.32, 0.42), base * CFrame.new(0, deck - 0.1, z), OAK, Enum.Material.Wood))
 	end
 end
 
@@ -93,77 +93,137 @@ local function gift(car: Model, cf: CFrame, size: Vector3, paper: Color3, ribbon
 	Build.part(car, "Gift", size, cf, paper, Enum.Material.Fabric)
 	Build.part(car, "Ribbon", size * V(1.03, 1.03, 0.16), cf, ribbon, Enum.Material.Fabric)
 	Build.part(car, "Ribbon", size * V(0.16, 1.03, 1.03), cf, ribbon, Enum.Material.Fabric)
+	for _, side in { -1, 1 } do
+		Build.egg(car, "Bow", V(size.X * 0.42, size.X * 0.2, size.X * 0.24), cf * CFrame.new(side * size.X * 0.19, size.Y * 0.6, 0) * CFrame.Angles(0, 0, math.rad(side * 24)), ribbon, Enum.Material.Fabric)
+	end
 end
 
 local function bulbs(car: Model, base: CFrame, a: Vector3, b: Vector3, count: number)
 	for i = 0, count do
 		local t = i / count
 		local p = a:Lerp(b, t) - V(0, math.sin(t * math.pi * 3) ^ 2 * 0.35, 0)
-		local bulb = Build.ball(car, "Bulb", base * p, 0.26, Build.Flame, Enum.Material.Neon)
-		bulb.CanCollide = false
+		local bulb = loose(Build.ball(car, "Bulb", base * p, 0.24, Build.Flame, Enum.Material.Neon))
 		bulb.CastShadow = false
 	end
 end
 
-local function santaSleigh(car: Model, base: CFrame)
-	runners(car, base, 5.4, 9, 0.7)
-	local paint = Enum.Material.SmoothPlastic
-	Build.part(car, "Floor", V(5, 0.4, 9), base * CFrame.new(0, 2, 0), RED, paint)
-	for _, side in { -1, 1 } do
-		-- The side sweeps up toward the back, board by board.
-		for i = 0, 5 do
-			local z = -3.9 + i * 1.55
-			local tall = 1.5 + (i / 5) ^ 1.8 * 3
-			Build.part(car, "Side", V(0.3, tall, 1.6), base * CFrame.new(side * 2.55, 2.1 + tall / 2, z) * CFrame.Angles(0, 0, math.rad(-side * 5)), RED, paint)
-			Build.part(car, "Trim", V(0.42, 0.22, 1.7), base * CFrame.new(side * (2.55 + tall * 0.045), 2.15 + tall, z) * CFrame.Angles(math.rad(-i * 5), 0, 0), GOLD, Enum.Material.Metal)
+-- A small storm lantern. cf is where it hangs from.
+local function lantern(car: Model, cf: CFrame, range: number, brightness: number)
+	loose(Build.rod(car, "Ring", cf.Position, cf * V(0, -0.35, 0), 0.08, Build.Iron, Enum.Material.Metal))
+	loose(Build.egg(car, "Lid", V(0.72, 0.4, 0.72), cf * CFrame.new(0, -0.42, 0), Build.Iron, Enum.Material.Metal))
+	loose(Build.part(car, "Tray", V(0.66, 0.12, 0.66), cf * CFrame.new(0, -1.3, 0), Build.Iron, Enum.Material.Metal))
+	for _, x in { -0.26, 0.26 } do
+		for _, z in { -0.26, 0.26 } do
+			loose(Build.part(car, "Rib", V(0.07, 0.84, 0.07), cf * CFrame.new(x, -0.86, z), Build.Iron, Enum.Material.Metal))
 		end
 	end
-	Build.part(car, "Front", V(5.2, 2.2, 0.35), base * CFrame.new(0, 3, -4.7) * CFrame.Angles(math.rad(18), 0, 0), RED, paint)
-	Build.part(car, "Trim", V(5.4, 0.24, 0.5), base * CFrame.new(0, 4.1, -5), GOLD, Enum.Material.Metal)
-	Build.part(car, "Back", V(5.3, 4.8, 0.35), base * CFrame.new(0, 4.4, 4.5) * CFrame.Angles(math.rad(8), 0, 0), RED, paint)
-	Build.part(car, "Bench", V(4.6, 0.6, 2), base * CFrame.new(0, 3.2, -0.9), GREEN, Enum.Material.Fabric)
-	Build.part(car, "Rest", V(4.6, 2.2, 0.5), base * CFrame.new(0, 4.5, 0.3) * CFrame.Angles(math.rad(8), 0, 0), GREEN, Enum.Material.Fabric)
-	-- Santa's sack fills the back.
-	Build.egg(car, "Sack", V(4, 4.2, 3.2), base * CFrame.new(0, 4.3, 2.4), Color3.fromRGB(96, 70, 52), Enum.Material.Fabric)
-	gift(car, base * CFrame.new(-0.9, 6.3, 2.2) * CFrame.Angles(0.2, 0.5, 0.1), V(1.3, 1.1, 1.3), GREEN, GOLD)
-	gift(car, base * CFrame.new(0.8, 6.4, 2.6) * CFrame.Angles(-0.1, 0.9, 0.2), V(1.1, 1.4, 1.1), RED, Color3.fromRGB(176, 170, 156))
+	local flame = loose(Build.egg(car, "Lamp", V(0.26, 0.5, 0.26), cf * CFrame.new(0, -0.9, 0), Build.Flame, Enum.Material.Neon))
+	flame.CastShadow = false
+	Build.glow(flame, range, brightness, Build.Warm)
+end
+
+local function santaSleigh(car: Model, base: CFrame)
+	runners(car, base, 5.2, 9.4, 1.9, 1.5)
+	-- What people stand on when they climb in. The painted body is only looked at.
+	local floor = Build.part(car, "Floor", V(4.6, 0.4, 7.4), base * CFrame.new(0, 2.1, -0.2), OAK, Enum.Material.Wood)
+	floor.CastShadow = false
+	local body = (Parts:FindFirstChild("Santa") :: MeshPart):Clone()
+	body.Name = "Body"
+	body.Size = V(6.5, 6.8, 11)
+	body.CFrame = base * CFrame.new(0, 3.75, 0)
+	body.Parent = car
+	-- Santa's sack fills the bench behind the riders, tied with rope, with presents pushing out of it.
+	local sack = Color3.fromRGB(108, 80, 58)
+	local cloth = Enum.Material.Fabric
+	Build.egg(car, "Sack", V(4.1, 3.3, 3), base * CFrame.new(0, 5.4, 1.5), sack, cloth)
+	Build.egg(car, "Sack", V(2.9, 2.6, 2.4), base * CFrame.new(-0.5, 6.7, 1.7) * CFrame.Angles(0.1, 0, 0.25), sack, cloth)
+	Build.egg(car, "Rope", V(1.5, 0.34, 1.4), base * CFrame.new(-0.82, 7.75, 1.8) * CFrame.Angles(0.1, 0, 0.25), GOLD, cloth)
+	for i = 1, 6 do
+		Build.egg(car, "Frill", V(0.5, 1.1, 0.8), base * CFrame.new(-0.9, 8, 1.8) * CFrame.Angles(0, i / 6 * math.pi * 2, 0) * CFrame.new(0, 0.1, -0.4) * CFrame.Angles(-0.5, 0, 0), sack, cloth)
+	end
+	gift(car, base * CFrame.new(1.5, 6.9, 1.6) * CFrame.Angles(0.15, 0.5, -0.2), V(1.2, 1.1, 1.2), GREEN, GOLD)
+	gift(car, base * CFrame.new(-1.75, 5.2, 0.5) * CFrame.Angles(-0.1, 0.4, 0.1), V(1, 1, 1), IVORY, RED)
 	for _, x in { -1.15, 1.15 } do
-		Build.seat(car, "SleighSeat", base * CFrame.new(x, 3.6, -0.9), V(2, 0.2, 1.8))
+		Build.seat(car, "SleighSeat", base * CFrame.new(x, 4.45, -1.5), V(2, 0.2, 1.8))
 	end
 	for _, side in { -1, 1 } do
-		local lamp = Build.part(car, "Lamp", V(0.55, 0.9, 0.55), base * CFrame.new(side * 2.7, 4.9, -4.9), Build.Flame, Enum.Material.Neon)
-		lamp.CanCollide = false
-		Build.glow(lamp, 18, 0.5, Build.Warm)
+		local top = base * V(side * 2.55, 6.4, -5.9)
+		loose(Build.rod(car, "Hook", base * V(side * 2.3, 5.5, -5), base * V(side * 2.5, 6.4, -5.4), 0.12, Build.Iron, Enum.Material.Metal))
+		loose(Build.rod(car, "Hook", base * V(side * 2.5, 6.4, -5.4), top, 0.12, Build.Iron, Enum.Material.Metal))
+		lantern(car, base.Rotation + top, 18, 0.5)
 	end
 end
 
-local function cart(car: Model, base: CFrame, color: Color3)
-	runners(car, base, 5.6, 10, 0)
-	Build.part(car, "Floor", V(5.6, 0.4, 10.4), base * CFrame.new(0, 2, 0), Build.Wood, Enum.Material.WoodPlanks)
+-- An open farm sledge, board by board.
+local function cart(car: Model, base: CFrame, color: Color3, seed: number)
+	local random = Random.new(seed)
+	local wood = Enum.Material.Wood
+	local function board(name: string, size: Vector3, cf: CFrame, paint: Color3): Part
+		return Build.part(car, name, size, cf, paint:Lerp(Color3.fromRGB(40, 28, 22), random:NextNumber(0, 0.28)), wood)
+	end
+	runners(car, base, 5.4, 10, 1.7, 1.15)
+	for i = -3, 3 do
+		board("Floor", V(0.77, 0.26, 10.4), base * CFrame.new(i * 0.8, 2.05 + random:NextNumber(-0.015, 0.015), 0), OAK)
+	end
 	for _, side in { -1, 1 } do
+		-- The sides lean out a little.
+		local wall = base * CFrame.new(side * 2.78, 2.15, 0) * CFrame.Angles(0, 0, math.rad(-side * 7))
+		for i = 0, 2 do
+			board("Side", V(0.18, 0.66, 10.5), wall * CFrame.new(0, 0.38 + i * 0.7, 0), color)
+		end
+		Build.rod(car, "Rail", wall * V(0, 2.3, -5.35), wall * V(0, 2.3, 5.35), 0.32, OAK, wood)
+		for _, z in { -5, -1.7, 1.7, 5 } do
+			loose(Build.part(car, "Strap", V(0.26, 2.2, 0.26), wall * CFrame.new(0, 1.1, z), Build.Iron, Enum.Material.Metal))
+			for _, y in { 0.38, 1.08, 1.78 } do
+				loose(Build.ball(car, "Bolt", wall * V(side * 0.13, y, z), 0.15, GOLD, Enum.Material.Metal))
+			end
+		end
+		bulbs(car, wall, V(side * 0.24, 2.25, -5.1), V(side * 0.24, 2.25, 5.1), 11)
+	end
+	for _, z in { -5.2, 5.2 } do
+		for i = 0, 2 do
+			board("End", V(5.6 + i * 0.16, 0.66, 0.18), base * CFrame.new(0, 2.53 + i * 0.7, z), color)
+		end
+		-- An arched top board.
+		Build.egg(car, "Crest", V(5.3, 1.5, 0.2), base * CFrame.new(0, 4.25, z), color, wood)
+	end
+	for row, z in { -2.6, 1.6 } do
+		local cushion = if color == RED then GREEN else RED
+		board("Bench", V(5.1, 0.2, 1.75), base * CFrame.new(0, 3.02, z), OAK)
+		for _, x in { -2, 2 } do
+			board("Leg", V(0.22, 0.85, 1.5), base * CFrame.new(x, 2.55, z), OAK)
+		end
+		local back = base * CFrame.new(0, 3.1, z + 0.98) * CFrame.Angles(math.rad(9), 0, 0)
 		for i = 0, 1 do
-			Build.part(car, "Rail", V(0.26, 0.7, 10.4), base * CFrame.new(side * 2.75, 2.75 + i * 0.95, 0), if i == 0 then Build.Wood else color, Enum.Material.WoodPlanks)
+			board("Rest", V(5.1, 0.74, 0.16), back * CFrame.new(0, 0.5 + i * 0.8, 0.14), OAK)
 		end
-		for _, z in { -5, 0, 5 } do
-			Build.part(car, "Post", V(0.36, 2.6, 0.36), base * CFrame.new(side * 2.75, 3.2, z), Build.Iron, Enum.Material.Metal)
+		-- One long stuffed cushion to sit on and one to lean on, with rounded edges.
+		local cloth = Enum.Material.Fabric
+		Build.part(car, "Cushion", V(4.9, 0.3, 1.4), base * CFrame.new(0, 3.26, z), cushion, cloth)
+		Build.part(car, "Cushion", V(4.9, 1.1, 0.26), back * CFrame.new(0, 0.95, -0.06), cushion, cloth)
+		for _, edge in { -1, 1 } do
+			Build.rod(car, "Cushion", base * V(-2.45, 3.26, z + edge * 0.7), base * V(2.45, 3.26, z + edge * 0.7), 0.3, cushion, cloth)
+			Build.rod(car, "Cushion", back * V(-2.45, 0.95 + edge * 0.55, -0.06), back * V(2.45, 0.95 + edge * 0.55, -0.06), 0.26, cushion, cloth)
 		end
-		bulbs(car, base, V(side * 2.98, 4.35, -5), V(side * 2.98, 4.35, 5), 9)
-	end
-	for _, z in { -5.1, 5.1 } do
-		Build.part(car, "End", V(5.5, 1.7, 0.26), base * CFrame.new(0, 3.1, z), color, Enum.Material.WoodPlanks)
-	end
-	for _, z in { -2.6, 1.6 } do
-		Build.part(car, "Bench", V(4.9, 0.45, 1.7), base * CFrame.new(0, 3.1, z), Build.Wood, Enum.Material.WoodPlanks)
-		Build.part(car, "Rest", V(4.9, 1.6, 0.3), base * CFrame.new(0, 4.2, z + 0.95) * CFrame.Angles(math.rad(8), 0, 0), color, Enum.Material.Fabric)
+		for i = -2, 2 do
+			loose(Build.ball(car, "Button", back * V(i * 0.95, 0.95, -0.19), 0.13, GOLD, Enum.Material.Metal))
+		end
 		for _, x in { -1.25, 1.25 } do
 			Build.seat(car, "SleighSeat", base * CFrame.new(x, 3.42, z), V(2.1, 0.2, 1.6))
 		end
+		-- A wool blanket thrown over one end of the back.
+		local x = if row == 1 then 1.6 else -1.5
+		for i = 0, 4 do
+			local stripe = if i % 2 == 0 then IVORY else color
+			loose(Build.part(car, "Blanket", V(0.3, 1.15, 0.07), back * CFrame.new(x + (i - 2) * 0.3, 1.25, 0.28), stripe, Enum.Material.Fabric))
+			loose(Build.part(car, "Blanket", V(0.3, 0.07, 0.42), back * CFrame.new(x + (i - 2) * 0.3, 1.8, 0.1), stripe, Enum.Material.Fabric))
+		end
 	end
-	gift(car, base * CFrame.new(-1.3, 2.9, 4) * CFrame.Angles(0, 0.3, 0), V(1.5, 1.3, 1.3), RED, GOLD)
-	gift(car, base * CFrame.new(0.9, 2.8, 4.1) * CFrame.Angles(0, -0.2, 0), V(1.2, 1.1, 1.2), GREEN, Color3.fromRGB(176, 170, 156))
-	local lamp = Build.part(car, "Lamp", V(0.5, 0.8, 0.5), base * CFrame.new(0, 4.5, -5.1), Build.Flame, Enum.Material.Neon)
-	lamp.CanCollide = false
-	Build.glow(lamp, 16, 0.45, Build.Warm)
+	gift(car, base * CFrame.new(-1.3, 2.85, 4) * CFrame.Angles(0, 0.3, 0), V(1.5, 1.3, 1.3), RED, GOLD)
+	gift(car, base * CFrame.new(0.9, 2.75, 4.1) * CFrame.Angles(0, -0.2, 0), V(1.2, 1.1, 1.2), GREEN, IVORY)
+	loose(Build.rod(car, "Hook", base * V(0, 4.6, -5.25), base * V(0, 6.2, -5.4), 0.14, Build.Iron, Enum.Material.Metal))
+	loose(Build.rod(car, "Hook", base * V(0, 6.2, -5.4), base * V(0, 6.2, -6), 0.12, Build.Iron, Enum.Material.Metal))
+	lantern(car, base * CFrame.new(0, 6.2, -5.95), 16, 0.45)
 end
 
 function SleighModel.build(parent: Instance, dock: CFrame): Folder
@@ -183,7 +243,7 @@ function SleighModel.build(parent: Instance, dock: CFrame): Folder
 		elseif index == 4 then
 			santaSleigh(car, base)
 		else
-			cart(car, base, if index % 2 == 1 then GREEN else RED)
+			cart(car, base, if index % 2 == 1 then GREEN else RED, index)
 			local ask = Instance.new("ProximityPrompt")
 			ask.Name = "HopIn"
 			ask.ActionText = "Hop in"
@@ -198,7 +258,7 @@ function SleighModel.build(parent: Instance, dock: CFrame): Folder
 		end
 		-- One dark line runs from the front pair to the last cart.
 		local front, back = Instance.new("Attachment"), Instance.new("Attachment")
-		front.Position, back.Position = V(0, if index < 4 then 4 else 2.2, if index < 4 then -3 else -5), V(0, if index < 4 then 4 else 2.2, if index < 4 then 3 else 5)
+		front.Position, back.Position = V(0, if index < 4 then 3.85 else 2, if index < 4 then -3 else -5), V(0, if index < 4 then 3.85 else 2, if index < 4 then 4.1 else 5)
 		front.Parent, back.Parent = core, core
 		if hitch then
 			local line = Instance.new("Beam")
@@ -228,14 +288,10 @@ function SleighModel.build(parent: Instance, dock: CFrame): Folder
 			snow.Parent = tail
 		end
 	end
-	-- Lacquer and brass pick up the sky and the lights overhead.
+	-- Brass picks up the sky and the lights overhead.
 	for _, item in sleigh:GetDescendants() do
-		if item:IsA("BasePart") then
-			if item.Material == Enum.Material.Metal and item.Color == GOLD then
-				item.Reflectance = 0.22
-			elseif item.Color == RED and item.Material == Enum.Material.SmoothPlastic then
-				item.Reflectance = 0.1
-			end
+		if item:IsA("BasePart") and item.Material == Enum.Material.Metal and item.Color == GOLD then
+			item.Reflectance = 0.22
 		end
 	end
 	sleigh.Parent = parent

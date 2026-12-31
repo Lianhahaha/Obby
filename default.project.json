@@ -203,6 +203,9 @@
 		"ServerStorage": {
 			"Nature": {
 				"$path": "assets/Nature.rbxm"
+			},
+			"SleighParts": {
+				"$path": "assets/Sleigh.rbxm"
 			}
 		},
 		"MaterialService": {

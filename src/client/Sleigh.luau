@@ -88,7 +88,8 @@ function Sleigh.run()
 		for i, piece in pieces do
 			local base = cars[piece.car]
 			if piece.car < 4 then
-				base *= CFrame.new(0, math.abs(math.sin(gallop + piece.car)) * moving * 0.5, 0)
+				-- A leap lifts the chest first, then the haunches.
+				base *= CFrame.new(0, math.abs(math.sin(gallop + piece.car)) * moving * 0.5, 0) * CFrame.Angles(math.sin(gallop + piece.car + 0.9) * moving * 0.07, 0, 0)
 			end
 			if piece.hip then
 				local swing = math.sin(gallop + piece.stride + piece.car) * amount
