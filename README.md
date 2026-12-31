@@ -55,6 +55,9 @@ whole books that are centuries old: the Eddas, the Odyssey, the Tao Te Ching, Ae
 the Analects and The Art of War. Take one, carry it wherever you like under the crown, and read it page by page. It keeps
 your place. Carried out of the shade of the tree, a book flies home.
 
+Deep leather chairs stand round the middle, a carpet runs up the stair, and over the candles the planets turn under a window
+of coloured glass.
+
 ## The old gate
 
 A stone arch with runes cut into it stands at the end of a side path. Walk through the violet light to reach
@@ -66,6 +69,8 @@ the only obstacle course in the game, "The Way Out". The gate on its last deck b
 stays below 26 frames a second for nine seconds steps down by itself. The lower levels leave out what cannot be seen from
 where you stand: small things far away, every second flower and cloud of leaves in the distance, trees deep in the forest,
 the shadows of small things. Only the land around a player is sent to their device (streaming, set in `default.project.json`).
+Solid wood shuts the library in, so from inside the land is not drawn, and from outside the library is not. Bridges nobody
+stands on take turns to swing, and trees move less when a device is late.
 `src/server/Near.luau` asks for the ground at the other end before anybody is carried there.
 
 To try a level out while playing, set the attribute `EaseWish` on Workspace to 1, 2 or 3.

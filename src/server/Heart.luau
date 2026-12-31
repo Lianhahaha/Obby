@@ -15,6 +15,8 @@ local part, rod, ball, egg, group = Build.part, Build.rod, Build.ball, Build.egg
 local wood, planks, metal, cloth, leather = Enum.Material.Wood, Enum.Material.WoodPlanks, Enum.Material.Metal, Enum.Material.Fabric, Enum.Material.Leather
 local WALNUT, DARK, OAK, PALE = C(88, 66, 52), C(58, 44, 36), C(128, 98, 72), C(158, 130, 100)
 local BRASS, PAGE = C(176, 136, 74), C(226, 212, 180)
+local WINE, MOSS, PARCHMENT = C(74, 22, 26), C(44, 66, 54), C(158, 132, 92)
+local carpet, smooth, glass = Enum.Material.Carpet, Enum.Material.SmoothPlastic, Enum.Material.Glass
 local TAU = math.pi * 2
 local STEP = TAU / 30 -- one bay of shelves
 local STAIR_FROM, STAIR_LONG = math.rad(96), math.rad(84) -- counted from the door
@@ -78,8 +80,9 @@ local function bay(m: Instance, cf: CFrame, w: number, tall: number, random: Ran
 			elseif kind < 0.95 and last - x > 0.9 then
 				for i = 0, 2 do
 					local at = cf * V(x + 0.25 + (i % 2) * 0.36, y + 0.4 + (i // 2) * 0.34, 0)
-					small(rod(m, "Scroll", at + cf.LookVector * 0.62, at - cf.LookVector * 0.6, 0.34, PAGE, Enum.Material.SmoothPlastic))
+					small(rod(m, "Scroll", at + cf.LookVector * 0.62, at - cf.LookVector * 0.6, 0.34, PARCHMENT, Enum.Material.Leather))
 				end
+				small(part(m, "Ribbon", V(0.8, 0.09, 0.1), cf * CFrame.new(x + 0.43, y + 0.5, -0.32), WINE, cloth))
 				x += 0.95
 			else
 				small(ball(m, "Orb", cf * V(x + 0.45, y + 0.62, -0.1), 0.78, ({ C(74, 104, 112), C(150, 92, 60), C(120, 128, 92) })[random:NextInteger(1, 3)], Enum.Material.CeramicTiles))
@@ -88,15 +91,24 @@ local function bay(m: Instance, cf: CFrame, w: number, tall: number, random: Ran
 		end
 	end
 	small(part(m, "Crown", V(w + 0.1, 0.34, 1.7), cf * CFrame.new(0, tall + 0.1, 0), WALNUT, wood))
+	-- A carved board bows over the top row, with a small brass plate on it.
+	for _, s in { -1, 1 } do
+		local corner = small(Instance.new("WedgePart") :: any)
+		corner.Name, corner.Anchored, corner.Color, corner.Material = "Arch", true, WALNUT, wood
+		corner.Size = V(0.16, 0.62, w * 0.36)
+		corner.CFrame = cf * CFrame.new(s * (w / 2 - w * 0.18 - 0.1), tall - 0.36, -0.62) * CFrame.Angles(0, s * math.rad(90), 0) * CFrame.Angles(0, 0, math.pi)
+		corner.Parent = m
+	end
+	small(part(m, "Number", V(0.72, 0.26, 0.05), cf * CFrame.new(0, tall + 0.1, -0.87), BRASS, metal))
 end
 
 -- A book lying open. Its spine runs along Z.
 local function openBook(m: Instance, cf: CFrame, k: number, color: Color3)
 	small(part(m, "Cover", V(2.1, 0.08, 1.5) * k, cf, color, leather))
 	for _, s in { -1, 1 } do
-		small(part(m, "Pages", V(0.98, 0.16, 1.38) * k, cf * CFrame.new(s * 0.49 * k, 0.1 * k, 0) * CFrame.Angles(0, 0, s * 0.09), PAGE, Enum.Material.SmoothPlastic))
+		small(part(m, "Pages", V(0.98, 0.16, 1.38) * k, cf * CFrame.new(s * 0.49 * k, 0.1 * k, 0) * CFrame.Angles(0, 0, s * 0.09), C(176, 156, 120), Enum.Material.SmoothPlastic))
 		for i = -2, 2 do
-			small(part(m, "Ink", V(0.72, 0.01, 0.05) * k, cf * CFrame.new(s * 0.5 * k, 0.19 * k + 0.01, i * 0.22 * k) * CFrame.Angles(0, 0, s * 0.09), C(110, 92, 74), Enum.Material.SmoothPlastic))
+			small(part(m, "Ink", V(0.72, 0.01, 0.05) * k, cf * CFrame.new(s * 0.5 * k, 0.19 * k + 0.01, i * 0.22 * k) * CFrame.Angles(0, 0, s * 0.09), C(74, 56, 42), Enum.Material.SmoothPlastic))
 		end
 	end
 	small(part(m, "Ribbon", V(0.08, 0.02, 1.8) * k, cf * CFrame.new(0, 0.2 * k, -0.2 * k), C(140, 44, 40), cloth))
@@ -106,7 +118,7 @@ local function stand(m: Instance, cf: CFrame, book: Books.Book)
 	local s = group(m, "Stand")
 	rod(s, "Post", cf * V(0, 0, 0), cf * V(0, 3, 0), 0.55, WALNUT, wood)
 	small(rod(s, "Foot", cf * V(0, 0, 0), cf * V(0, 0.3, 0), 2, WALNUT, wood))
-	local desk = cf * CFrame.new(0, 3.35, 0) * CFrame.Angles(math.rad(26), 0, 0) -- faces -Z, where people come from
+	local desk = cf * CFrame.new(0, 3.35, 0) * CFrame.Angles(math.rad(-26), 0, 0) -- faces -Z, where people come from
 	part(s, "Desk", V(2.7, 0.18, 2), desk, OAK, wood)
 	small(part(s, "Ledge", V(2.7, 0.3, 0.14), desk * CFrame.new(0, 0.16, -1), WALNUT, wood))
 	local color = C(book.color[1], book.color[2], book.color[3])
@@ -236,6 +248,23 @@ function Heart.build(parent: Instance, base: Vector3, bark: Bark)
 		local long = if i % 2 == 0 then 7.2 else 5.6
 		small(part(room, "Board", V(1.75, 0.08, long), spot(a, 8 + long / 2 - 0.4, h.low + 0.01 + (i % 2) * 0.012), if i % 2 == 0 then OAK else C(108, 82, 62), wood))
 	end
+	-- Brass runs round the star, and a dark carpet round that, along the shelves and the stands.
+	local function hoop(r: number, wide: number, high: number, y: number, count: number, color: Color3, material: Enum.Material, skip: ((number) -> boolean)?)
+		for i = 0, count - 1 do
+			local a = (i + 0.5) / count * TAU
+			if not skip or not skip(a) then
+				small(part(room, "Inlay", V(TAU * (r + wide / 2) / count + 0.03, high, wide), spot(a, r, y), color, material))
+			end
+		end
+	end
+	hoop(8.5, 0.16, 0.05, h.low + 0.07, 40, BRASS, metal)
+	hoop(10.6, 2.5, 0.05, h.low + 0.075, 40, WINE, carpet)
+	hoop(9.42, 0.12, 0.05, h.low + 0.085, 40, C(176, 134, 78), carpet)
+	hoop(11.78, 0.12, 0.05, h.low + 0.085, 40, C(176, 134, 78), carpet)
+	small(part(room, "Runner", V(4.4, 0.06, 7.6), frame * CFrame.new(0, h.low + 0.09, -14.6), WINE, carpet))
+	for _, s in { -1, 1 } do
+		small(part(room, "Runner", V(0.14, 0.06, 7.6), frame * CFrame.new(s * 2, h.low + 0.1, -14.6), C(176, 134, 78), carpet))
+	end
 	-- The wall behind the shelves, on both floors, and the ceiling.
 	for k = 0, 29 do
 		local a = k * STEP
@@ -244,7 +273,7 @@ function Heart.build(parent: Instance, base: Vector3, bark: Bark)
 		end
 		part(room, "Panel", V(3.1, h.high - h.gallery + 0.8, 0.6), spot(a, h.upper + 0.3, (h.gallery + h.high) / 2), DARK, planks)
 	end
-	rod(room, "Ceiling", base + V(0, h.high, 0), base + V(0, h.high + 2, 0), h.upper * 2 + 4, C(44, 36, 34), wood)
+	rod(room, "Ceiling", base + V(0, h.high, 0), base + V(0, h.high + 2, 0), h.upper * 2 + 4, C(92, 70, 56), planks)
 
 	-- Shelves. The stair stands in front of some, so those hold books only under it.
 	for k = 0, 29 do
@@ -310,6 +339,17 @@ function Heart.build(parent: Instance, base: Vector3, bark: Bark)
 		end
 	end
 	rail(side)
+	for i = 0, steps - 1 do -- a carpet up the middle of the steps, held by brass rods
+		local a = STAIR_FROM + (i + 0.5) / steps * STAIR_LONG
+		local y = h.low + rise * (i + 1)
+		small(part(room, "Runner", V(STAIR_LONG * 12.1 / steps + 0.1, 0.05, 2), spot(a, 12.1, y + 0.025), WINE, carpet))
+		local edge = spot(a - STAIR_LONG / steps / 2, 12.1, y + 0.06)
+		small(rod(room, "Rod", edge * V(0, 0, -1.1), edge * V(0, 0, 1.1), 0.09, BRASS, metal))
+	end
+	hoop(11.3, 1.7, 0.05, h.gallery + 0.03, 40, MOSS, carpet, open)
+	hoop(10.5, 0.1, 0.05, h.gallery + 0.04, 40, C(176, 134, 78), carpet, open)
+	hoop(12.1, 0.1, 0.05, h.gallery + 0.04, 40, C(176, 134, 78), carpet, open)
+	hoop(h.open - 0.02, 0.1, 0.14, h.gallery - 0.2, 40, BRASS, metal) -- a brass line round the opening
 
 	-- Eight stands, four on each side of the way in.
 	local bays = { 3, -3, 5, -5, 7, -7, -9, -11 }
@@ -335,7 +375,26 @@ function Heart.build(parent: Instance, base: Vector3, bark: Bark)
 	Rooms.mug(room, mid * V(-0.2, 2.63, -1.5), C(74, 104, 112))
 	for i = 0, 3 do
 		local a = i * math.pi / 2 + math.pi / 4
-		Rooms.sofa(room, spot(a, 6.1, h.low), 2.4, if i % 2 == 0 then C(108, 62, 42) else C(66, 84, 66), if i % 2 == 0 then C(190, 150, 90) else C(142, 68, 44))
+		local chair = group(room, "Chair")
+		Rooms.sofa(chair, spot(a, 6.1, h.low), 2.4, if i % 2 == 0 then C(104, 54, 36) else C(48, 72, 56), if i % 2 == 0 then C(178, 140, 84) else C(142, 68, 44))
+		for _, p in chair:GetChildren() do
+			if p.Name == "Sofa" and p:IsA("BasePart") then
+				p.Material = leather
+			end
+		end
+		-- Brass nails along the front of both arms.
+		for _, s in { -1, 1 } do
+			for k = 0, 3 do
+				small(ball(chair, "Nail", spot(a, 6.1, h.low) * V(s * 1.3, 0.75 + k * 0.34, -1.31), 0.09, BRASS, metal))
+			end
+		end
+	end
+	-- An inkwell with a quill, and books somebody means to finish.
+	small(rod(room, "Ink", mid * V(-1.2, 2.63, -0.9), mid * V(-1.2, 2.95, -0.9), 0.34, C(38, 44, 62), glass))
+	small(egg(room, "Quill", V(0.04, 1.15, 0.24), mid * CFrame.new(-0.98, 3.42, -0.8) * CFrame.Angles(0.25, 0.6, -0.5), C(150, 134, 112), cloth))
+	small(rod(room, "Quill", mid * V(-1.22, 2.8, -0.9), mid * V(-0.98, 3.4, -0.8), 0.03, PARCHMENT, smooth))
+	for i = 0, 2 do
+		small(part(room, "Tome", V(1 - i * 0.08, 0.24, 0.74), mid * CFrame.new(1.35, 2.75 + i * 0.24, -1.45 + i * 0.03) * CFrame.Angles(0, 0.4 + i * 0.35, 0), COVERS[i * 3 + 1], leather))
 	end
 	-- A globe where the way round ends, a ladder on the shelves, piles of books that found no place.
 	local globe = spot(-13 * STEP, 12.4, h.low)
@@ -365,6 +424,46 @@ function Heart.build(parent: Instance, base: Vector3, bark: Bark)
 		Build.seat(room, "Sit", at * CFrame.new(0, 0.3, 0), V(1.7, 0.2, 1.7))
 	end
 
+	for _, a in { math.rad(184), math.rad(248), math.rad(312), math.rad(36) } do
+		Rooms.plant(room, spot(a, 12.2, h.gallery), "Fern", 3, C(124, 84, 64))
+	end
+	Rooms.plant(room, spot(-14.7 * STEP, 12.9, h.low), "Fern", 3.2, C(124, 84, 64))
+	-- Glass flames between the shelves. They glow by themselves: the light comes from the lanterns.
+	for k = 1, 29, 2 do
+		for _, floor in { { h.r - 1.7, h.low + 7.9 }, { h.upper - 1.6, h.gallery + 6.2 } } do
+			local a = (k + 0.5) * STEP
+			if off(a) > STEP * 1.9 and not (floor[2] < h.gallery and open(a)) then
+				local at = spot(a, floor[1], floor[2])
+				small(part(room, "Sconce", V(0.3, 0.9, 0.1), at * CFrame.new(0, -0.1, 0.06), BRASS, metal))
+				small(rod(room, "Sconce", at * V(0, -0.3, 0), at * V(0, -0.2, -0.5), 0.1, BRASS, metal))
+				small(rod(room, "Sconce", at * V(0, -0.22, -0.5), at * V(0, -0.12, -0.5), 0.36, BRASS, metal))
+				small(egg(room, "Flame", V(0.16, 0.38, 0.16), at * CFrame.new(0, 0.12, -0.5), Build.Flame, Enum.Material.Neon))
+			end
+		end
+	end
+
+	-- A round window of coloured glass in the ceiling: a flower with twelve petals round a sun, in a ring of brass.
+	local TEAL, AMBER, ROSE, LEAF = C(36, 76, 86), C(130, 78, 32), C(98, 34, 40), C(50, 74, 40) -- dark, because it glows
+	local roof = h.high - 0.12
+	local function pane(a: number, r: number, long: number, wide: number, color: Color3, lift: number)
+		local p = small(egg(room, "Glass", V(wide, 0.1, long), spot(a, r, roof - lift), color, Enum.Material.Neon))
+		p.Transparency = 0.25
+	end
+	small(rod(room, "Night", base + V(0, roof - 0.02, 0), base + V(0, roof + 0.1, 0), 15.4, C(22, 28, 36), smooth))
+	for i = 0, 11 do
+		local a = i / 12 * TAU
+		pane(a, 5.1, 3.9, 1.5, if i % 2 == 0 then TEAL else ROSE, 0.05)
+		pane(a + TAU / 24, 6.6, 1.3, 1.1, LEAF, 0.07)
+		pane(a + TAU / 24, 2.7, 2, 0.9, AMBER, 0.09)
+		small(part(room, "Lead", V(0.1, 0.14, 6), spot(a + TAU / 24, 4.6, roof - 0.1), BRASS, metal))
+	end
+	pane(0, 0, 2.6, 2.6, C(118, 70, 26), 0.12)
+	hoop(7.7, 0.4, 0.4, roof - 0.1, 36, BRASS, metal)
+	hoop(1.75, 0.14, 0.2, roof - 0.14, 18, BRASS, metal)
+	local sky = small(ball(room, "Glow", base + V(0, roof - 2.5, 0), 0.3, TEAL, Enum.Material.Neon))
+	sky.Transparency = 1
+	Build.glow(sky, 20, 0.3, C(176, 206, 214)) -- cooler than the lamps, so the wood gets its own colour back
+
 	-- Ribs like roots run up to the middle of the ceiling, and a wheel of candles hangs from it.
 	for i = 0, 9 do
 		local a = i / 10 * TAU
@@ -389,6 +488,26 @@ function Heart.build(parent: Instance, base: Vector3, bark: Bark)
 		small(rod(room, "Candle", p, p + V(0, 0.9, 0), 0.32, C(232, 220, 194), Enum.Material.SmoothPlastic))
 		small(egg(room, "Wick", V(0.18, 0.46, 0.18), CFrame.new(p + V(0, 1.2, 0)), Build.Flame, Enum.Material.Neon))
 	end
+	-- Over the candles the planets go round (Reader.luau turns them).
+	local orrery = group(room, "Orrery")
+	local sun = hub + V(0, 3.6, 0)
+	orrery.WorldPivot = CFrame.new(sun)
+	small(ball(orrery, "Sun", sun, 0.9, C(214, 96, 36), Enum.Material.Neon))
+	for i, planet in { { 1.3, 0.3, C(150, 130, 112) }, { 1.95, 0.42, C(196, 150, 92) }, { 2.6, 0.46, C(74, 118, 132) }, { 3.25, 0.36, C(158, 78, 52) }, { 4.2, 0.85, C(188, 150, 112) } } do
+		local r = planet[1] :: number
+		local arm = group(orrery, "Arm")
+		arm:SetAttribute("Speed", 0.5 / i ^ 0.8)
+		arm:SetAttribute("Tilt", (i % 3 - 1) * 0.12)
+		small(rod(arm, "Rod", sun - V(0, 0.1 * i, 0), sun + V(r, -0.1 * i, 0), 0.06, BRASS, metal))
+		small(rod(arm, "Pin", sun + V(r, -0.1 * i, 0), sun + V(r, 0, 0), 0.05, BRASS, metal))
+		small(ball(arm, "Planet", sun + V(r, 0, 0), planet[2] :: number, planet[3] :: Color3, smooth))
+		if i == 5 then
+			local band = small(rod(arm, "Band", sun + V(r, -0.02, 0), sun + V(r, 0.02, 0), 1.5, BRASS, metal))
+			band.Transparency = 0.2
+		end
+	end
+	orrery.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	CollectionService:AddTag(orrery, "Orrery")
 	local heart = small(ball(room, "Glow", hub - V(0, 1.6, 0), 0.3, Build.Flame, Enum.Material.Neon))
 	heart.Transparency = 1
 	Build.glow(heart, 34, 0.42, C(255, 204, 150))

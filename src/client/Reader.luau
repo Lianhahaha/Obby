@@ -63,8 +63,48 @@ local function doors()
 	end)
 end
 
+-- The planets over the candles of the library. Only whoever is in there needs them to move.
+local function planets()
+	local Ease = require(script.Parent.Ease)
+	type Arm = { speed: number, tilt: number, parts: { BasePart }, rest: { CFrame } }
+	local sun, arms = CFrame.identity, {} :: { Arm }
+	Ease.each("Orrery", function(m: Model)
+		sun, arms = m:GetPivot(), {}
+		for _, arm in m:GetChildren() do
+			if arm:IsA("Model") then
+				local a: Arm = { speed = arm:GetAttribute("Speed") :: number, tilt = arm:GetAttribute("Tilt") :: number, parts = {}, rest = {} }
+				for _, p in arm:GetChildren() do
+					table.insert(a.parts, p :: BasePart)
+					table.insert(a.rest, (sun:ToObjectSpace((p :: BasePart).CFrame)))
+				end
+				table.insert(arms, a)
+			end
+		end
+	end, function()
+		arms = {}
+	end)
+	local parts: { BasePart }, frames: { CFrame } = {}, {}
+	RunService.RenderStepped:Connect(function()
+		if not Ease.Indoors then
+			return
+		end
+		table.clear(parts)
+		table.clear(frames)
+		local now = workspace:GetServerTimeNow() % 7200
+		for i, a in arms do
+			local turn = sun * CFrame.Angles(a.tilt, 0, 0) * CFrame.Angles(0, now * a.speed + i * 1.9, 0)
+			for k, p in a.parts do
+				table.insert(parts, p)
+				table.insert(frames, turn * a.rest[k])
+			end
+		end
+		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end)
+end
+
 function Reader.run()
 	doors()
+	planets()
 	local read = ReplicatedStorage:WaitForChild("ReadBook") :: RemoteFunction
 	local mark = ReplicatedStorage:WaitForChild("MarkPage") :: RemoteEvent
 	local gui = Instance.new("ScreenGui")

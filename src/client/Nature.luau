@@ -154,7 +154,7 @@ end
 local parts: { BasePart } = {}
 local frames: { CFrame } = {}
 local MOST = 420 -- pieces moved in one frame, set again every frame
-local FAR = 190
+local FAR, OUTSIDE, LIBRARY = 190, 190, 26
 
 local function swing(tree: Tree, dt: number, now: number)
 	local wind = gust(tree.x, tree.z, now) * (if tree.bush then 0.12 else 0.085 * tree.give)
@@ -383,9 +383,6 @@ function Nature.run()
 	local lying = true -- whether the carpet of grass is out
 	local room = 1 -- share of the trees that may move in one frame; less of them when the device is late
 	RunService.PreRender:Connect(function(dt)
-		if Ease.Indoors then -- nobody sees the grass from the library
-			return
-		end
 		debug.profilebegin("Nature")
 		local begun = os.clock()
 		local camera = workspace.CurrentCamera.CFrame
@@ -396,6 +393,7 @@ function Nature.run()
 		table.clear(parts)
 		table.clear(frames)
 		gather(focus)
+		FAR = if Ease.Indoors then LIBRARY else OUTSIDE -- in there only the lanterns swing
 		if math.abs(focus.X) < 1800 and focus.Y - Land.height(focus.X, focus.Z) < 42 then
 			lying = true
 			grass(focus, camera.LookVector, dt, now)
@@ -414,7 +412,7 @@ function Nature.run()
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 
 		-- Now and then the wind takes a leaf by itself.
-		if now > nextLeaf or nextLeaf - now > 60 then
+		if not Ease.Indoors and now > nextLeaf or nextLeaf - now > 60 then
 			nextLeaf = now + 0.3 + math.random() * 0.6
 			local tree = near[math.random(1, math.max(1, #near))]
 			if tree and not tree.bush and tree.pieces then
