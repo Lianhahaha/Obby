@@ -1,5 +1,5 @@
 --!strict
--- Blue hour before sunrise. Everything far is cool; only lamps, fire and windows are warm.
+-- The whole sky burns: coral and orange clouds with dusty blue between them, and the land dim under it.
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -15,15 +15,14 @@ local Sky = {}
 
 type Mood = { clock: number, sun: number, stars: number, haze: number, density: number, exposure: number, air: Color3, decay: Color3, tint: Color3, ambient: Color3, snow: number }
 
--- Five in the morning: the sun is just under the edge of the world and everything is pale blue.
+-- The last sun comes in flat from the west (-X), where the sky is brightest.
 local FIELD: Mood = {
-	clock = 6.5, sun = 0.35, stars = 0, haze = 1.7, density = 0.33, exposure = 0.3, snow = 16,
-	air = Color3.fromRGB(150, 172, 212), decay = Color3.fromRGB(104, 126, 176), tint = Color3.fromRGB(232, 241, 255), ambient = Color3.fromRGB(150, 168, 208),
+	clock = 17.45, sun = 2.4, stars = 0, haze = 0.8, density = 0.24, exposure = 0.18, snow = 10,
+	air = Color3.fromRGB(240, 172, 118), decay = Color3.fromRGB(176, 108, 92), tint = Color3.fromRGB(255, 246, 242), ambient = Color3.fromRGB(150, 126, 138),
 }
--- The stops lie in morning mist.
 local STOP: Mood = {
-	clock = 6.5, sun = 0.35, stars = 0, haze = 2, density = 0.33, exposure = 0.62, snow = 26,
-	air = Color3.fromRGB(168, 186, 216), decay = Color3.fromRGB(120, 138, 178), tint = Color3.fromRGB(230, 239, 255), ambient = Color3.fromRGB(152, 168, 204),
+	clock = 17.45, sun = 2.4, stars = 0, haze = 1.5, density = 0.3, exposure = 0.25, snow = 16,
+	air = Color3.fromRGB(236, 170, 124), decay = Color3.fromRGB(170, 108, 98), tint = Color3.fromRGB(255, 246, 242), ambient = Color3.fromRGB(136, 114, 130),
 }
 -- Beyond the gate it is still yesterday evening, and the air is violet.
 local REALM: Mood = {
@@ -46,6 +45,14 @@ function Sky.run()
 	local air = Lighting:WaitForChild("Atmosphere") :: Atmosphere
 	local heaven = Lighting:WaitForChild("Sky") :: Sky
 	local grade = Lighting:WaitForChild("Grade") :: ColorCorrectionEffect
+	local clouds = workspace.Terrain:WaitForChild("Clouds") :: Clouds
+	-- The burning sky is a photograph all the way round. Beyond the gate the plain Roblox sky takes over.
+	local GLOW = Lighting.ColorShift_Top
+	local fire: { [string]: string }, NIGHT: { [string]: string } = {}, {}
+	for _, side in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
+		fire["Skybox" .. side] = (heaven :: any)["Skybox" .. side]
+		NIGHT["Skybox" .. side] = "rbxasset://textures/sky/sky512_" .. string.lower(side) .. ".tex"
+	end
 	local sleigh = workspace:WaitForChild("Sleigh")
 
 	local wind, music, birds, crickets, bells = loop("Wind", 0.24), loop("Music", 0.28), loop("Birds", 0.3), loop("Crickets", 0.05), loop("Bells", 0)
@@ -103,7 +110,7 @@ function Sky.run()
 	mist.Rotation, mist.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-3, 3)
 	mist.Size = NumberSequence.new(16, 30)
 	mist.Squash = NumberSequence.new(-1.1)
-	mist.Color = ColorSequence.new(Color3.fromRGB(196, 212, 240))
+	mist.Color = ColorSequence.new(Color3.fromRGB(226, 186, 178))
 	mist.LightInfluence, mist.LightEmission = 0.7, 0.1
 	mist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.92), NumberSequenceKeypoint.new(0.7, 0.92), NumberSequenceKeypoint.new(1, 1) })
 	mist.Parent = ground
@@ -159,11 +166,16 @@ function Sky.run()
 		local function color(key: string): Color3
 			return (base :: any)[key]:Lerp((STOP :: any)[key], away)
 		end
-		-- The sun itself stays out of sight: this is the hour before it.
 		Lighting.Brightness = base.sun
 		if heaven.StarCount ~= base.stars then
 			heaven.StarCount = base.stars
 			heaven.CelestialBodiesShown = base.stars > 0
+			clouds.Enabled = base.stars > 0
+			for face, image in fire do
+				(heaven :: any)[face] = if base.stars > 0 then NIGHT[face] else image
+			end
+			Lighting.ColorShift_Top = if base.stars > 0 then Color3.new() else GLOW
+			grade.Saturation = if base.stars > 0 then -0.07 else 0.12
 		end
 		Lighting.ClockTime = base.clock
 		air.Haze, air.Density = number("haze"), number("density")
