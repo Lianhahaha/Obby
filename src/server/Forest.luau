@@ -102,11 +102,10 @@ function Forest.tint(m: Model, color: Color3)
 	end
 end
 
--- Blossoms that hang: bells of foxglove, tinted like wisteria.
-function Forest.wisteria(parent: Instance, at: Vector3, long: number, random: Random)
-	local m = Forest.put(parent, "Foxglove", CFrame.new(at - V(0, long * 0.92, 0)) * CFrame.Angles(0, random:NextNumber(0, 6), 0), long)
-	m.WorldPivot = CFrame.new(at) -- it swings from its top
-	Forest.tint(m, Color3.fromRGB(196, 170, 255):Lerp(Color3.fromRGB(255, 200, 240), random:NextNumber(0, 0.6)))
+-- Blossoms that hang like wisteria: a tuft of lavender upside down, its leaves at the top.
+function Forest.wisteria(parent: Instance, at: Vector3, long: number, random: Random): Model
+	local m = Forest.put(parent, "Lavender", CFrame.new(at) * CFrame.Angles(math.pi, random:NextNumber(0, 6), 0), long)
+	Forest.tint(m, Color3.fromRGB(236, 206, 255):Lerp(Color3.fromRGB(255, 190, 236), random:NextNumber(0, 0.7)))
 	m:SetAttribute("Kind", "hang")
 	m:SetAttribute("Tall", long)
 	return m

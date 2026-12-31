@@ -68,7 +68,7 @@ local function terrain()
 					end
 					local level, bank = Land.water(x, z)
 					if bank < 1.5 then
-						skin = Enum.Material.Pebble
+						skin = Enum.Material.Mud
 					elseif Land.steep(x, z) > 1.25 then
 						skin = Enum.Material.Rock
 					end
@@ -82,7 +82,9 @@ local function terrain()
 						if solid <= 0 and wet > 0 then
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Water, wet
 						elseif solid > 0 then
-							materials[i][j][k], fill[i][j][k] = skin, solid
+							-- Grass is only a skin: where a cliff cuts into the hill, the inside is stone.
+							local inside = skin == Enum.Material.Grass and h - RISE - y > 7
+							materials[i][j][k], fill[i][j][k] = if inside then Enum.Material.Rock else skin, solid
 						else
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Air, 0
 						end

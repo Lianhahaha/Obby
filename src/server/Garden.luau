@@ -333,8 +333,8 @@ local function flowers(parent: Instance)
 	end
 	local cells: { [number]: { { number } } } = {}
 	local count = 0
-	for _ = 1, 26000 do
-		if count >= 2300 then
+	for _ = 1, 40000 do
+		if count >= 3600 then
 			break
 		end
 		local a, r = random:NextNumber(0, math.pi * 2), math.sqrt(random:NextNumber(Land.Garden.near ^ 2, 206 ^ 2))
@@ -439,8 +439,8 @@ end
 
 -- ── Things to sit on and look at ────────────────────────────────────────────
 local function blossom(parent: Instance, x: number, z: number, tall: number, random: Random)
-	local m = Forest.tree(parent, "Dogwood", ground(x, z), tall, random)
-	Forest.tint(m, C(255, 176, 206):Lerp(C(255, 226, 236), random:NextNumber()))
+	local m = Forest.tree(parent, "Cherry", ground(x, z), tall, random)
+	Forest.tint(m, C(255, 214, 228):Lerp(C(255, 246, 248), random:NextNumber()))
 	m:SetAttribute("Leaf", C(255, 190, 214))
 end
 

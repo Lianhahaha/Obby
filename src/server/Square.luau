@@ -592,8 +592,8 @@ local function grove(m: Instance, cf: CFrame, name: string, random: Random)
 		end
 	end
 	small(rod(m, "Earth", cf * V(0, 1.3, 0), cf * V(0, 1.7, 0), 6, C(66, 50, 40), Enum.Material.Ground))
-	local tree = Forest.put(m, name, cf * CFrame.new(0, 1.2, 0), if name == "Dogwood" then 15 else 17)
-	Forest.tint(tree, if name == "Dogwood" then C(255, 186, 214) elseif name == "Maple" then C(255, 214, 170) else C(170, 236, 120))
+	local tree = Forest.put(m, name, cf * CFrame.new(0, 1.2, 0), 16)
+	Forest.tint(tree, if name == "BeechSlim" then C(170, 236, 120) else C(255, 232, 240))
 	for i = 0, 6 do
 		local a = i * 0.9
 		Forest.put(m, ({ "Tulip", "Lavender", "Daisy", "Iris" })[i % 4 + 1], cf * CFrame.new(math.cos(a) * 2.1, 1.6, math.sin(a) * 2.1) * CFrame.Angles(0, a * 3, 0), random:NextNumber(1.5, 2.1))
@@ -726,7 +726,7 @@ function Square.build(parent: Instance, base: Vector3)
 	four(m, spot(-72, 58) * CFrame.Angles(0, math.rad(90), 0), 2)
 
 	-- Trees in round tubs, each with a bench all the way round it.
-	for i, t in { { 122 + 9, 74, "Dogwood" }, { 109, 54, "Maple" }, { 30, 64, "Dogwood" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "Dogwood" }, { 172, 72, "Maple" } } :: { any } do
+	for i, t in { { 131, 74, "Cherry" }, { 141, 47, "Cherry" }, { 30, 64, "Cherry" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "Cherry" }, { 165, 74, "Cherry" } } :: { any } do
 		grove(group(m, "Grove"), spot(t[1], t[2]), t[3], random)
 	end
 	-- Swings under wisteria, hammocks and a telescope, along the quiet edge.

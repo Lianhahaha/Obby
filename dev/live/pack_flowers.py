@@ -14,6 +14,7 @@ for _, row in { workspace.Row, workspace.Row2 } do for _, d in row:GetChildren()
 		local p = d:Clone() p:ClearAllChildren() p.Name = "Leaves" p.CFrame = CFrame.new(0, p.Size.Y / 2, 0)
 		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
 		p.CollisionFidelity = Enum.CollisionFidelity.Box
+		p.RenderFidelity = Enum.RenderFidelity.Performance -- thousands of them stand in the garden
 		local s = Instance.new("SurfaceAppearance") s.ColorMap = d.TextureID s.RoughnessMap = "rbxassetid://5022686366" s.Parent = p
 		p.TextureID = ""
 		p.Parent = m
