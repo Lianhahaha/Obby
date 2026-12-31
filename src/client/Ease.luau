@@ -16,16 +16,16 @@ export type Level = {
 	wings: number, -- butterflies
 	air: number, -- share of all particles
 	reach: { number }, -- how far each size is drawn; see sizeOf
-	bloom: number, bough: number, wood: number, -- how far every second flower, cloud of leaves and forest tree is drawn
+	bloom: number, bough: number, wood: number, arbor: number, -- how far every second flower, cloud of leaves and forest tree, and the leaves over the houses are drawn
 	light: number, words: number, -- how far lamps shine and signs can be read
 	shadow: number, -- smallest thing that casts a shadow
 	crowd: number, faces: number, -- how many people are drawn whole, and how near they must be
 	blur: boolean, -- depth of field and sun rays
 }
 local LEVELS: { Level } = {
-	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
-	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
-	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
+	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, arbor = 90, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
+	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, arbor = 140, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
+	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
 }
 local Ease = { Level = 3, Now = LEVELS[3], Indoors = false, Changed = Instance.new("BindableEvent") }
 
@@ -39,7 +39,7 @@ local coming: { Instance }, going: { Instance } = {}, {} -- what has to be shown
 local seen = Vector3.zero
 local dim: { [Instance]: number } = {} -- the full rate of every emitter
 
-local LAMP, WORDS, BLOOM, BOUGH, WOOD = 6, 7, 8, 9, 10
+local LAMP, WORDS, BLOOM, BOUGH, WOOD, ARBOR = 6, 7, 8, 9, 10, 11
 -- Leaves cost the most by far. From a distance half of them fill the same outline, so the other half is spare.
 local function spare(item: BasePart): boolean
 	if item.Name ~= "Leaves" or not item.Parent then
@@ -71,8 +71,11 @@ local function sizeOf(item: Instance): number?
 		if item:IsA("MeshPart") and inner(item) and not spare(item) then
 			return WOOD
 		end
+		if item.Name == "Leaves" and item:FindFirstAncestor("Arbor") and not spare(item) then
+			return ARBOR -- the leaves over the houses: from far off the crown hides them
+		end
 		if item:IsA("MeshPart") and spare(item) then
-			return if s < 8 then BLOOM else BOUGH
+			return if s < 8 then BLOOM elseif item:FindFirstAncestor("Arbor") and Ease.Level == 3 then ARBOR else BOUGH
 		end
 		return if s < 1.3 then 1 elseif s < 3.6 then 2 elseif s < 8 then 3 elseif s < 16 then 4 elseif s < 34 then 5 else nil
 	elseif item:IsA("Light") then
@@ -85,7 +88,7 @@ local function sizeOf(item: Instance): number?
 	return nil
 end
 local function reachOf(size: number): number
-	return if size == LAMP then Ease.Now.light elseif size == WORDS then Ease.Now.words elseif size == BLOOM then Ease.Now.bloom elseif size == BOUGH then Ease.Now.bough elseif size == WOOD then Ease.Now.wood else Ease.Now.reach[size]
+	return if size == LAMP then Ease.Now.light elseif size == WORDS then Ease.Now.words elseif size == BLOOM then Ease.Now.bloom elseif size == BOUGH then Ease.Now.bough elseif size == WOOD then Ease.Now.wood elseif size == ARBOR then Ease.Now.arbor else Ease.Now.reach[size]
 end
 
 local function set(item: Instance, on: boolean)

@@ -104,7 +104,7 @@ type Tree = {
 	model: Model, x: number, y: number, z: number, tall: number, bush: boolean, hang: boolean, wide: number, give: number,
 	pieces: { Piece }?, color: Color3,
 	lx: number, lz: number, vx: number, vz: number, -- how far it leans, and how fast that changes
-	stiff: number, drag: number, hit: number, last: number, seen: number,
+	stiff: number, drag: number, hit: number, last: number, seen: number, wait: number,
 }
 local CELL = 64
 local grid: { [number]: { Tree } } = {}
@@ -126,7 +126,7 @@ local function add(item: Instance)
 	local tree: Tree = {
 		model = model, x = p.X, y = p.Y, z = p.Z, tall = tall, bush = bush, hang = hang, wide = (model:GetAttribute("Trunk") or 0) :: number, give = math.min(1, 34 / tall),
 		pieces = nil, color = (model:GetAttribute("Leaf") or Color3.fromRGB(98, 112, 54)) :: Color3,
-		lx = 0, lz = 0, vx = 0, vz = 0, stiff = beat * beat, drag = beat * (if hang then 0.16 elseif bush then 0.45 else 0.3), hit = 0, last = 0, seen = 0,
+		lx = 0, lz = 0, vx = 0, vz = 0, stiff = beat * beat, drag = beat * (if hang then 0.16 elseif bush then 0.45 else 0.3), hit = 0, last = 0, seen = 0, wait = 0,
 	}
 	local k = key(p.X, p.Z)
 	grid[k] = grid[k] or {}
@@ -217,21 +217,38 @@ local function pose(tree: Tree, now: number)
 	end
 end
 
-local near: { Tree } = {}
-local function trees(camera: CFrame, now: number)
-	local eye, ahead = camera.Position, camera.LookVector
+-- Thousands of flowers and boughs stand within sight. Looking through all of them is the dear part, so it happens ten times
+-- a second: those beside you ("close") may move in every frame, the others wait in a row and are served in turn.
+local close: { Tree }, near: { Tree } = {}, {}
+local served, looked, first = 1, -1, 0
+local function survey(eye: Vector3, ahead: Vector3, now: number)
+	looked, served = now, 1
+	table.clear(close)
 	table.clear(near)
 	for i = (eye.X - FAR) // CELL, (eye.X + FAR) // CELL do
 		for k = (eye.Z - FAR) // CELL, (eye.Z + FAR) // CELL do
-			for _, tree in grid[i * 4096 + k] or {} do
+			local list = grid[i * 4096 + k]
+			if not list then
+				continue
+			end
+			for _, tree in list do
 				local dx, dz = tree.x - eye.X, tree.z - eye.Z
+				local flat = dx * dx + dz * dz
+				if flat > FAR * FAR then
+					continue
+				end
 				local dy = math.max(0, math.abs(tree.y - eye.Y) - tree.tall)
-				local d = math.sqrt(dx * dx + dz * dz + dy * dy)
+				local d = math.sqrt(flat + dy * dy)
 				if d < FAR and (d < 26 or dx * ahead.X + dz * ahead.Z > d * 0.35) then
 					-- Whoever is close, or has waited longest, goes first.
-					tree.seen = (now - tree.last) / (0.012 + d * d * 0.000012)
-					if tree.seen > 1 then
-						table.insert(near, tree)
+					tree.wait = 0.012 + d * d * 0.000012
+					if d < 34 then
+						table.insert(close, tree)
+					else
+						tree.seen = (now - tree.last) / tree.wait
+						if tree.seen > 1 then
+							table.insert(near, tree)
+						end
 					end
 				end
 			end
@@ -240,13 +257,35 @@ local function trees(camera: CFrame, now: number)
 	table.sort(near, function(a: Tree, b: Tree)
 		return a.seen > b.seen
 	end)
-	for _, tree in near do
-		if #parts >= MOST then
+end
+
+local function trees(camera: CFrame, now: number)
+	if now - looked > 0.1 or now < looked then
+		survey(camera.Position, camera.LookVector, now)
+	end
+	local start = #parts
+	local half = start + (MOST - start) * 0.6 -- a meadow of flowers at your feet must not hold up the trees
+	local count = #close
+	for i = 1, count do
+		if #parts >= half then
+			first += i - 1 -- the next frame goes on from here
 			break
 		end
-		swing(tree, now - tree.last, now)
-		tree.last = now
-		pose(tree, now)
+		local tree = close[(first + i - 1) % count + 1]
+		if now - tree.last > tree.wait then
+			swing(tree, now - tree.last, now)
+			tree.last = now
+			pose(tree, now)
+		end
+	end
+	while served <= #near and #parts < MOST do
+		local tree = near[served]
+		served += 1
+		if known[tree.model] then
+			swing(tree, now - tree.last, now)
+			tree.last = now
+			pose(tree, now)
+		end
 	end
 end
 
@@ -316,9 +355,9 @@ local function sow()
 	end
 end
 
-local odd = 0
+local frame = 0
 local function grass(focus: Vector3, ahead: Vector3, dt: number, now: number)
-	odd = 1 - odd
+	frame = (frame + 1) % 4
 	local ci, ck = focus.X // STEP, focus.Z // STEP
 	local half = SPAN // 2
 	local edge = half * STEP
@@ -339,12 +378,12 @@ local function grass(focus: Vector3, ahead: Vector3, dt: number, now: number)
 		-- Tufts further off move every second frame, and those behind you not at all.
 		local ox, oz = t.x - focus.X, t.z - focus.Z
 		local d = ox * ox + oz * oz
-		if t.there and (t.fresh or d < 90 or n % 2 == odd and ox * ahead.X + oz * ahead.Z > -9) then
+		if t.there and (t.fresh or d < 90 or (if d < 260 then n % 2 == frame % 2 else n % 4 == frame) and ox * ahead.X + oz * ahead.Z > -9) then
 			local lean = gust(t.x, t.z, now) * 0.42
 			local tx, tz = WIND.X * lean, WIND.Z * lean
 			local stiff = 46
 			t.fresh = false
-			local h = if d < 90 then once else math.min(once * 2, 1 / 30)
+			local h = if d < 90 then once elseif d < 260 then math.min(once * 2, 1 / 30) else math.min(once * 4, 1 / 24)
 			for _, o in bodies do
 				local dx, dz = t.x - o.x, t.z - o.z
 				local d2 = dx * dx + dz * dz
