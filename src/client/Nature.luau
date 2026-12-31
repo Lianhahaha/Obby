@@ -173,8 +173,8 @@ local function swing(tree: Tree, dt: number, now: number)
 			if speed > 7 then
 				-- Running into a trunk shakes the whole tree and loosens some leaves.
 				tree.hit = now
-				tree.vx += dx / math.max(d, 0.3) * speed * 0.016 * tree.give
-				tree.vz += dz / math.max(d, 0.3) * speed * 0.016 * tree.give
+				tree.vx += dx / math.max(d, 0.3) * speed * 0.028 * tree.give
+				tree.vz += dz / math.max(d, 0.3) * speed * 0.028 * tree.give
 				shed(Vector3.new(tree.x, tree.y + math.min(30, tree.tall * 0.55), tree.z), tree.color, tree.y, 9, math.min(26, tree.tall * 0.45))
 			end
 		end
