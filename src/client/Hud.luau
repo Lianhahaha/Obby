@@ -299,7 +299,7 @@ function Hud.run()
 		TweenService:Create(night, TweenInfo.new(2.4, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 }):Play()
 		task.wait(2.6)
 		night:Destroy()
-		say("Sit anywhere. The fire is by the big tree, and a sleigh is waiting in the snow.", 8)
+		say("Sit anywhere. The fire is by the big tree, and a sleigh is waiting under the lights.", 8)
 	end)
 end
 

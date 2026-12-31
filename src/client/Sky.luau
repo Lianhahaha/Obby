@@ -5,7 +5,9 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
-local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config)
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Land = require(Shared.Land)
 local Sleigh = require(script.Parent.Sleigh)
 
 local Sky = {}
@@ -103,6 +105,19 @@ function Sky.run()
 	workspace:GetAttributeChangedSignal("TreeLights"):Connect(tree)
 	tree()
 
+	-- Christmas bulbs breathe, a seventh of them at a time.
+	local lights: { { part: BasePart, color: Color3, beat: number, group: number } } = {}
+	local function twinkle(item: Instance)
+		if item:IsA("BasePart") then
+			table.insert(lights, { part = item, color = item.Color, beat = (item:GetAttribute("Beat") or 0) :: number, group = #lights % 10 })
+		end
+	end
+	for _, item in CollectionService:GetTagged("Twinkle") do
+		twinkle(item)
+	end
+	local here = Vector3.new(Land.Station.x, Land.Station.y, Land.Station.z)
+	local turn = 0
+
 	local away = 0
 	RunService.RenderStepped:Connect(function(delta)
 		local camera = workspace.CurrentCamera
@@ -130,6 +145,17 @@ function Sky.run()
 		local near = math.clamp(1 - ((sleigh:FindFirstChild("Car4") :: Model):GetPivot().Position - camera.CFrame.Position).Magnitude / 260, 0, 1)
 		local ring = math.max((sleigh:GetAttribute("SoundBells") or 0) :: number, math.clamp(Sleigh.Speed / 60, 0, 0.5) * near)
 		bells.Volume += (ring - bells.Volume) * math.min(1, delta * 9)
+
+		if (camera.CFrame.Position - here).Magnitude < 260 then
+			turn = (turn + 1) % 10
+			local now = os.clock()
+			for _, l in lights do
+				if l.group == turn then
+					local s = 0.5 + 0.5 * math.sin(now * 1.5 + l.beat * 0.9)
+					l.part.Color = l.color:Lerp(Color3.new(), 0.62 * s * s * s)
+				end
+			end
+		end
 
 		local flicker = 1.5 + math.noise(os.clock() * 3.1) * 0.7
 		for _, light in CollectionService:GetTagged("FireLight") do
