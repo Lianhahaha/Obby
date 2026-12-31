@@ -257,9 +257,10 @@ local function buy(player: Player, id: unknown)
 	end
 end
 
+local pool: BasePart? = nil
 local function wish(player: Player)
-	local record = Progress.of(player)
-	if not record or not player:GetAttribute("Known") then
+	local record, root, at = Progress.of(player), rootOf(player), pool
+	if not record or not root or not at or (root.Position - at.Position).Magnitude > 22 or not player:GetAttribute("Known") then
 		return
 	end
 	local today = os.time() // 86400
@@ -414,11 +415,16 @@ function Keeping.run()
 	remote.Name = "Buy"
 	remote.OnServerEvent:Connect(buy)
 	remote.Parent = ReplicatedStorage
+	-- The client passes prompts on. A prompt's own event does not always reach the server when things stand between.
+	local wished = Instance.new("RemoteEvent")
+	wished.Name = "Wish"
+	wished.OnServerEvent:Connect(wish)
+	wished.Parent = ReplicatedStorage
 	for _, item in (workspace:FindFirstChild("World") :: Instance):GetDescendants() do
 		if item:IsA("ProximityPrompt") then
 			local use = item:GetAttribute("Use")
 			if use == "wish" then
-				item.Triggered:Connect(wish)
+				pool = item.Parent :: BasePart
 			elseif type(use) == "string" and use:sub(1, 5) == "shop:" then
 				calls[use:sub(6)] = item.Parent :: BasePart
 			end

@@ -73,6 +73,13 @@ end\n'''
         f"do local home = game:GetService('{h.split('.')[0]}'){'.' + h.split('.')[1] if '.' in h else ''} local old = home:FindFirstChild('{r}') if old then old:Destroy() end new['{r}'].Parent = home end\n" for h, r in roots.values()) + "new:Destroy() game:GetService('ChangeHistoryService'):ResetWaypoints() return 'synced'"))
 
 
+def play(on):
+    """Through Studio's test service: the play tool of the MCP server stays stuck for good after one failed start."""
+    if on:
+        return run("task.spawn(function() game:GetService('StudioTestService'):ExecutePlayModeAsync({}) end) return 'starting'", "Edit", 20)
+    return run("game:GetService('StudioTestService'):EndTest('done') return 'stopped'", "Server", 20)
+
+
 def shot(out, eye, at, where="Edit"):
     r = call("screen_capture", 40, capture_id="ScreenCapture_1", datamodel_type=where, camera_position=[float(v) for v in eye.split(",")], look_at_position=[float(v) for v in at.split(",")])
     for c in r["content"]:
@@ -86,7 +93,7 @@ if __name__ == "__main__":
     what, *rest = sys.argv[1:]
     if what == "sync": sync()
     elif what == "run": print(run(rest[0], *(rest[1:2] or ["Edit"]), int(rest[2]) if len(rest) > 2 else 60))
-    elif what in ("play", "stop"): print(text(call("start_stop_play", 90, is_start=what == "play")))
+    elif what in ("play", "stop"): print(play(what == "play"))
     elif what == "shot": shot(*rest)
     elif what == "log":
         t = text(call("get_console_output", 20))

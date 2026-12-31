@@ -1,6 +1,6 @@
 """Plays the whole game with the robot in the open window, prints what it found, and takes the robot out again."""
 import sys, time
-from live import ROOT, call, quote, run, shot, text
+from live import ROOT, call, play, quote, run, text
 
 OUT = "game:GetService('ServerScriptService'):FindFirstChild('Judge')", "game:GetService('StarterPlayer').StarterPlayerScripts:FindFirstChild('Bot')"
 NAMES = "AutoTest BoardSeconds StopsPerTrip Views".split()
@@ -9,7 +9,7 @@ def clean():
 clean()
 run("local a = Instance.new('Script') a.Name = 'Judge' a.Source = %s a.Parent = game:GetService('ServerScriptService') local b = Instance.new('LocalScript') b.Name = 'Bot' b.Source = %s b.Parent = game:GetService('StarterPlayer').StarterPlayerScripts" % (quote((ROOT / "dev/bot/Judge.server.luau").read_text()), quote((ROOT / "dev/bot/Bot.client.luau").read_text())))
 run("workspace:SetAttribute('AutoTest', true) workspace:SetAttribute('BoardSeconds', 4) workspace:SetAttribute('StopsPerTrip', 4) workspace:SetAttribute('Views', %s)" % ("true" if "views" in sys.argv else "false"))
-call("start_stop_play", 90, is_start=True)
+play(True)
 seen, begin = set(), time.time()
 try:
     while time.time() - begin < 900:
@@ -22,7 +22,7 @@ try:
                 print(f"{time.time() - begin:4.0f}", l[:230], flush=True)
         if any("RESULT" in l for l in seen): break
 finally:
-    try: call("start_stop_play", 60, is_start=False)
+    try: play(False)
     except SystemExit: pass
     time.sleep(3)
     print(clean())

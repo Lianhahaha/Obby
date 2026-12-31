@@ -26,6 +26,7 @@ before = has("Acorns") RS.Buy:FireServer("cocoa") RS.Buy:FireServer("nonsense") 
 check(has("Acorns") == before and not character:FindFirstChildOfClass("Tool"), "nobody buys from far away")
 -- The wish.
 put(prompts.wish.Parent.Position + (prompts.wish.Parent.Position - Vector3.new(-150, prompts.wish.Parent.Position.Y, 20)).Unit * -7.6 + Vector3.new(0, 2, 0))
+task.wait(1.5) -- the stamp of the square pays too
 before = has("Acorns") use(prompts.wish)
 check(until_(function() return has("Acorns") == before + Shop.wish(1) end, 2), "the first wish pays " .. Shop.wish(1))
 before = has("Acorns") use(prompts.wish) task.wait(0.6)
@@ -48,7 +49,7 @@ for _, stall in Shop.Stalls do
 			if g.id == "balloon" then
 				check(until_(function() return human.JumpHeight > 11 end, 1), "a balloon jumps higher")
 			else
-				t:Activate()
+				task.wait(1.4) t:Activate()
 				if g.id == "skylantern" then
 					check(until_(function() return #CS:GetTagged("SkyLantern") > 0 end, 2), "a sky lantern is let go")
 					local l = CS:GetTagged("SkyLantern")[1] if l then local y = l:GetPivot().Y task.wait(1) check(l:GetPivot().Y > y + 3, "and rises") end

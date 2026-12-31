@@ -298,6 +298,8 @@ function Square.run()
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		if prompt:GetAttribute("Use") == "zip" then
 			ride(prompt.Parent :: BasePart)
+		elseif prompt:GetAttribute("Use") == "wish" then
+			(ReplicatedStorage:WaitForChild("Wish") :: RemoteEvent):FireServer()
 		end
 	end)
 	RunService.PreSimulation:Connect(sip)

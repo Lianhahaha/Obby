@@ -14,15 +14,15 @@ local function go(name, target, slack)
 	local stop = os.clock() + 5
 	while os.clock() < stop do
 		local d = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
-		if d.Magnitude < 1.2 then break end
+		if d.Magnitude < 1.6 then break end
 		human.WalkSpeed = 34 human:MoveTo(target) Run.Heartbeat:Wait()
 	end
 	human:MoveTo(root.Position)
 	local d = target - Vector3.new(root.Position.X, feet(), root.Position.Z)
 	local ok = Vector3.new(d.X, 0, d.Z).Magnitude < 2 and math.abs(d.Y) < (slack or 1.4)
-	workspace:SetAttribute("Village", name) if not ok then bad += 1 table.insert(out, string.format("FAIL %s: off by %.1f, %.1f, %.1f", name, d.X, d.Y, d.Z)) character:PivotTo(CFrame.new(target + Vector3.new(0, 5, 0))) task.wait(0.6) end
+	workspace:SetAttribute("Village", name .. "\n" .. table.concat(out, "\n")) if not ok then bad += 1 table.insert(out, string.format("FAIL %s: off by %.1f, %.1f, %.1f", name, d.X, d.Y, d.Z)) character:PivotTo(CFrame.new(target + Vector3.new(0, 5, 0))) task.wait(0.6) end
 end
-human.WalkSpeed = 34
+local fast = Run.PreSimulation:Connect(function() human.WalkSpeed = 40 end) -- after Move.luau sets it, before the step
 local foot = on(Plan.Foot, 72, 0)
 character:PivotTo(CFrame.new(foot.X, Land.height(foot.X, foot.Z) + 5, foot.Z)) task.wait(1)
 local R = Plan.Stair.r
@@ -39,7 +39,7 @@ for _, h in Plan.Houses do
 	go(h.name .. " over", porch, 2.4) go(h.name .. " back", on(h.angle, 56, Plan.Ring.y), 2.4)
 	go("square", on(h.angle, 38.6, Plan.Ring.y))
 	local n = Plan.Houses[_ % 5 + 1]
-	for k = 1, 4 do local a = h.angle + math.pi * 0.4 * k / 4 go("square to " .. n.name, on(a, if _ == 5 then 38.6 else 38.6, Plan.Ring.y)) end
+	for k = 1, 4 do local a = h.angle + math.pi * 0.4 * k / 4 go("square to " .. n.name, on(a, if _ == 1 then 43.5 else 38.6, Plan.Ring.y)) end
 end
 do local h = Plan.Houses[1] go("square", on(h.angle, 40, Plan.Ring.y)) go("lane", on(h.angle, 58, Plan.Ring.y)) end
 local sagged = 0
@@ -67,5 +67,5 @@ for _, h in Plan.Houses do
 		if high > 1.5 or feet() < base.Y + h.y - 2 then bad += 1 table.insert(out, string.format("FAIL over the rail of %s: %.1f high, then %.1f", h.name, high, feet() - base.Y - h.y)) end
 	end
 end
-human.WalkSpeed = 16
+fast:Disconnect()
 workspace:SetAttribute("Village", string.format("%d failed; a bridge sagged %.2f; nature %.2f ms\n%s", bad, sagged, workspace:GetAttribute("NatureMs") or -1, table.concat(out, "\n")))

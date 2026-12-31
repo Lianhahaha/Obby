@@ -497,9 +497,9 @@ local function pool(m: Instance, cf: CFrame)
 	sparkle.Color, sparkle.LightEmission, sparkle.Brightness = ColorSequence.new(C(255, 206, 120)), 1, 2
 	sparkle.SpreadAngle = Vector2.new(60, 60)
 	sparkle.Parent = nut
-	local call = small(part(m, "Wish", V(1, 1, 1), cf * CFrame.new(0, 3.2, 0), CREAM, stone))
+	local call = small(part(m, "Wish", V(1, 1, 1), cf * CFrame.new(0, 7.4, 0), CREAM, stone))
 	call.Transparency = 1
-	CollectionService:AddTag(prompt(call, "Make a wish", "The wishing pool", 11, "wish"), "WishPrompt")
+	prompt(call, "Make a wish", "The wishing pool", 13, "wish")
 end
 
 -- A board that stands up between two stools. The rules are in FourRules, the playing in Four.luau.
