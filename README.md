@@ -3,6 +3,17 @@
 A Roblox place to sit around in under a burning orange and coral sky. Talk by the fire, swing under a world tree, ride warm air
 up to its crown and glide down. When you want a game, walk to the Christmas lights and hop in Santa's sleigh.
 
+## The land
+
+Open grass that rolls like dunes: 72 hills, each with its own length, width, height, turn and bend (`Land.Hills`), and three lines
+of ridges far off in the haze. Every path is paved with slate between brick edges.
+
+## The playground
+
+Before the front of the great tree stand two towers with a rope bridge between them, two slides, a ladder and steps, swings, two
+seesaws, a roundabout, a boulder to climb and posts to hop along. Beside it is a small football pitch with goals that count; the
+first side to reach ten wins.
+
 ## The sleigh
 
 Six reindeer in harness pull Santa's sleigh and three farm sledges, 14 seats in all. It leaves 20 seconds after the first person
@@ -19,7 +30,8 @@ If you lose a stop you are put back in the sleigh and ride on. Each stop you sur
 gift lights another lamp in the tree for everyone. The design is in [PLAN.md](PLAN.md).
 
 You board from a wooden platform under the string lights. Beside it stand Santa's workshop, which you can walk into, with its
-shelves of toys and a stove, a fire with log seats by the pool, and two nutcrackers that guard the arch.
+shelves of toys and a stove, a fire with log seats by the pool, and two nutcrackers that guard the arch. About 230 pines, birches
+and maples stand round the clearing. Nothing but flowers grows on the way the sleigh flies out.
 
 ## The old forest
 
@@ -42,8 +54,8 @@ about the village, look at whoever stands still, and dance over the well when pe
 
 ## The garden, the hill and the falls
 
-More than 3,000 flowers of fourteen kinds grow in drifts under the tree, with rose arches over the paths and cherry trees in
-bloom. Butterflies go from flower to flower, and a rotunda overgrown with roses seats fourteen. Behind it stands the one big
+More than 3,000 flowers of fourteen kinds grow in drifts under the tree, with rose arches over the paths and maples for
+shade. Butterflies go from flower to flower, and a walnut pavilion with a slate roof and a fire bowl seats fourteen. Behind it stands the one big
 hill of this land. A path with rope and lamps climbs it to a bench over the valley. Water falls from the top, breaks on a
 ledge, lands in a pool and runs away as a brook with steps and two arched bridges. Go through the falling water and see what
 is behind it.
@@ -120,7 +132,7 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | File | What it decides |
 |---|---|
 | `src/shared/Config.luau` | Speeds, waiting times, sounds and lines of text |
-| `src/shared/Land.luau` | The flat land, its small hills, the pond, the paths and where the forest stands |
+| `src/shared/Land.luau` | The hills, the pond, the paths, the playground and where the forest stands |
 | `src/shared/Flight.luau` | The route the sleigh flies |
 | `src/shared/Courses.luau` | The course behind the gate, "The Way Out" |
 | `assets/Nature.rbxm` | The scanned plants and rocks, scaled and placed by `Forest.luau` |
@@ -130,6 +142,9 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/server/Canopy.luau` | What grows over the houses and round the trunk: boughs, ivy, vines |
 | `src/server/Court.luau`, `src/server/Fairy.luau` | The fairy court; bellflowers, doors, acorn cottages, and the urns and troughs of flowers |
 | `src/client/Fairies.luau` | Those who live there |
+| `src/server/Paving.luau` | Slate, brick edges and stone circles on every path |
+| `src/server/Playground.luau` | The playground and the football pitch |
+| `src/server/Grove.luau` | The trees round Santa's clearing and the flowers on the sleigh's way |
 | `src/server/Garden.luau` | Flowers, falls, brook, bridges, the path up the hill and the hollow |
 | `src/shared/Market.luau`, `src/shared/FourRules.luau` | Goods, prices, stamps, where acorns lie, and the rules of four in a row |
 | `src/server/Square.luau` | Everything that stands on the market square |
@@ -170,7 +185,8 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `dev/bot/Garden.luau` walks the path up the hill, the bridges over the brook and the way behind the falls.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
 - `dev/bot/Woods.luau` walks the forest path, the glade, all nooks (and sits on every seat in them), the clearing and the workshop.
-- `dev/bot/Headroom.luau` (on the server) checks that no leaf in the forest hangs at head height.
+- `dev/bot/Headroom.luau` (on the server) checks that no leaf of any tree hangs at head height and that the sleigh's way is clear.
+- `dev/bot/Play.luau` uses everything on the playground and scores a goal.
 - `dev/bot/Court.luau` sits in every chair of the fairy court and waits for the fairies.
 - `dev/bot/Crowd.luau` puts 30 moving avatars in one place to measure how smooth a full server is. It checks nothing by itself.
 
