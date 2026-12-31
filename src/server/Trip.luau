@@ -10,6 +10,7 @@ local Land = require(Shared.Land)
 local SleighModel = require(script.Parent.SleighModel)
 local Progress = require(script.Parent.Progress)
 local Stops = script.Parent.Stops
+local Near = require(script.Parent.Near)
 local Kit = require(Stops.Kit)
 
 local Trip = {}
@@ -101,6 +102,9 @@ local function fly(from: CFrame, to: CFrame, first: number, second: number, home
 	end
 	set({ From = from, To = to, FirstLeg = first, SecondLeg = second, FromHome = home, Start = workspace:GetServerTimeNow() })
 	set({ Phase = "flying" })
+	for player in riders do
+		Near.ask(player, to.Position)
+	end
 	tell(title, rule, first + second)
 	task.wait(first + second - 0.5)
 	park(to)

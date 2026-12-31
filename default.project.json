@@ -5,7 +5,11 @@
 		"Workspace": {
 			"$properties": {
 				"Gravity": 110,
-				"StreamingEnabled": false,
+				"StreamingEnabled": true,
+				"StreamingMinRadius": 160,
+				"StreamingTargetRadius": 560,
+				"StreamOutBehavior": "LowMemory",
+				"StreamingIntegrityMode": "PauseOutsideLoadedArea",
 				"GlobalWind": [
 					-9,
 					0,

@@ -1,6 +1,5 @@
 --!strict
 -- Reading: an open book on the screen, two pages wide where there is room. It remembers the page. Also the doors of the library.
-local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -38,13 +37,14 @@ end
 
 local function doors()
 	type Leaf = { model: Model, home: CFrame, swing: number, open: number }
-	local leaves: { Leaf } = {}
-	for _, item in CollectionService:GetTagged("HeartDoor") do
-		local m = item :: Model
-		table.insert(leaves, { model = m, home = m:GetPivot(), swing = m:GetAttribute("Swing") :: number, open = 0 })
-	end
+	local leaves: { [Instance]: Leaf } = {}
+	require(script.Parent.Ease).each("HeartDoor", function(m: Model)
+		leaves[m] = { model = m, home = m:GetPivot(), swing = m:GetAttribute("Swing") :: number, open = 0 }
+	end, function(m)
+		leaves[m] = nil
+	end)
 	RunService.Heartbeat:Connect(function(delta)
-		local first = leaves[1]
+		local _, first = next(leaves)
 		if not first or ((workspace.CurrentCamera :: Camera).CFrame.Position - first.home.Position).Magnitude > 140 then
 			return
 		end

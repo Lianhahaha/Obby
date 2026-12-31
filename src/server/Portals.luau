@@ -4,6 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Build = require(script.Parent.Build)
 
+local Near = require(script.Parent.Near)
 local Portals = {}
 local V = Vector3.new
 local VIOLET, PALE = Color3.fromRGB(132, 40, 255), Color3.fromRGB(196, 140, 255)
@@ -189,6 +190,7 @@ function Portals.run()
 					if math.abs(p.X) < 4.4 * reach and math.abs(p.Z) < 1.6 and p.Y > -8 * reach and p.Y < 7 * reach then
 						busy[player] = os.clock() + 2
 						player:SetAttribute("Realm", heart:GetAttribute("Realm"))
+						Near.ask(player, (heart:GetAttribute("Exit") :: CFrame).Position)
 						task.delay(0.22, function() -- the screen turns violet first
 							if character.Parent then
 								character:PivotTo(heart:GetAttribute("Exit") :: CFrame)

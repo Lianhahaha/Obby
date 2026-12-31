@@ -232,6 +232,7 @@ function SleighModel.build(parent: Instance, dock: CFrame): Folder
 	local hitch: Attachment? = nil
 	for index = 1, #Flight.Cars do
 		local car = Build.group(sleigh, "Car" .. index)
+		car.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- it flies further than anybody sees
 		local base = Flight.parked(dock, index)
 		local core = Build.part(car, "Core", V(1, 1, 1), base, Color3.new(), Enum.Material.SmoothPlastic)
 		core.Transparency = 1

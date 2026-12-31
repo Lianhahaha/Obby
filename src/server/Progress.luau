@@ -5,6 +5,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Courses = require(ReplicatedStorage:WaitForChild("Shared").Courses)
+local Near = require(script.Parent.Near)
 local Market = require(ReplicatedStorage:WaitForChild("Shared").Market)
 
 local Progress = {}
@@ -206,6 +207,7 @@ function Progress.run()
 		local character = player.Character :: Model
 		if lantern then
 			local deck = (lantern.Parent :: Instance):FindFirstChild("Deck") :: BasePart
+			Near.ask(player, deck.Position)
 			character:PivotTo(CFrame.lookAlong(deck.Position + Vector3.new(0, 4, 0), deck.CFrame.RightVector))
 		elseif inside then
 			local first = Courses.List[1].steps[1]

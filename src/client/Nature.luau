@@ -8,6 +8,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 
+local Ease = require(script.Parent.Ease)
+
 local Nature = {}
 
 local WIND = Vector3.new(-0.874, 0, 0.486) -- the same way as workspace.GlobalWind
@@ -43,7 +45,7 @@ local loose: { Loose } = {}
 local spare: { Part } = {}
 local function shed(at: Vector3, color: Color3, floor: number, amount: number, wide: number)
 	for _ = 1, amount do
-		if #loose > 70 then
+		if #loose > Ease.Now.leaves then
 			return
 		end
 		local p = table.remove(spare)
@@ -244,7 +246,7 @@ end
 -- A carpet of tufts follows you. Each one always grows in the same spot, so walking back finds it again.
 type Tuft = { part: BasePart, middle: Vector3, i: number, k: number, x: number, y: number, z: number, turn: CFrame, there: boolean, fresh: boolean, lx: number, lz: number, vx: number, vz: number }
 local STEP = 1.6
-local SPAN = 35 -- tufts across
+local SPAN = 35 -- tufts across, set by Ease.luau
 local tufts: { Tuft } = {}
 
 local function dice(i: number, k: number, n: number): number
@@ -279,6 +281,12 @@ local function root(t: Tuft)
 end
 
 local function sow()
+	SPAN = Ease.Now.tufts
+	table.clear(tufts)
+	local before = workspace:FindFirstChild("Grass")
+	if before then
+		before:Destroy()
+	end
 	local folder = Instance.new("Folder")
 	folder.Name = "Grass"
 	folder.Parent = workspace
@@ -364,6 +372,11 @@ function Nature.run()
 	end)
 	CollectionService:GetInstanceRemovedSignal("Sway"):Connect(remove)
 	sow()
+	Ease.Changed.Event:Connect(function()
+		if SPAN ~= Ease.Now.tufts then
+			sow()
+		end
+	end)
 
 	local nextLeaf = 0
 	RunService.PreRender:Connect(function(dt)
@@ -381,7 +394,7 @@ function Nature.run()
 			grass(focus, camera.LookVector, dt, now)
 		end
 		local count = #parts
-		MOST = 420 + count
+		MOST = Ease.Now.sway + count
 		trees(camera, now)
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 

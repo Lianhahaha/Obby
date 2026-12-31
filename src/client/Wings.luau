@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Wings = {}
 
+local Ease = require(script.Parent.Ease)
 local COUNT, NEAR = 14, 70
 local COLORS = {
 	{ Color3.fromRGB(232, 128, 44), Color3.fromRGB(56, 34, 24) }, { Color3.fromRGB(246, 226, 160), Color3.fromRGB(150, 120, 60) },
@@ -32,10 +33,19 @@ function Wings.run()
 	local folder = Instance.new("Folder")
 	folder.Name = "Butterflies"
 	folder.Parent = workspace
-	-- The tops of all flowers, read once.
-	local tops: { Vector3 } = {}
+	-- The tops of all flowers that are here now.
+	local tops: { [Instance]: Vector3 } = {}
+	local function top(f: Instance)
+		tops[f] = (f :: Model):GetPivot().Position + Vector3.new(0, ((f:GetAttribute("Tall") :: number?) or 2) * 0.94, 0)
+	end
+	flowers.ChildAdded:Connect(function(f)
+		task.defer(top, f)
+	end)
+	flowers.ChildRemoved:Connect(function(f)
+		tops[f] = nil
+	end)
 	for _, f in flowers:GetChildren() do
-		tops[#tops + 1] = (f :: Model):GetPivot().Position + Vector3.new(0, ((f:GetAttribute("Tall") :: number?) or 2) * 0.94, 0)
+		top(f)
 	end
 	local near: { Vector3 } = {}
 	local random = Random.new()
@@ -75,7 +85,16 @@ function Wings.run()
 		local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		table.clear(moved)
 		table.clear(frames)
-		for _, f in flies do
+		for i, f in flies do
+			if i > Ease.Now.wings then
+				if f.at.Y > -400 then
+					f.at = Vector3.new(0, -500, 0)
+					for _, p in f.parts do
+						moved[#moved + 1], frames[#frames + 1] = p, CFrame.new(f.at)
+					end
+				end
+				continue
+			end
 			local lost = (f.at - eye).Magnitude > NEAR + 40
 			if lost and #near == 0 then
 				continue

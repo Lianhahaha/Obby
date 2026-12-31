@@ -61,6 +61,9 @@ function Look.run()
 	CollectionService:GetInstanceAddedSignal("LightStone"):Connect(function(model)
 		task.defer(show, model :: Model)
 	end)
+	CollectionService:GetInstanceRemovedSignal("LightStone"):Connect(function(model)
+		stones[model :: Model] = nil
+	end)
 	showAll()
 end
 

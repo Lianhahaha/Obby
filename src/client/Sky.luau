@@ -12,6 +12,7 @@ local Land = require(Shared.Land)
 local TreePlan = require(Shared.TreePlan)
 local Sleigh = require(script.Parent.Sleigh)
 
+local Ease = require(script.Parent.Ease)
 local Sky = {}
 
 type Mood = { clock: number, sun: number, stars: number, haze: number, density: number, exposure: number, air: Color3, decay: Color3, tint: Color3, ambient: Color3, snow: number }
@@ -119,9 +120,9 @@ function Sky.run()
 
 	-- Gifts light the world tree, for everybody.
 	local GLASS = Color3.fromRGB(70, 78, 104)
-	local function tree()
+	local function tree(only: BasePart?)
 		local count = Config.TreeLightsAtStart + ((workspace:GetAttribute("TreeLights") or 0) :: number)
-		for _, item in CollectionService:GetTagged("TreeLight") do
+		for _, item in if only then { only } else CollectionService:GetTagged("TreeLight") :: { any } do
 			local bulb = item :: BasePart
 			local on = (bulb:GetAttribute("Order") :: number) <= count
 			if on ~= (bulb.Material == Enum.Material.Neon) then
@@ -135,22 +136,26 @@ function Sky.run()
 			end
 		end
 	end
-	for _, item in CollectionService:GetTagged("TreeLight") do
-		(item :: BasePart).Color = GLASS
-	end
-	workspace:GetAttributeChangedSignal("TreeLights"):Connect(tree)
-	tree()
+	workspace:GetAttributeChangedSignal("TreeLights"):Connect(function()
+		tree()
+	end)
+	Ease.each("TreeLight", function(bulb: BasePart)
+		bulb.Color = GLASS
+		tree(bulb)
+	end)
 
 	-- Christmas bulbs breathe, a seventh of them at a time.
-	local lights: { { part: BasePart, color: Color3, beat: number, group: number } } = {}
+	local lights: { [Instance]: { part: BasePart, color: Color3, beat: number, group: number } } = {}
+	local strung = 0
 	local function twinkle(item: Instance)
 		if item:IsA("BasePart") then
-			table.insert(lights, { part = item, color = item.Color, beat = (item:GetAttribute("Beat") or 0) :: number, group = #lights % 10 })
+			strung += 1
+			lights[item] = { part = item, color = item.Color, beat = (item:GetAttribute("Beat") or 0) :: number, group = strung % 10 }
 		end
 	end
-	for _, item in CollectionService:GetTagged("Twinkle") do
-		twinkle(item)
-	end
+	Ease.each("Twinkle", twinkle, function(item)
+		lights[item] = nil
+	end)
 	local here = Vector3.new(Land.Station.x, Land.Station.y, Land.Station.z)
 	local turn = 0
 

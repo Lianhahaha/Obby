@@ -306,6 +306,7 @@ local function acorns()
 		end
 	end
 	model.PrimaryPart = nut :: Part
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 
 	local lying: { [number]: Model } = {} -- by spot
 	local function put()

@@ -263,6 +263,9 @@ function Hud.run()
 		end
 	end
 	player:GetAttributeChangedSignal("Lanterns"):Connect(lanterns)
+	CollectionService:GetInstanceAddedSignal("Lantern"):Connect(function()
+		task.defer(lanterns)
+	end)
 	local seen: { [number]: boolean } = {}
 	player:GetAttributeChangedSignal("Checkpoint"):Connect(function()
 		local id = player:GetAttribute("Checkpoint") :: number

@@ -76,7 +76,15 @@ function Move.run()
 	local goBack = ReplicatedStorage:WaitForChild("ReturnToLantern") :: RemoteEvent
 
 	ContextActionService:BindAction("Run", function(_, state)
-		sprinting = state == Enum.UserInputState.Begin
+		if UserInputService:GetLastInputType() == Enum.UserInputType.Touch then
+			-- A thumb cannot hold this and jump as well, so one touch switches it.
+			if state == Enum.UserInputState.Begin then
+				sprinting = not sprinting
+				ContextActionService:SetTitle("Run", if sprinting then "Walk" else "Run")
+			end
+		else
+			sprinting = state == Enum.UserInputState.Begin
+		end
 		return Enum.ContextActionResult.Pass
 	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
 	ContextActionService:SetTitle("Run", "Run")

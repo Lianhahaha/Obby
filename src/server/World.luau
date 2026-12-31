@@ -16,6 +16,7 @@ local Christmas = require(script.Parent.Christmas)
 local Forest = require(script.Parent.Forest)
 local Portals = require(script.Parent.Portals)
 local Garden = require(script.Parent.Garden)
+local Near = require(script.Parent.Near)
 local part, rod, ground, group = Build.part, Build.rod, Build.ground, Build.group
 
 local World = {}
@@ -620,7 +621,9 @@ function World.build(): Folder
 		p.CastShadow = false
 	end
 
+	Near.far(world)
 	world.Parent = workspace
+	Near.whole(world)
 	return world
 end
 

@@ -33,6 +33,11 @@ for name, id in { Cherry = 11481663483 } do
 	m:SetAttribute("Across", math.max(m.Leaves.Size.X, m.Leaves.Size.Z))
 	m.Parent = pack
 end
+for _, p in pack:GetDescendants() do -- everything else grows by the hundred: from afar a lighter shape does
+	if p:IsA("MeshPart") then
+		p.RenderFidelity = if p:FindFirstAncestor("Cherry") then Enum.RenderFidelity.Precise else Enum.RenderFidelity.Performance
+	end
+end
 store.Nature:Destroy() pack.Parent = store
 _G.Pack = buffer.tostring(game:GetService("EncodingService"):Base64Encode(game:GetService("SerializationService"):SerializeInstancesAsync({ pack })))
 return #_G.Pack''').strip())

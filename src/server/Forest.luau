@@ -44,6 +44,13 @@ local function sized(name: string, height: number): Model
 			post.Parent = m
 			m:SetAttribute("Trunk", wide / 2)
 		end
+		if from:GetAttribute("Kind") ~= "tree" and from:GetAttribute("Kind") ~= "rock" and size < 3.6 then
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CastShadow = false -- thousands of them, and grass hides what they would cast
+				end
+			end
+		end
 		made[name][k] = m
 	end
 	return made[name][k]
