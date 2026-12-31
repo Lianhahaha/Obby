@@ -14,7 +14,7 @@ type Fly = { parts: { BasePart }, at: Vector3, from: Vector3, to: Vector3, face:
 
 local function piece(size: Vector3, color: Color3): BasePart
 	local p = Instance.new("Part")
-	p.Name, p.Size, p.Color, p.Material = "Wing", size, color, Enum.Material.Fabric
+	p.Name, p.Size, p.Color, p.Material = "Wing", size, color, Enum.Material.SmoothPlastic
 	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
 	local round = Instance.new("SpecialMesh")
 	round.MeshType = Enum.MeshType.Sphere
@@ -44,9 +44,9 @@ function Wings.run()
 		local c = COLORS[i % #COLORS + 1]
 		local parts = { piece(Vector3.new(0.1, 0.1, 0.5), c[2]) }
 		for _ = 1, 2 do
-			table.insert(parts, piece(Vector3.new(0.5, 0.03, 0.44), c[1])) -- fore wing, hind wing, and the dark edge under them
-			table.insert(parts, piece(Vector3.new(0.36, 0.03, 0.34), c[1]:Lerp(c[2], 0.35)))
-			table.insert(parts, piece(Vector3.new(0.58, 0.02, 0.5), c[2]))
+			table.insert(parts, piece(Vector3.new(0.52, 0.06, 0.44), c[1])) -- fore wing, hind wing, and the dark edge under them
+			table.insert(parts, piece(Vector3.new(0.38, 0.055, 0.35), c[1]:Lerp(c[2], 0.35)))
+			table.insert(parts, piece(Vector3.new(0.6, 0.02, 0.5), c[2]))
 		end
 		for _, p in parts do
 			p.Parent = folder
@@ -121,7 +121,7 @@ function Wings.run()
 				local first = 2 + (s - 1) * 3
 				moved[#moved + 1], frames[#frames + 1] = f.parts[first], hinge * CFrame.new(way * 0.27, 0, -0.14) * CFrame.Angles(0, way * 0.5, 0)
 				moved[#moved + 1], frames[#frames + 1] = f.parts[first + 1], hinge * CFrame.new(way * 0.2, 0, 0.18) * CFrame.Angles(0, -way * 0.5, 0)
-				moved[#moved + 1], frames[#frames + 1] = f.parts[first + 2], hinge * CFrame.new(way * 0.28, -0.01, -0.13) * CFrame.Angles(0, way * 0.5, 0)
+				moved[#moved + 1], frames[#frames + 1] = f.parts[first + 2], hinge * CFrame.new(way * 0.29, 0, -0.14) * CFrame.Angles(0, way * 0.5, 0)
 			end
 		end
 		workspace:BulkMoveTo(moved, frames, Enum.BulkMoveMode.FireCFrameChanged)

@@ -30,6 +30,8 @@ Land.Brook = {
 Land.BrookWide = 5.5 -- half of it
 Land.Garden = { near = 47, far = 176 } -- flowers grow round the great tree, from its roots to the edge of its shade
 
+Land.Rotunda = { x = -180, z = 112, r = 11 } -- the pavilion among the flowers
+
 -- Flat land, with a few hills as high as three or four people standing on each other (a body is about 5 studs).
 Land.Level = 7
 Land.HillMost = 17

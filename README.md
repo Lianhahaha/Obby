@@ -28,8 +28,8 @@ square and to each other. They dip under your feet, and the wind rolls them. Cro
 ## The garden, the hill and the falls
 
 More than 3,000 flowers of fourteen kinds grow in drifts under the tree, with rose arches over the paths and cherry trees in
-bloom. Behind them stands the one big hill of this land. A path with rope and lamps climbs it to a bench over the valley. Water falls
-from the top into a pool and runs away as a brook with steps and two arched bridges. Go through the falling water and see what is behind it.
+bloom, and butterflies go from flower to flower. A rotunda overgrown with roses seats fourteen. Behind it stands the one big hill of this land. A path with rope and lamps climbs it to a bench over the valley. Water falls
+from the top, breaks on a ledge and lands in a pool and runs away as a brook with steps and two arched bridges. Go through the falling water and see what is behind it.
 
 ## The market square
 
@@ -104,6 +104,7 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
 | `src/server/Stops/` | One file for each mini game |
 | `src/client/Nature.luau` | Spring physics: grass bends under feet, trees sway, shake when hit and lose leaves |
+| `src/client/Wings.luau` | Butterflies |
 | `src/client/Bridges.luau` | Rope bridges that sag, roll and carry a wave |
 | `src/client/Sky.luau` | The burning sky, the colours of the stops and of the place behind the gate |
 | `src/client/Hud.luau` | Everything written on the screen |

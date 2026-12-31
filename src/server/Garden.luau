@@ -334,11 +334,10 @@ local function arch(parent: Instance, cf: CFrame, random: Random)
 end
 
 -- A round pavilion under an open dome that roses climb. One side is the door; seven have a seat.
-Garden.Rotunda = { x = -180, z = 112 }
 local CREAM = C(214, 200, 184)
 local function rotunda(parent: Instance, random: Random)
 	local m = group(parent, "Rotunda")
-	local at = ground(Garden.Rotunda.x, Garden.Rotunda.z)
+	local at = ground(Land.Rotunda.x, Land.Rotunda.z)
 	local high = at.Y
 	for i = 0, 7 do
 		local a = i / 8 * math.pi * 2
@@ -461,7 +460,7 @@ local lines: { { number } } = {}
 for _, l in TreePlan.Lines do
 	table.insert(lines, { Land.Tree.x + l.x, Land.Tree.z + l.z, 11 })
 end
-local FREE = { { Land.Fire.x, Land.Fire.z, 17 }, { -72, -34, 14 }, { Land.Draught.x, Land.Draught.z, 12 }, { Land.Gate.x, Land.Gate.z, 16 }, { -78, 132, 11 }, { -262, -62, 12 }, { -24, -64, 9 }, { Garden.Rotunda.x, Garden.Rotunda.z, 13 } }
+local FREE = { { Land.Fire.x, Land.Fire.z, 17 }, { -72, -34, 14 }, { Land.Draught.x, Land.Draught.z, 12 }, { Land.Gate.x, Land.Gate.z, 16 }, { -78, 132, 11 }, { -262, -62, 12 }, { -24, -64, 9 }, { Land.Rotunda.x, Land.Rotunda.z, 13 } }
 -- Clear of everything that people walk to.
 function Garden.free(x: number, z: number): boolean
 	for _, list in { FREE, lines } do

@@ -63,6 +63,8 @@ local function terrain()
 						skin = Enum.Material.Mud
 					elseif math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) < 15 + math.noise(x / 9, z / 9, 2) * 4 then
 						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
+					elseif (x - Land.Rotunda.x) ^ 2 + (z - Land.Rotunda.z) ^ 2 < 12.5 ^ 2 then
+						skin = Enum.Material.Ground
 					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 or Land.trail(x, z) < 3.4 then
 						skin = Enum.Material.Ground
 					end
