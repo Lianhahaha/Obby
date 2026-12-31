@@ -333,8 +333,9 @@ local function arch(parent: Instance, cf: CFrame, random: Random)
 	end
 end
 
--- A round pavilion under an open dome that roses climb. One side is the door; seven have a seat.
-local CREAM = C(214, 200, 184)
+-- The pavilion: eight walnut posts on stone, a slate roof with wide eaves, and a fire in the middle to sit round.
+-- One side is the door; seven have a seat.
+local STONE, ROOF, COPPER, IRON = C(112, 110, 110), C(70, 78, 84), C(168, 104, 66), Build.Iron
 local function rotunda(parent: Instance, random: Random)
 	local m = group(parent, "Rotunda")
 	local at = ground(Land.Rotunda.x, Land.Rotunda.z)
@@ -344,62 +345,91 @@ local function rotunda(parent: Instance, random: Random)
 		high = math.max(high, ground(at.X + math.cos(a) * 9, at.Z + math.sin(a) * 9).Y)
 	end
 	local cf = CFrame.lookAt(V(at.X, high + 0.5, at.Z), V(-190, high + 0.5, 138))
-	rod(m, "Floor", cf * V(0, -3, 0), cf.Position, 21, C(140, 130, 122), slate)
-	rod(m, "Floor", cf.Position, cf * V(0, 0.12, 0), 18.4, C(176, 164, 150), slate)
-	rod(m, "Floor", cf * V(0, 0.12, 0), cf * V(0, 0.18, 0), 9, C(120, 96, 90), slate)
-	rod(m, "Floor", cf * V(0, 0.18, 0), cf * V(0, 0.22, 0), 7.6, C(186, 174, 160), slate)
-	rod(m, "Stair", cf * V(0, -3.4, -9.6), cf * V(0, -0.5, -9.6), 6.5, C(140, 130, 122), slate)
+	local metal = Enum.Material.Metal
+	rod(m, "Floor", cf * V(0, -3, 0), cf.Position, 21.4, C(98, 96, 96), slate)
+	rod(m, "Floor", cf.Position, cf * V(0, 0.12, 0), 19.6, C(136, 130, 124), slate)
+	rod(m, "Floor", cf * V(0, 0.12, 0), cf * V(0, 0.17, 0), 11.4, C(84, 82, 84), slate)
+	rod(m, "Floor", cf * V(0, 0.17, 0), cf * V(0, 0.21, 0), 10.6, C(124, 118, 112), slate)
+	for i = 0, 1 do
+		part(m, "Stair", V(6.4, 1.6, 2), cf * CFrame.new(0, -0.95 - i * 0.55, -10.6 - i * 1.5), C(120, 116, 112), slate)
+	end
 	local function round(k: number, r: number, y: number): Vector3 -- k = 0.5 is the middle of the door
 		local a = (k - 0.5) / 8 * math.pi * 2
 		return cf * V(math.sin(a) * r, y, -math.cos(a) * r)
 	end
+	local EAVE, TIP = 9.7, 16.6
 	for k = 0, 7 do
 		local foot = round(k, 8.6, 0)
-		rod(m, "Column", foot, round(k, 8.6, 0.7), 1.3, CREAM, slate)
-		rod(m, "Column", foot, round(k, 8.6, 9.4), 0.74, CREAM, Enum.Material.Plaster)
-		rod(m, "Column", round(k, 8.6, 8.9), round(k, 8.6, 9.6), 1.15, CREAM, slate)
-		small(rod(m, "Beam", round(k, 8.6, 9.8), round(k + 1, 8.6, 9.8), 0.7, CREAM, Enum.Material.Plaster))
-		small(rod(m, "Beam", round(k, 8.6, 10.5), round(k + 1, 8.6, 10.5), 0.35, CREAM, Enum.Material.Plaster))
-		-- The ribs of the dome, and three hoops that hold them.
-		for i = 0, 5 do
-			local a, b = i / 6 * math.pi / 2, (i + 1) / 6 * math.pi / 2
-			small(rod(m, "Rib", round(k, 8.6 * math.cos(a), 10.4 + math.sin(a) * 6.4), round(k, 8.6 * math.cos(b), 10.4 + math.sin(b) * 6.4), 0.3, CREAM, Enum.Material.Metal))
-			if i > 0 and i % 2 == 1 or i == 4 then
-				small(rod(m, "Hoop", round(k, 8.6 * math.cos(a), 10.4 + math.sin(a) * 6.4), round(k + 1, 8.6 * math.cos(a), 10.4 + math.sin(a) * 6.4), 0.2, CREAM, Enum.Material.Metal))
+		local face = CFrame.lookAt(foot, V(cf.X, foot.Y, cf.Z))
+		part(m, "Plinth", V(1.8, 2.6, 1.8), face * CFrame.new(0, 1.3, 0), STONE, slate)
+		small(part(m, "Plinth", V(2.1, 0.3, 2.1), face * CFrame.new(0, 2.7, 0), C(134, 130, 126), slate))
+		part(m, "Post", V(0.85, 7.6, 0.85), face * CFrame.new(0, 6.4, 0), WALNUT, wood)
+		small(part(m, "Collar", V(1, 0.35, 1), face * CFrame.new(0, 3.05, 0), IRON, metal))
+		-- Ring beam, braces and rafters.
+		small(rod(m, "Beam", round(k, 8.6, 10), round(k + 1, 8.6, 10), 0.75, WALNUT, wood))
+		for _, s in { -1, 1 } do
+			small(rod(m, "Brace", round(k, 8.6, 7.6), round(k + s * 0.3, 8.6, 9.8), 0.34, WALNUT, wood))
+		end
+		small(rod(m, "Rafter", round(k, 11.3, EAVE - 0.15), cf * V(0, TIP - 0.3, 0), 0.42, OAK, wood))
+		-- Four courses of slate on each side of the roof, every one a little over the next.
+		for i = 0, 3 do
+			local function edge(n: number, t: number, up: number): Vector3
+				return round(n, 11.6 * (1 - t), EAVE + (TIP - EAVE) * t + up)
+			end
+			local t0, t1 = i / 4, (i + 1) / 4 + 0.02
+			local color = ROOF:Lerp(C(48, 54, 60), ((i + k) % 3) * 0.22)
+			Build.triangle(m, edge(k, t0, 0.24), edge(k + 1, t0, 0.24), edge(k, math.min(1, t1), 0.1), 0.22, color, slate)
+			if i < 3 then
+				Build.triangle(m, edge(k + 1, t0, 0.24), edge(k + 1, t1, 0.1), edge(k, t1, 0.1), 0.22, color, slate)
 			end
 		end
-		-- Roses go up the columns and over the shoulder of the dome.
-		for i = 0, 2 do
-			Forest.put(m, "Rose", CFrame.new(round(k, 9.3, -0.4 + i * 1.5)) * CFrame.Angles(0, k * 2 + i, 0), 2.5 - i * 0.4)
+		small(rod(m, "Hip", round(k, 11.7, EAVE + 0.32), cf * V(0, TIP + 0.3, 0), 0.34, COPPER, metal))
+		small(rod(m, "Gutter", round(k, 11.7, EAVE + 0.1), round(k + 1, 11.7, EAVE + 0.1), 0.3, COPPER, metal))
+		if k > 0 then
+			local mid = round(k + 0.5, 7.1, 1.7)
+			local seat = CFrame.lookAt(mid, V(cf.X, mid.Y, cf.Z))
+			part(m, "Bench", V(5, 0.35, 1.8), seat, OAK, wood)
+			small(part(m, "Cushion", V(4.7, 0.22, 1.6), seat * CFrame.new(0, 0.28, 0), C(62, 76, 84), Enum.Material.Leather))
+			for i = 0, 2 do
+				small(part(m, "Back", V(5.2, 0.42, 0.18), seat * CFrame.new(0, 0.95 + i * 0.62, 1.05 + i * 0.05), WALNUT, wood))
+			end
+			for _, x in { -2.1, 2.1 } do
+				small(part(m, "Leg", V(0.5, 1.5, 1.5), seat * CFrame.new(x, -0.85, 0), STONE, slate))
+				Build.seat(m, "Sit", seat * CFrame.new(x * 0.6, 0.42, 0), V(1.9, 0.2, 1.4))
+			end
 		end
 		if k % 2 == 0 then
-			Forest.put(m, "Laurel", CFrame.new(round(k, 8.5, 10.2)) * CFrame.Angles(0.3, k, 0), 2.6)
-			Forest.put(m, "Rose", CFrame.new(round(k, 7.8, 12.2)) * CFrame.Angles(0, k, 0), 2.2)
+			Rooms.hanging(m, round(k + 0.5, 8.6, 9.6), 1.6, 20, 0.16)
 		end
-		Forest.wisteria(m, round(k + 0.3, 8.5, 9.7), random:NextNumber(1.8, 2.8), random)
-		Forest.wisteria(m, round(k + 0.7, 8.5, 9.7), random:NextNumber(1.4, 2.4), random)
-		if k > 0 then
-			local mid = round(k + 0.5, 7.2, 1.7)
-			local face = CFrame.lookAt(mid, V(cf.X, mid.Y, cf.Z))
-			part(m, "Bench", V(5.4, 0.3, 1.7), face, OAK, wood)
-			small(part(m, "Back", V(5.2, 1.5, 0.2), face * CFrame.new(0, 1.5, 0.95) * CFrame.Angles(-0.12, 0, 0), OAK, wood))
-			for _, x in { -2.2, 2.2 } do
-				small(part(m, "Leg", V(0.35, 1.5, 1.4), face * CFrame.new(x, -0.85, 0), CREAM, slate))
-				Build.seat(m, "Sit", face * CFrame.new(x * 0.6, 0.22, 0), V(1.9, 0.2, 1.4))
-			end
+		-- Ferns and stones at the foot, nothing that blooms.
+		if k > 1 then
+			local out = round(k, 11.6, 0)
+			Forest.put(m, if k % 2 == 0 then "Fern" else "FernTall", CFrame.new(ground(out.X, out.Z) - V(0, 0.2, 0)) * CFrame.Angles(0, k * 2, 0), 3)
+			local by2 = round(k + 0.45, 11.8, 0)
+			Forest.rock(m, "StoneFlat", ground(by2.X, by2.Z), 1.3, random)
 		end
 	end
-	small(egg(m, "Top", V(1.3, 1.6, 1.3), cf * CFrame.new(0, 17.2, 0), C(196, 160, 96), Enum.Material.Metal))
-	Rooms.hanging(m, cf * V(0, 16.6, 0), 6.4, 30, 0.6)
-	-- A bowl of flowers in the middle.
-	rod(m, "Bowl", cf * V(0, 0.2, 0), cf * V(0, 1.5, 0), 1.1, CREAM, slate)
-	small(egg(m, "Bowl", V(3.6, 1.5, 3.6), cf * CFrame.new(0, 1.8, 0), CREAM, slate))
+	small(rod(m, "Tip", cf * V(0, TIP, 0), cf * V(0, TIP + 2.4, 0), 0.3, COPPER, metal))
+	small(ball(m, "Tip", cf * V(0, TIP + 0.8, 0), 0.9, COPPER, metal))
+	-- The fire bowl.
+	rod(m, "Bowl", cf * V(0, 0.1, 0), cf * V(0, 0.9, 0), 2.6, STONE, slate)
+	rod(m, "Bowl", cf * V(0, 0.9, 0), cf * V(0, 1.7, 0), 4.2, C(92, 90, 92), slate)
+	small(rod(m, "Bowl", cf * V(0, 1.7, 0), cf * V(0, 1.86, 0), 4.5, COPPER, metal))
+	small(rod(m, "Coals", cf * V(0, 1.8, 0), cf * V(0, 1.92, 0), 3.7, C(34, 30, 30), slate))
 	for i = 0, 3 do
-		Forest.put(m, ({ "Lily", "Hydrangea", "Rose", "Tulip" })[i + 1], cf * CFrame.new(math.cos(i * 1.6) * 0.8, 1.9, math.sin(i * 1.6) * 0.8) * CFrame.Angles(0, i, 0), 1.7)
+		local a = i / 4 * math.pi * 2
+		small(rod(m, "Log", cf * V(math.cos(a) * 1.3, 1.95, math.sin(a) * 1.3), cf * V(-math.cos(a) * 0.2, 2.6, -math.sin(a) * 0.2), 0.36, Build.Bark, wood))
 	end
+	local ember = small(part(m, "Ember", V(1.2, 0.3, 1.2), cf * CFrame.new(0, 2, 0), C(255, 110, 44), Enum.Material.Neon))
+	local fire = Instance.new("Fire")
+	fire.Size, fire.Heat = 5, 9
+	fire.Color, fire.SecondaryColor = C(255, 164, 82), C(214, 70, 34)
+	fire.Parent = ember
+	local light = Build.glow(ember, 26, 0.4, C(255, 158, 84))
+	light.Name = "FireLight"
+	CollectionService:AddTag(light, "FireLight")
 end
 
--- Low stones and a line of small flowers on both sides of the paths through the garden.
 local function borders(parent: Instance, random: Random)
 	local m = group(parent, "Borders")
 	local NAMES = { "Lavender", "Cosmos", "Tulip", "Lavender", "BluePoppy", "Cosmos" }
@@ -419,9 +449,6 @@ local function borders(parent: Instance, random: Random)
 					-- Not across another path, not in the way to the stairs, only in the garden.
 					if far < 60 or far > Land.Garden.far + 6 or Land.pathDistance(p.X, p.Z) < 4.3 or Land.trail(p.X, p.Z) < 4.5 or bank < 2.5 or not Garden.free(p.X, p.Z) then
 						continue
-					end
-					if random:NextNumber() < 0.8 then
-						Forest.rock(m, "Stone", ground(p.X, p.Z) - V(0, 0.35, 0), random:NextNumber(0.9, 1.5), random)
 					end
 					if run % 2 == 0 then
 						local q = p + side * s * 1.5
@@ -609,10 +636,8 @@ local function hollow(parent: Instance, random: Random)
 end
 
 -- ── Things to sit on and look at ────────────────────────────────────────────
-local function blossom(parent: Instance, x: number, z: number, tall: number, random: Random)
-	local m = Forest.tree(parent, "Cherry", ground(x, z), tall, random)
-	Forest.tint(m, C(255, 214, 228):Lerp(C(255, 246, 248), random:NextNumber()))
-	m:SetAttribute("Leaf", C(255, 190, 214))
+local function maple(parent: Instance, x: number, z: number, tall: number, random: Random)
+	Forest.tree(parent, "Maple", ground(x, z), tall * 1.35, random)
 end
 
 local function places(parent: Instance, random: Random)
@@ -629,17 +654,17 @@ local function places(parent: Instance, random: Random)
 	local look = CFrame.lookAt(mid, pool)
 	Build.bench(m, look * CFrame.new(-4.6, 0, 2.4) * CFrame.Angles(0, -0.2, 0))
 	Build.bench(m, look * CFrame.new(4.6, 0, 2.4) * CFrame.Angles(0, 0.2, 0))
-	-- On the top: one bench over the valley, under a blossom tree.
+	-- On the top: one bench over the valley, under a maple.
 	local top = by(-2, 17, 0)
 	local seat = ground(top.X, top.Z)
 	Build.bench(m, CFrame.lookAlong(seat, OUT))
 	Build.lamp(m, CFrame.new(ground(top.X - 5, top.Z)), 6, Build.Warm, 30)
 	for _, p in { { -14, 27, 20 }, { -20, -14, 24 }, { 4, -26, 17 } } do
 		local at = by(p[1], p[2], 0)
-		blossom(m, at.X, at.Z, p[3], random)
+		maple(m, at.X, at.Z, p[3], random)
 	end
 	for _, p in { { -92, 96, 19 }, { -138, 158, 22 }, { -206, 148, 20 }, { -252, 96, 23 }, { -290, 26, 20 }, { -6, 22, 19 }, { -186, -118, 21 }, { -238, -112, 18 } } do
-		blossom(m, p[1], p[2], p[3], random)
+		maple(m, p[1], p[2], p[3], random)
 	end
 	-- Arches over the garden path.
 	for _, w in { { -66, 84 }, { -142, 144 }, { -248, 93 }, { -268, 36 } } do
