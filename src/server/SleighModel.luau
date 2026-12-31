@@ -8,11 +8,11 @@ local SleighModel = {}
 
 local RED, GREEN = Color3.fromRGB(132, 30, 36), Color3.fromRGB(36, 78, 60)
 local GOLD = Color3.fromRGB(212, 170, 92)
-local COAT, PALE, HORN = Color3.fromRGB(112, 82, 62), Color3.fromRGB(190, 168, 146), Color3.fromRGB(202, 180, 148)
+local COAT, PALE, HORN = Color3.fromRGB(88, 62, 46), Color3.fromRGB(150, 130, 110), Color3.fromRGB(202, 180, 148)
 local V = Vector3.new
 
 local function reindeer(car: Model, base: CFrame, first: boolean)
-	local fur = Enum.Material.Fabric
+	local fur = Enum.Material.Carpet
 	local function egg(name: string, size: Vector3, at: Vector3, tilt: number, color: Color3): Part
 		return Build.egg(car, name, size, base * CFrame.new(at) * CFrame.Angles(math.rad(tilt), 0, 0), color, fur)
 	end
@@ -23,6 +23,8 @@ local function reindeer(car: Model, base: CFrame, first: boolean)
 	end
 	egg("Body", V(2.1, 2.3, 4.7), V(0, 4, 0.2), 0, COAT)
 	egg("Chest", V(1.95, 2.5, 2.2), V(0, 4.15, -1.5), 18, COAT)
+	egg("Haunch", V(2.15, 2.5, 2.3), V(0, 4.05, 1.5), -10, COAT)
+	egg("Belly", V(1.7, 1.5, 3.6), V(0, 3.45, 0.1), 0, COAT:Lerp(PALE, 0.35))
 	egg("Ruff", V(1.6, 2.1, 1.5), V(0, 4.7, -2.15), 32, PALE)
 	egg("Neck", V(1.05, 2.7, 1.25), V(0, 5.6, -2.55), 32, COAT)
 	egg("Head", V(1.05, 1.15, 1.7), V(0, 6.75, -3.4), 14, COAT)
@@ -105,7 +107,7 @@ end
 
 local function santaSleigh(car: Model, base: CFrame)
 	runners(car, base, 5.4, 9, 0.7)
-	local paint = Enum.Material.Wood
+	local paint = Enum.Material.SmoothPlastic
 	Build.part(car, "Floor", V(5, 0.4, 9), base * CFrame.new(0, 2, 0), RED, paint)
 	for _, side in { -1, 1 } do
 		-- The side sweeps up toward the back, board by board.
@@ -224,6 +226,16 @@ function SleighModel.build(parent: Instance, dock: CFrame): Folder
 			snow.Color = ColorSequence.new(Color3.fromRGB(255, 226, 176), Color3.fromRGB(170, 200, 255))
 			snow.Transparency = NumberSequence.new(0.2, 1)
 			snow.Parent = tail
+		end
+	end
+	-- Lacquer and brass pick up the sky and the lights overhead.
+	for _, item in sleigh:GetDescendants() do
+		if item:IsA("BasePart") then
+			if item.Material == Enum.Material.Metal and item.Color == GOLD then
+				item.Reflectance = 0.22
+			elseif item.Color == RED and item.Material == Enum.Material.SmoothPlastic then
+				item.Reflectance = 0.1
+			end
 		end
 	end
 	sleigh.Parent = parent
