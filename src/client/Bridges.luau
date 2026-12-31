@@ -119,7 +119,7 @@ function Bridges.run()
 		table.clear(parts)
 		table.clear(frames)
 		for _, bridge in all do
-			if (bridge.middle - eye).Magnitude < 130 then
+			if (bridge.middle - eye).Magnitude < 150 then
 				local left = math.min(dt, 0.1)
 				while left > 0 do
 					local h = math.min(left, 1 / 90)

@@ -11,7 +11,8 @@ Land.Tree = { x = -150, z = 20 }
 Land.Station = { x = 137, z = 130, flat = 78, blend = 122, y = 9 } -- the sleigh stands here
 Land.Gate = { x = 26, z = -76 } -- the old portal in the field
 Land.Realm = { x = -12000, z = -130, y = 300, r = 175 } -- where it leads, too far off to be seen from the field
-Land.Fire = { x = -62, z = 58 }
+Land.Fire = { x = -28, z = 66 }
+Land.Draught = { x = -23, z = -107 } -- warm air that rises to the crown, outside its leaves
 Land.Pond = { x = -330, z = -70, r = 62 }
 
 -- Flat land, with a few hills as high as three or four people standing on each other (a body is about 5 studs).
@@ -19,7 +20,7 @@ Land.Level = 7
 Land.HillMost = 17
 local BUMPS: { Bump } = {
 	{ x = 70, z = 0, r = 60, h = 5 },
-	{ x = -150, z = 20, r = 110, h = 7 },
+	{ x = -150, z = 20, r = 165, h = 7 },
 	{ x = 262, z = 20, r = 62, h = 14 },
 	{ x = 330, z = 250, r = 74, h = 16 },
 	{ x = 60, z = 330, r = 66, h = 15 },
@@ -49,9 +50,9 @@ Land.Mirror = { x = 137, z = 182, r = 23 } -- the still pool it stands in
 Land.Paths = {
 	{ { 70, 0 }, { 45, -35 }, { 32, -60 } },
 	{ { 70, 0 }, { 98, 48 }, { 122, 96 } },
-	{ { 70, 0 }, { 10, 30 }, { -50, 52 } },
-	{ { -74, 56 }, { -92, 48 }, { -105, 41 } },
-	{ { -186, -4 }, { -225, -30 }, { -268, -50 } },
+	{ { 70, 0 }, { 20, 36 }, { -16, 59 } },
+	{ { -40, 68 }, { -66, 60 }, { -93, 47 } },
+	{ { -236, -34 }, { -252, -42 }, { -268, -50 } },
 	{ { 45, -35 }, { 74, -92 }, { 62, -160 }, { 22, -228 }, { -14, -300 }, { -30, -376 } }, -- into the woods
 }
 
@@ -108,8 +109,8 @@ function Land.clear(x: number, z: number): number
 	end
 	local best = math.min(
 		Land.pathDistance(x, z) - 14, from(Land.Spawn.x, Land.Spawn.z, 34), from(Land.Fire.x, Land.Fire.z, 30),
-		from(Land.Tree.x, Land.Tree.z, 78), from(Land.Pond.x, Land.Pond.z, 74), from(Land.Station.x, Land.Station.z, 74),
-		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(-54, -66, 16)
+		from(Land.Tree.x, Land.Tree.z, 104), from(Land.Pond.x, Land.Pond.z, 74), from(Land.Station.x, Land.Station.z, 74),
+		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(Land.Draught.x, Land.Draught.z, 16)
 	)
 	best = math.min(best, from(Land.Glade.x, Land.Glade.z, Land.Glade.r))
 	for _, giant in Land.Giants do

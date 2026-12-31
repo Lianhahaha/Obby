@@ -252,7 +252,7 @@ local function dice(i: number, k: number, n: number): number
 	return s - math.floor(s)
 end
 
-local BARE = { { Land.Mirror.x, Land.Mirror.z, Land.Mirror.r + 5 }, { Land.Fire.x, Land.Fire.z, 17 }, { Land.Gate.x, Land.Gate.z, 9 }, { Land.Tree.x, Land.Tree.z, 26 } }
+local BARE = { { Land.Mirror.x, Land.Mirror.z, Land.Mirror.r + 5 }, { Land.Fire.x, Land.Fire.z, 17 }, { Land.Gate.x, Land.Gate.z, 9 }, { Land.Tree.x, Land.Tree.z, 40 } }
 local function root(t: Tuft)
 	local x, z = (t.i + dice(t.i, t.k, 1)) * STEP, (t.k + dice(t.i, t.k, 2)) * STEP
 	local h = Land.height(x, z)

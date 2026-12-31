@@ -206,6 +206,9 @@
 			},
 			"SleighParts": {
 				"$path": "assets/Sleigh.rbxm"
+			},
+			"Keepers": {
+				"$path": "assets/Keepers.rbxm"
 			}
 		},
 		"MaterialService": {

@@ -19,7 +19,7 @@ return {
 	-- The sleigh
 	BoardSeconds = 20,
 	StopsPerTrip = 3,
-	TreeLightsAtStart = 26,
+	TreeLightsAtStart = 44,
 
 	-- Updrafts
 	LiftSpeed = 30,

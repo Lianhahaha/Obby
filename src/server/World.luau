@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Courses = require(Shared.Courses)
 local Land = require(Shared.Land)
+local TreePlan = require(Shared.TreePlan)
 
 local Build = require(script.Parent.Build)
 local Trees = require(script.Parent.Trees)
@@ -329,11 +330,10 @@ local function sign(parent: Instance, at: Vector3, toward: Vector3, words: strin
 	Build.sign(m, cf * CFrame.new(0, 4.8, 0), Vector3.new(7.4, 3, 0.4), words, small)
 end
 
--- Warm air between the roots carries you up to the crown.
-local function draught(parent: Instance)
-	local x, z = Land.Tree.x + 96, Land.Tree.z - 86 -- outside the great crown
+-- Warm air carries you up: one column to the top of the crown, one to the market square.
+local function draught(parent: Instance, x: number, z: number, rise: number)
 	local low = Land.height(x, z)
-	local top = low + 118
+	local top = low + rise
 	local column = part(parent, "Updraft", Vector3.new(top + 6 - low, Config.LiftRadius * 2, Config.LiftRadius * 2),
 		CFrame.new(x, (low + top + 6) / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
 	column.Shape = Enum.PartType.Cylinder
@@ -353,7 +353,7 @@ local function draught(parent: Instance)
 	local dust = Instance.new("ParticleEmitter")
 	dust.Rate = 40
 	dust.Speed = NumberRange.new(22, 30)
-	dust.Lifetime = NumberRange.new(4.4)
+	dust.Lifetime = NumberRange.new(rise / 26)
 	dust.SpreadAngle = Vector2.new(3, 3)
 	dust.Size = NumberSequence.new(0.4, 0.1)
 	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.2), NumberSequenceKeypoint.new(1, 1) })
@@ -570,7 +570,7 @@ function World.build(): Folder
 	end
 	swing(props, west(-72, -34))
 	-- Benches come in pairs that face each other.
-	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -118, 78 }, { Land.Glade.x - 12, Land.Glade.z - 5 }, { Land.Glade.x + 12, Land.Glade.z - 5 } } do
+	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -78, 128 }, { Land.Glade.x - 12, Land.Glade.z - 5 }, { Land.Glade.x + 12, Land.Glade.z - 5 } } do
 		local a, c = ground(spot[1], spot[2]), ground(spot[1], spot[2] + 9)
 		bench(props, CFrame.lookAt(a, Vector3.new(c.X, a.Y, c.Z)))
 		bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))
@@ -578,7 +578,10 @@ function World.build(): Folder
 	campfire(props)
 	pathLamps(props)
 	Christmas.build(props)
-	draught(props)
+	draught(props, Land.Draught.x, Land.Draught.z, 196)
+	local lift = TreePlan.Lift
+	local lx, lz = Land.Tree.x + math.cos(lift.angle) * lift.r, Land.Tree.z + math.sin(lift.angle) * lift.r
+	draught(props, lx, lz, Land.height(Land.Tree.x, Land.Tree.z) + TreePlan.Ring.y + 13 - Land.height(lx, lz))
 	local gate = ground(Land.Gate.x, Land.Gate.z)
 	local steps = Courses.List[1].steps
 	local first, last = steps[1], steps[#steps]

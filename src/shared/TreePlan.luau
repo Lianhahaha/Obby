@@ -10,25 +10,27 @@ export type P = { number }
 export type Node = { at: P, from: number, width: number, kids: number, weight: number }
 export type House = { name: string, angle: number, far: number, y: number }
 
-TreePlan.Height, TreePlan.Radius, TreePlan.Strands = 185, 15, 7
-TreePlan.Split = 0.42 * 185 -- where the trunks part
-TreePlan.Ring = { y = 50, inner = 12.6, outer = 24, narrow = 19.6, pieces = 24 }
-TreePlan.Deck = { side = 11, front = -9, back = 11 } -- of a house: x from -side to side, the front looks at the trunk
-TreePlan.Walk = -5.6 -- how far out on the porch the bridges between houses begin
+TreePlan.Height, TreePlan.Radius, TreePlan.Strands = 305, 24, 7
+TreePlan.Split = 0.42 * 305 -- where the trunks part
+-- The market square: a round deck with the trunk in its middle. Its boards lie in bands from ring to ring.
+TreePlan.Ring = { y = 60, inner = 22.5, outer = 60, bands = { 22.5, 31.5, 40.5, 50, 60 } }
+TreePlan.Stair = { r = 36, wide = 7, hole = math.rad(27) } -- the winding flight comes up through the second band
+TreePlan.Deck = { side = 17, front = -14, back = 17 } -- of a house: x from -side to side, the front looks at the trunk
+TreePlan.Walk = -8.6 -- how far out on the porch the bridges between houses begin
 
 local TAU = math.pi * 2
 -- The first flight climbs between two roots, on the side people come from. The second winds up from there to the ring.
 TreePlan.Foot = math.rad(25.7)
-TreePlan.Landing = 14
+TreePlan.Landing = 16
 local OPEN = TreePlan.Foot - math.rad(112) -- the stairs end here; the houses follow from it, so no limb crosses them
 TreePlan.Open = OPEN
 local FIFTH = TAU / 5
 TreePlan.Houses = {
-	{ name = "Hearth", angle = OPEN - math.rad(10), far = 47, y = 54 },
-	{ name = "Tea", angle = OPEN - math.rad(10) + FIFTH, far = 46, y = 60 },
-	{ name = "Books", angle = OPEN - math.rad(10) + FIFTH * 2, far = 48, y = 66 },
-	{ name = "Dream", angle = OPEN - math.rad(10) + FIFTH * 3, far = 46, y = 62 },
-	{ name = "Lookout", angle = OPEN - math.rad(10) + FIFTH * 4, far = 46, y = 57 },
+	{ name = "Hearth", angle = OPEN - math.rad(10), far = 104, y = 64 },
+	{ name = "Tea", angle = OPEN - math.rad(10) + FIFTH, far = 104, y = 68 },
+	{ name = "Books", angle = OPEN - math.rad(10) + FIFTH * 2, far = 105, y = 73 },
+	{ name = "Dream", angle = OPEN - math.rad(10) + FIFTH * 3, far = 104, y = 70 },
+	{ name = "Lookout", angle = OPEN - math.rad(10) + FIFTH * 4, far = 104, y = 66 },
 } :: { House }
 
 -- The trunk is this thick at a height, bark included.
@@ -49,28 +51,48 @@ end
 function TreePlan.limb(house: House): { P }
 	local out: { P } = {}
 	for _, p in {
-		{ 7, math.min(house.y - 22, 34) }, { 16, math.min(house.y - 16, 41) }, { 27, math.min(house.y - 9.5, 45) }, { house.far - 6, house.y - 4.4 },
-		{ house.far + 12, house.y - 3.2 }, { house.far + 23, house.y + 0.5 }, { house.far + 32, house.y + 5 },
+		{ 11, 42 }, { 26, 49 }, { 44, 52 }, { 62, 53.5 }, { house.far - 12, house.y - 6.2 }, -- under the square, then up to the house
+		{ house.far + 17, house.y - 5 }, { house.far + 36, house.y + 1 }, { house.far + 52, house.y + 9 },
 	} do
 		table.insert(out, { math.cos(house.angle) * p[1], p[2], math.sin(house.angle) * p[1] })
 	end
 	return out
 end
 
+-- Warm air beside the square, and the two lines people ride down. "from" and "to" are where hands hold the line.
+TreePlan.Lift = { angle = math.rad(12), r = 67.5 }
+type Line = { from: P, x: number, z: number } -- x and z: where on the land it ends, measured from the foot of the tree
+TreePlan.Lines = {
+	{ from = { 57.5 * math.cos(math.rad(29)), TreePlan.Ring.y + 8, 57.5 * math.sin(math.rad(29)) }, x = 112, z = 62 }, -- to the fire
+	{ from = TreePlan.beside(TreePlan.Houses[2], -16.4, 8, 10), x = 250, z = 86 }, -- to Santa's clearing
+} :: { Line }
+
 -- No wood and no leaves here: houses with their roofs, porches, bridges and the way round the trunk.
 function TreePlan.taken(x: number, y: number, z: number, room: number): boolean
 	local flat = math.sqrt(x * x + z * z)
-	if flat < 27 + room and y < TreePlan.Ring.y + 12 + room then
+	if flat < 63 + room and y < TreePlan.Ring.y + 27 + room then
 		return true
+	end
+	local lift = TreePlan.Lift
+	if y < TreePlan.Ring.y + 34 and (x - math.cos(lift.angle) * lift.r) ^ 2 + (z - math.sin(lift.angle) * lift.r) ^ 2 < (8 + room) ^ 2 then
+		return true
+	end
+	for _, line in TreePlan.Lines do
+		local dx, dz = line.x - line.from[1], line.z - line.from[3]
+		local t = math.clamp(((x - line.from[1]) * dx + (z - line.from[3]) * dz) / (dx * dx + dz * dz), 0, 1)
+		local level = line.from[2] + (18 - line.from[2]) * t
+		if (x - line.from[1] - dx * t) ^ 2 + (z - line.from[3] - dz * t) ^ 2 < (4 + room) ^ 2 and y > level - 12 - room and y < level + 4 + room then
+			return true
+		end
 	end
 	for i, h in TreePlan.Houses do
 		local c, s = math.cos(h.angle), math.sin(h.angle)
 		local out, across = x * c + z * s - h.far, x * s - z * c
-		if math.abs(across) < 11 + room and out > -10 - room and out < 12 + room and y > h.y - 2 - room and y < h.y + 19 + room then
+		if math.abs(across) < 17 + room and out > -15 - room and out < 18 + room and y > h.y - 2 - room and y < h.y + 27 + room then
 			return true
 		end
 		local n = TreePlan.Houses[i % #TreePlan.Houses + 1]
-		local a, b = TreePlan.beside(h, -11, 0, TreePlan.Walk), TreePlan.beside(n, 11, 0, TreePlan.Walk)
+		local a, b = TreePlan.beside(h, -17, 0, TreePlan.Walk), TreePlan.beside(n, 17, 0, TreePlan.Walk)
 		local dx, dz = b[1] - a[1], b[3] - a[3]
 		local t = math.clamp(((x - a[1]) * dx + (z - a[3]) * dz) / (dx * dx + dz * dz), 0, 1)
 		local away = math.sqrt((x - a[1] - dx * t) ^ 2 + (z - a[3] - dz * t) ^ 2)
@@ -84,7 +106,7 @@ end
 
 -- Wood that reaches for the light. "random" gives a number from 0 to 1.
 function TreePlan.grow(random: () -> number): { Node }
-	local STEP, SEE, REACHED = 5.2, 46, 9.5
+	local STEP, SEE, REACHED = 7.4, 72, 13.5
 	local nodes: { Node } = {}
 	local dirs: { P } = {}
 	local function add(x: number, y: number, z: number, from: number, dx: number, dy: number, dz: number): number
@@ -114,18 +136,18 @@ function TreePlan.grow(random: () -> number): { Node }
 		end
 	end
 	-- The crown is a wide dome, fuller toward its skin than in its heart.
-	while #lights < 620 do
+	while #lights < 900 do
 		local x, y, z = random() * 2 - 1, random() * 2 - 1, random() * 2 - 1
 		local d = math.sqrt(x * x + y * y + z * z)
 		if d < 1 and d > 0.4 and y > -0.62 and random() < 0.35 + d * 0.65 then
 			local bump = 0.86 + 0.14 * math.sin(math.atan2(z, x) * 5 + y * 3)
-			light(x * 92 * bump, 124 + y * 66 * bump, z * 92 * bump, 0)
+			light(x * 150 * bump, 203 + y * 106 * bump, z * 150 * bump, 0)
 		end
 	end
 	-- And a skirt of leaves hangs round the houses, so they sit inside the tree and not under it.
-	while #lights < 840 do
-		local a, r = random() * TAU, 64 + random() * 34
-		light(math.cos(a) * r, 56 + random() * 26, math.sin(a) * r, 1)
+	while #lights < 1230 do
+		local a, r = random() * TAU, 112 + random() * 52
+		light(math.cos(a) * r, 82 + random() * 44, math.sin(a) * r, 1)
 	end
 	local kin: { number } = {}
 	for n = 1, #nodes do
@@ -175,7 +197,7 @@ function TreePlan.grow(random: () -> number): { Node }
 				kin[add(ax, ay, az, n, x, y, z)] = kin[n]
 			end
 		end
-		if #nodes < before or #nodes > 1000 then
+		if #nodes < before or #nodes > 1500 then
 			break
 		end
 		look(before)
@@ -196,7 +218,7 @@ function TreePlan.grow(random: () -> number): { Node }
 		end
 	end
 	for n, node in nodes do
-		node.width = math.min(0.42 + 0.95 * (node.weight - 1) ^ 0.62, if kin[n] == 1 then 2.8 else 7.6)
+		node.width = math.min(0.55 + 1.2 * (node.weight - 1) ^ 0.62, if kin[n] == 1 then 3.6 else 12)
 	end
 	for _, node in nodes do
 		node.kids = 0

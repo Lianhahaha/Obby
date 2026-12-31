@@ -52,21 +52,21 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 				local r = R * (1 - 0.62 * t ^ 0.6) + R * (0.98 - 0.42 * t) * 0.36
 				return base + V(math.cos(angle) * r, t * H, math.sin(angle) * r)
 			end
-			bark(tree, vine(a), vine(b), 2.1 - i * 0.09 + random:NextNumber(-0.2, 0.2), false)
+			bark(tree, vine(a), vine(b), 3.3 - i * 0.14 + random:NextNumber(-0.2, 0.2), false)
 		end
 		-- The stairs stand between the last root and the first, so those two keep to their own side.
 		local bend = if s == Plan.Strands then -0.05 elseif s == 1 then 0.05 else random:NextNumber(-0.16, 0.16)
 		local last = twist(0)
 		for j = 1, 13 do
 			local angle = start + bend * j * 0.62
-			local r = R * (1 + j * 0.31)
+			local r = R * (1 + j * 0.21)
 			local x, z = base.X + math.cos(angle) * r, base.Z + math.sin(angle) * r
 			local here = Build.ground(x, z) + V(0, R * 0.72 * (1 - j / 13) ^ 1.7 - (if j == 13 then 1.2 else 0), 0)
 			bark(tree, last, here, R * (0.8 - 0.055 * j), true)
 			if j == 6 or j == 9 then
 				-- Side roots.
 				local out = angle + (if j == 6 then 0.5 else -0.55)
-				local far = V(here.X + math.cos(out) * 13, 0, here.Z + math.sin(out) * 13)
+				local far = V(here.X + math.cos(out) * 19, 0, here.Z + math.sin(out) * 19)
 				if math.abs(math.atan2(far.Z - base.Z, far.X - base.X) - Plan.Foot) > 0.24 then
 					bark(tree, here, Build.ground(far.X, far.Z) - V(0, 1, 0), R * 0.2, true)
 				end
@@ -74,10 +74,10 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 			-- Moss lies along the back of the root, in many small pads.
 			local width = R * (0.8 - 0.055 * j)
 			local along = CFrame.lookAt(here, last)
-			for _ = 1, if j > 1 and j < 11 then 4 else 0 do
+			for _ = 1, if j > 1 and j < 11 then 5 else 0 do
 				local turn = random:NextNumber(-0.7, 0.7)
 				local pad = along * CFrame.new(0, 0, -random:NextNumber(0, 4.6)) * CFrame.Angles(0, 0, turn) * CFrame.new(0, width * 0.5 - 0.12, 0)
-				still(egg(tree, "Moss", V(random:NextNumber(1, 2.8), random:NextNumber(0.35, 0.7), random:NextNumber(1.4, 3.6)), pad, Color3.fromRGB(70, 90, 46):Lerp(Color3.fromRGB(104, 116, 58), random:NextNumber()), Enum.Material.LeafyGrass)).CastShadow = false
+				still(egg(tree, "Moss", V(random:NextNumber(1.4, 4), random:NextNumber(0.4, 0.9), random:NextNumber(1.8, 4.8)), pad, Color3.fromRGB(70, 90, 46):Lerp(Color3.fromRGB(104, 116, 58), random:NextNumber()), Enum.Material.LeafyGrass)).CastShadow = false
 			end
 			last = here
 		end
@@ -88,7 +88,7 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 		local limb = Plan.limb(h)
 		for i = 2, #limb do
 			local a, b = limb[i - 1], limb[i]
-			bark(tree, base + V(a[1], a[2], a[3]), base + V(b[1], b[2], b[3]), ({ 0, 6.2, 5.6, 4.9, 4.2, 3.5, 3 })[i], true)
+			bark(tree, base + V(a[1], a[2], a[3]), base + V(b[1], b[2], b[3]), ({ 0, 9.6, 8.6, 7.4, 6.4, 5.4, 4.6, 3.8 })[i], true)
 		end
 	end
 
@@ -127,13 +127,13 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 		bough[n] = group
 		local p = at(n)
 		if group then
-			local twig = bark(group, at(from), p, math.min(node.width, 1.25), false, "Twig")
+			local twig = bark(group, at(from), p, math.min(node.width, 1.7), false, "Twig")
 			twig.CanTouch, twig.CanQuery, twig.CastShadow = false, false, false
 		else
 			bark(tree, at(from), p, node.width, node.width > 1.6)
 		end
 		-- Leaves sit on young wood only, bigger where a twig ends.
-		local across = if node.kids == 0 then random:NextNumber(17, 25) elseif group and random:NextNumber() < 0.4 then random:NextNumber(12, 17) else 0
+		local across = if node.kids == 0 then random:NextNumber(23, 34) elseif group and random:NextNumber() < 0.4 then random:NextNumber(16, 23) else 0
 		if across > 0 and not Plan.taken(node.at[1], node.at[2], node.at[3], across * 0.2) then
 			Forest.spray(group or tree, p, across, random)
 		end
@@ -146,9 +146,9 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 	random:Shuffle(ends)
 	local hung = 0
 	for _, from in ends do
-		local long = random:NextNumber(4, 15)
+		local long = random:NextNumber(5, 22)
 		local p = from - base
-		if hung < 72 and not Plan.taken(p.X, p.Y - long, p.Z, 3) then
+		if hung < 120 and not Plan.taken(p.X, p.Y - long, p.Z, 3) then
 			hung += 1
 			local m = Instance.new("Model")
 			m.Name = "Hanging"
@@ -169,8 +169,8 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 	end
 
 	-- Ferns and small things that like the shade between the roots.
-	for i = 1, 46 do
-		local a, r = random:NextNumber(0, 6.283), random:NextNumber(25, 60)
+	for i = 1, 74 do
+		local a, r = random:NextNumber(0, 6.283), random:NextNumber(38, 100)
 		if math.abs((a - Plan.Foot + math.pi) % (2 * math.pi) - math.pi) > 0.2 then
 			Forest.put(tree, ({ "Fern", "FernTall", "Fern", "Clover", "Laurel" })[i % 5 + 1], CFrame.new(Build.ground(base.X + math.cos(a) * r, base.Z + math.sin(a) * r) - V(0, 0.2, 0)) * CFrame.Angles(0, a * 7, 0), random:NextNumber(1.8, 3.6))
 		end
@@ -212,119 +212,183 @@ local function boards(m: Instance, cf: CFrame, wide: number, deep: number, rando
 	end
 end
 
-local function ringAndStairs(m: Instance, base: Vector3, random: Random)
-	local ring = Plan.Ring
-	local function on(angle: number, r: number, y: number): Vector3
+local function around(base: Vector3): (number, number, number) -> Vector3
+	return function(angle: number, r: number, y: number): Vector3
 		return base + V(math.cos(angle) * r, y, math.sin(angle) * r)
 	end
-	local slice = math.pi * 2 / ring.pieces
-	local edge: { Vector3 } = {}
-	for i = 0, ring.pieces - 1 do
-		-- Going round from the head of the stairs. The first two pieces are narrow: people come up there.
-		local a = Plan.Open + (i + 0.5) * slice
-		local outer = if i < 2 then ring.narrow else ring.outer
-		for k = 0, 3 do
-			local b = a + (k - 1.5) * slice / 4
-			local long = outer - ring.inner + random:NextNumber(-0.2, 0.25)
-			local middle = on(b, ring.inner + long / 2, ring.y - 0.16)
-			part(m, "Board", V(outer * slice / 4 + 0.1, 0.32 + (k % 2) * 0.02, long), CFrame.lookAt(middle, middle + V(math.cos(b), 0, math.sin(b))), PALE:Lerp(TIMBER, random:NextNumber(0, 0.7)), wood)
+end
+
+-- Where the outer rail of the square is open: at every bridge, at the warm air and at the line to the fire.
+local function gaps(): { { number } }
+	local ring = Plan.Ring
+	local list = { { Plan.Lift.angle, 5.4 / ring.outer }, { math.atan2(Plan.Lines[1].from[3], Plan.Lines[1].from[1]), 2.6 / ring.outer } }
+	for _, h in Plan.Houses do
+		table.insert(list, { h.angle, 2.9 / ring.outer })
+	end
+	local first = list[1][1]
+	for _, g in list do
+		g[1] = first + (g[1] - first) % (math.pi * 2)
+	end
+	table.sort(list, function(a: { number }, b: { number }): boolean
+		return a[1] < b[1]
+	end)
+	return list
+end
+
+local function ringAndStairs(m: Instance, base: Vector3, random: Random)
+	local ring, stair = Plan.Ring, Plan.Stair
+	local on = around(base)
+	local TAU = math.pi * 2
+	local function inHole(angle: number): boolean
+		return (angle - Plan.Open) % TAU < stair.hole
+	end
+	-- Boards in four bands, each laid the other way round in tone, with a curved plank where two bands meet.
+	for b = 1, #ring.bands - 1 do
+		local near, far = ring.bands[b], ring.bands[b + 1]
+		local count = math.floor(TAU * far / 2.7)
+		for i = 0, count - 1 do
+			local a = Plan.Open + (i + 0.5) * TAU / count
+			if b == 2 and inHole(a) then
+				continue
+			end
+			local long = far - near + (if b == #ring.bands - 1 then random:NextNumber(-0.25, 0.3) else 0)
+			local middle = on(a, near + long / 2, ring.y - 0.17)
+			local tone = PALE:Lerp(TIMBER, (b % 2) * 0.35 + random:NextNumber(0, 0.5))
+			part(m, "Board", V(TAU * far / count + 0.04, 0.32 + (i % 2) * 0.02, long), CFrame.lookAt(middle, middle + V(math.cos(a), 0, math.sin(a))), tone, wood)
 		end
-		still(rod(m, "Joist", on(a - slice / 2, outer - 1, ring.y - 0.75), on(a + slice / 2, outer - 1, ring.y - 0.75), 0.75, TIMBER, wood))
+		if b > 1 then
+			for i = 0, 71 do
+				local a = Plan.Open + (i + 0.5) * TAU / 72
+				local p = on(a, near, ring.y - 0.1)
+				still(part(m, "Seam", V(TAU * near / 72 + 0.1, 0.3, 0.7), CFrame.lookAt(p, V(base.X, p.Y, base.Z)), TIMBER, wood)).CastShadow = false
+			end
+		end
+	end
+	-- What holds it: two hoops, and struts that lean back to the trunk where nobody climbs.
+	for i = 0, 35 do
+		local a, b = Plan.Open + i * TAU / 36, Plan.Open + (i + 1) * TAU / 36
+		still(rod(m, "Joist", on(a, ring.outer - 2.5, ring.y - 1), on(b, ring.outer - 2.5, ring.y - 1), 1.2, TIMBER, wood))
+		if not inHole((a + b) / 2) then
+			still(rod(m, "Joist", on(a, 42.5, ring.y - 0.9), on(b, 42.5, ring.y - 0.9), 1, TIMBER, wood))
+		end
 		if i % 2 == 0 then
-			still(rod(m, "Strut", on(a, outer - 1.2, ring.y - 0.8), on(a, Plan.girth(ring.y - 9) - 1.5, ring.y - 9), 0.8, TIMBER, wood))
+			still(rod(m, "Beam", on(a, if inHole(a) then 41 else 24, ring.y - 0.8), on(a, ring.outer - 1, ring.y - 0.8), 0.9, TIMBER, wood))
+			local along = ((a - Plan.Open) % TAU) / (Plan.Foot - Plan.Open)
+			if along > 1.04 or along < 0.36 and along > 0.02 then
+				still(rod(m, "Strut", on(a, ring.outer - 4, ring.y - 1.2), on(a, Plan.girth(ring.y - 21) - 2, ring.y - 21), 1.5, TIMBER, wood))
+			end
 		end
 	end
-	-- The rail leaves a gap at the first house and at the stairs.
-	local gap = Plan.Houses[1].angle
-	local from = gap + math.pi * 2 - 2.9 / ring.outer
-	table.insert(edge, on(Plan.Open + 2 * slice, ring.narrow, ring.y))
-	for i = 0, 18 do
-		table.insert(edge, on(Plan.Open + 2 * slice + (from - Plan.Open - 2 * slice) * i / 18, ring.outer - 0.35, ring.y))
+	-- The outer rail, from gap to gap.
+	local open = gaps()
+	for i, g in open do
+		local h = open[i % #open + 1]
+		local from = g[1] + g[2]
+		local to = (if i == #open then h[1] + TAU else h[1]) - h[2]
+		local count = math.max(1, math.round((to - from) * ring.outer / 7))
+		local edge: { Vector3 } = {}
+		for k = 0, count do
+			table.insert(edge, on(from + (to - from) * k / count, ring.outer - 0.4, ring.y))
+		end
+		rail(m, edge)
 	end
-	rail(m, edge)
-	rail(m, { on(Plan.Open + 0.02, ring.narrow, ring.y), on(Plan.Open + slice, ring.narrow - 0.1, ring.y), on(Plan.Open + 2 * slice, ring.narrow, ring.y) })
-	rail(m, { on(gap + 2.9 / ring.outer, ring.outer - 0.35, ring.y), on(Plan.Open - 0.005, ring.outer - 0.35, ring.y) })
+	-- Rails round the hole people come up through. It is open at the top step.
+	for _, r in { stair.r - stair.wide / 2 - 0.7, stair.r + stair.wide / 2 + 0.7 } do
+		local edge: { Vector3 } = {}
+		for k = 0, 3 do
+			table.insert(edge, on(Plan.Open + 0.01 + stair.hole * k / 3, r, ring.y))
+		end
+		rail(m, edge)
+	end
+	rail(m, { on(Plan.Open + stair.hole + 0.01, stair.r - stair.wide / 2 - 0.7, ring.y), on(Plan.Open + stair.hole + 0.01, stair.r + stair.wide / 2 + 0.7, ring.y) })
 
-	-- Lanterns on arms all round, and a few on the bark below: the crown keeps the sun out.
-	for i = 0, 7 do
-		local a = Plan.Open + 2.4 * slice + i * (math.pi * 2 - 3 * slice) / 8
-		local arm = on(a, Plan.girth(ring.y + 9) - 0.6, ring.y + 9)
-		local tip = on(a, ring.inner + 5, ring.y + 9.6)
-		still(rod(m, "Arm", arm, tip, 0.34, TIMBER, wood))
-		Rooms.hanging(m, tip, 1.6, 28, 0.32)
+	-- Lanterns on arms round the trunk, under the deck, and on the bark along the stairs.
+	for i = 0, 9 do
+		local a = Plan.Open + 0.3 + i * TAU / 10
+		local tip = on(a, ring.inner + 6.5, ring.y + 11)
+		still(rod(m, "Arm", on(a, Plan.girth(ring.y + 10) - 1, ring.y + 10), tip, 0.42, TIMBER, wood))
+		Rooms.hanging(m, tip, 1.8, 30, 0.34)
+		if i % 2 == 0 then
+			Rooms.hanging(m, on(a + 0.2, 50, ring.y - 1.4), 3, 44, 0.5)
+		end
 	end
-	for i = 0, 4 do
-		local a = Plan.Open + (i + 0.6) * (Plan.Foot - Plan.Open) / 5
-		local y = ring.y - (ring.y - Plan.Landing) * (i + 0.6) / 5 + 7.5
-		local tip = on(a, 21.4, y + 0.5)
-		still(rod(m, "Arm", on(a, Plan.girth(y) - 0.8, y), tip, 0.3, TIMBER, wood))
-		Rooms.hanging(m, tip, 1, 20, 0.32)
+	for i = 0, 5 do
+		local a = Plan.Open + (i + 0.8) * (Plan.Foot - Plan.Open) / 6
+		local y = ring.y - (ring.y - Plan.Landing) * (i + 0.8) / 6 + 8
+		local tip = on(a, stair.r - 2.6, y + 0.5)
+		if y < ring.y - 3 then
+			still(rod(m, "Arm", on(a, Plan.girth(y) - 1, y), tip, 0.34, TIMBER, wood))
+			Rooms.hanging(m, tip, 1, 22, 0.34)
+		end
 	end
 
-	-- Winding flight, from the landing up to the ring.
-	local r, wide = 23.1, 5.6
+	-- Winding flight, from the landing up to the square.
+	local r, wide = stair.r, stair.wide
 	local steps = math.ceil((ring.y - Plan.Landing) / 0.88)
-	local span = Plan.Foot - Plan.Open - 3.4 / r
-	local outside: { Vector3 } = {}
+	local span = Plan.Foot - Plan.Open - 4.4 / r
+	local sides: { { Vector3 } } = { {}, {} }
 	for i = 0, steps - 1 do
 		local t = (i + 0.5) / steps
 		local a = Plan.Open + span * t
 		local y = ring.y - (ring.y - Plan.Landing) * (i + 1) / steps
 		local middle = on(a, r, y - 0.16)
-		local cf = CFrame.lookAt(middle, on(a, r + 1, y - 0.16))
-		part(m, "Step", V(span * r / steps * 1.5, 0.34, wide), cf, PALE:Lerp(TIMBER, random:NextNumber(0, 0.7)), wood)
+		part(m, "Step", V(span * r / steps * 1.5, 0.34, wide), CFrame.lookAt(middle, on(a, r + 1, y - 0.16)), PALE:Lerp(TIMBER, random:NextNumber(0, 0.7)), wood)
 		if i % 4 == 0 then
-			table.insert(outside, on(a, r + wide / 2 - 0.2, y))
-			local reach = Plan.girth(math.max(y - 5, 6)) - 1.5
-			still(rod(m, "Strut", on(a, r + 1.4, y - 0.5), on(a, math.min(reach, r - 1), y - 5.5), 0.55, TIMBER, wood))
+			if y < ring.y - 6 then
+				table.insert(sides[1], on(a, r - wide / 2 + 0.2, y))
+				table.insert(sides[2], on(a, r + wide / 2 - 0.2, y))
+			end
+			local reach = Plan.girth(math.max(y - 9, 6)) - 1.5
+			still(rod(m, "Strut", on(a, r + 1.8, y - 0.5), on(a, math.min(reach, r - 1), y - 9), 0.75, TIMBER, wood))
 		end
 		if i > 0 then
 			local b = Plan.Open + span * (i - 0.5) / steps
 			local was = ring.y - (ring.y - Plan.Landing) * i / steps
 			for _, side in { -1, 1 } do
-				still(rod(m, "Stringer", on(b, r + side * (wide / 2 - 0.5), was - 0.6), on(a, r + side * (wide / 2 - 0.5), y - 0.6), 0.5, TIMBER, wood))
+				still(rod(m, "Stringer", on(b, r + side * (wide / 2 - 0.5), was - 0.6), on(a, r + side * (wide / 2 - 0.5), y - 0.6), 0.6, TIMBER, wood))
 			end
 		end
 	end
-	table.insert(outside, on(Plan.Foot - 3.2 / r, r + wide / 2 - 0.2, Plan.Landing))
-	rail(m, outside)
+	table.insert(sides[2], on(Plan.Foot - 4 / r, r + wide / 2 - 0.2, Plan.Landing))
+	rail(m, sides[1])
+	rail(m, sides[2])
 
 	-- The landing, and the straight flight down between two roots.
 	local out = V(math.cos(Plan.Foot), 0, math.sin(Plan.Foot))
 	local land = CFrame.lookAt(on(Plan.Foot, r, Plan.Landing), on(Plan.Foot, r + 1, Plan.Landing)) -- looks away from the trunk
-	boards(m, land, 7, 6.4, random)
-	for _, x in { -3, 3 } do
-		for _, z in { -2.8, 2.6 } do
+	boards(m, land, 9, 7.8, random)
+	for _, x in { -4, 4 } do
+		for _, z in { -3.4, 3.2 } do
 			local top = land * V(x, -0.4, z)
 			rod(m, "Leg", top, V(top.X, Build.ground(top.X, top.Z).Y - 1, top.Z), 0.8, TIMBER, wood)
 		end
 	end
-	local foot = on(Plan.Foot, r + 3.2 + 20, 0)
+	local foot = on(Plan.Foot, r + 3.9 + 22, 0)
 	local low = Build.ground(foot.X, foot.Z).Y - base.Y
 	local count = math.ceil((Plan.Landing - low) / 0.88)
-	local sides: { { Vector3 } } = { {}, {} }
+	local flight: { { Vector3 } } = { {}, {} }
 	for i = 0, count - 1 do
-		local far = 3.4 + (i + 0.5) * 20 / count
+		local far = 4 + (i + 0.5) * 22 / count
 		local y = Plan.Landing - (Plan.Landing - low) * (i + 1) / count
-		part(m, "Step", V(5.6, 0.34, 20 / count * 1.35), land * CFrame.new(0, y - Plan.Landing - 0.16, -far), PALE:Lerp(TIMBER, random:NextNumber(0, 0.7)), wood)
+		part(m, "Step", V(7, 0.34, 22 / count * 1.35), land * CFrame.new(0, y - Plan.Landing - 0.16, -far), PALE:Lerp(TIMBER, random:NextNumber(0, 0.7)), wood)
 		if i % 4 == 0 or i == count - 1 then
-			for k, x in { -2.7, 2.7 } do
-				table.insert(sides[k], land * V(x, y - Plan.Landing, -far))
+			for k, x in { -3.4, 3.4 } do
+				table.insert(flight[k], land * V(x, y - Plan.Landing, -far))
 			end
 		end
 	end
-	for k, x in { -2.3, 2.3 } do
-		still(rod(m, "Stringer", land * V(x, -0.9, -3), land * V(x, low - Plan.Landing - 0.6, -23), 0.7, TIMBER, wood))
-		rail(m, sides[k])
+	for k, x in { -2.9, 2.9 } do
+		still(rod(m, "Stringer", land * V(x, -0.9, -3.6), land * V(x, low - Plan.Landing - 0.6, -26), 0.7, TIMBER, wood))
+		rail(m, flight[k])
 	end
-	rail(m, { land * V(3.2, 0, 2.6), land * V(3.2, 0, -3) })
+	rail(m, { land * V(4.2, 0, 3.2), land * V(4.2, 0, -3.6) })
 	-- Two lamps show where the way up begins.
-	for _, x in { -4.4, 4.4 } do
+	for _, x in { -5.4, 5.4 } do
 		local p = foot + out:Cross(Vector3.yAxis) * x
 		local g = Build.ground(p.X, p.Z)
 		Build.lamp(m, CFrame.lookAt(g, g + out), 6.4, Build.Warm, 26)
 	end
-	local board = CFrame.lookAt(foot, foot + out) * CFrame.new(-8.4, low + 4, 0)
+	local board = CFrame.lookAt(foot, foot + out) * CFrame.new(-10, low + 4, 0)
 	for _, x in { -2.5, 2.5 } do
 		rod(m, "Post", board * V(x, -5, 0.3), board * V(x, 1.6, 0.3), 0.36, TIMBER, wood)
 	end
@@ -357,7 +421,7 @@ local function bridge(m: Instance, a: Vector3, b: Vector3, random: Random)
 		local plank = part(g, "Plank", V(wide + random:NextNumber(-0.3, 0.3), 0.26, long / count - 0.08), CFrame.lookAt(p, p + ahead) * CFrame.new(0, -0.13, 0) * CFrame.Angles(0, random:NextNumber(-0.02, 0.02), 0), PALE:Lerp(TIMBER, random:NextNumber(0, 0.8)), wood)
 		loose(plank, t)
 	end
-	local parts = math.ceil(long / 2.6)
+	local parts = math.ceil(long / 3.9)
 	for _, side in { -1, 1 } do
 		local off = across * side * (wide / 2 + 0.1)
 		for i = 0, parts - 1 do
@@ -366,11 +430,8 @@ local function bridge(m: Instance, a: Vector3, b: Vector3, random: Random)
 				loose(still(rod(g, "Rope", on(t) + off * (if y > 0 then 1.05 else 0.92) + V(0, y, 0), on(u) + off * (if y > 0 then 1.05 else 0.92) + V(0, y, 0), if y > 0 then 0.24 else 0.3, ROPE, Enum.Material.Fabric)), (t + u) / 2)
 			end
 			-- Thin lines tie the hand rope to the boards.
-			if i > 0 then
-				loose(still(rod(g, "Tie", on(t) + off * 1.05 + V(0, 3.3, 0), on(t) + off * 0.95 - V(0, 0.2, 0), 0.1, ROPE, Enum.Material.Fabric)), t)
-			end
-			loose(still(rod(g, "Tie", on(t) + off * 1.05 + V(0, 3.3, 0), on((t + u) / 2) + off * 0.95 - V(0, 0.2, 0), 0.08, ROPE, Enum.Material.Fabric)), (t + u) / 2)
-			loose(still(rod(g, "Tie", on((t + u) / 2) + off * 0.95 - V(0, 0.2, 0), on(u) + off * 1.05 + V(0, 3.3, 0), 0.08, ROPE, Enum.Material.Fabric)), (t + u) / 2)
+			loose(still(rod(g, "Tie", on(t) + off * 1.05 + V(0, 3.3, 0), on((t + u) / 2) + off * 0.95 - V(0, 0.2, 0), 0.1, ROPE, Enum.Material.Fabric)), (t + u) / 2)
+			loose(still(rod(g, "Tie", on((t + u) / 2) + off * 0.95 - V(0, 0.2, 0), on(u) + off * 1.05 + V(0, 3.3, 0), 0.1, ROPE, Enum.Material.Fabric)), (t + u) / 2)
 			local p, q = on(t) + off * 1.1, on(u) + off * 1.1
 			local guard = part(g, "Guard", V(0.3, 7.2, (q - p).Magnitude + 0.2), CFrame.lookAt(p:Lerp(q, 0.5) + V(0, 2.9, 0), q + V(0, 2.9, 0)), PALE, wood)
 			guard.Transparency, guard.CastShadow, guard.CanQuery = 1, false, false
@@ -389,13 +450,13 @@ end
 -- ── Houses ──────────────────────────────────────────────────────────────────
 local LOOKS: { [string]: { roof: Color3, log: Color3, holes: { Cabin.Hole }, chimney: number?, curtain: Color3 } } = {
 	Hearth = { roof = Color3.fromRGB(112, 74, 52), log = Color3.fromRGB(128, 90, 60), chimney = nil, curtain = Color3.fromRGB(152, 74, 48), holes = {
-		{ wall = "left", at = 0.2, wide = 3.2, low = 2.8, high = 6 }, { wall = "right", at = 0.2, wide = 3.2, low = 2.8, high = 6 }, { wall = "front", at = -5, wide = 2.4, low = 2.8, high = 5.8 }, { wall = "front", at = 5, wide = 2.4, low = 2.8, high = 5.8 } } },
+		{ wall = "left", at = 0.3, wide = 4, low = 2.8, high = 6.9 }, { wall = "right", at = 0.3, wide = 4, low = 2.8, high = 6.9 }, { wall = "front", at = -7.5, wide = 3, low = 2.8, high = 6.7 }, { wall = "front", at = 7.5, wide = 3, low = 2.8, high = 6.7 } } },
 	Tea = { roof = Color3.fromRGB(86, 92, 70), log = Color3.fromRGB(142, 104, 72), curtain = Color3.fromRGB(190, 138, 62), holes = {
-		{ wall = "back", at = 0, wide = 4.6, low = 3.4, high = 6.4 }, { wall = "left", at = -1.6, wide = 2.8, low = 2.8, high = 6 }, { wall = "right", at = -1.6, wide = 2.8, low = 2.8, high = 6 } } },
+		{ wall = "back", at = 0, wide = 5.75, low = 3.4, high = 7.3 }, { wall = "left", at = -2.4, wide = 3.5, low = 2.8, high = 6.9 }, { wall = "right", at = -2.4, wide = 3.5, low = 2.8, high = 6.9 } } },
 	Books = { roof = Color3.fromRGB(92, 62, 58), log = Color3.fromRGB(112, 80, 56), curtain = Color3.fromRGB(74, 104, 112), holes = {
-		{ wall = "right", at = -0.6, wide = 4, low = 3, high = 6.4 }, { wall = "front", at = -5, wide = 2.4, low = 2.8, high = 5.8 }, { wall = "front", at = 5, wide = 2.4, low = 2.8, high = 5.8 } } },
+		{ wall = "right", at = -0.9, wide = 5, low = 3, high = 7.3 }, { wall = "front", at = -7.5, wide = 3, low = 2.8, high = 6.7 }, { wall = "front", at = 7.5, wide = 3, low = 2.8, high = 6.7 } } },
 	Dream = { roof = Color3.fromRGB(78, 74, 92), log = Color3.fromRGB(134, 98, 70), curtain = Color3.fromRGB(98, 92, 128), holes = {
-		{ wall = "right", at = -1.6, wide = 3.6, low = 2.6, high = 6 }, { wall = "left", at = 2, wide = 2.8, low = 2.8, high = 6 }, { wall = "front", at = 5, wide = 2.4, low = 2.8, high = 5.8 } } },
+		{ wall = "right", at = -2.4, wide = 4.5, low = 2.6, high = 6.9 }, { wall = "left", at = 3, wide = 3.5, low = 2.8, high = 6.9 }, { wall = "front", at = 7.5, wide = 3, low = 2.8, high = 6.7 } } },
 }
 
 local function houseFrame(base: Vector3, h: Plan.House): CFrame
@@ -410,34 +471,37 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 	local deck = Plan.Deck
 	boards(g, cf * CFrame.new(0, 0, (deck.back + deck.front) / 2), deck.side * 2, deck.back - deck.front, random)
 	-- Beams across the limb, and struts back down to it.
-	for _, z in { -5, 4 } do
+	for _, z in { -9, 1, 11 } do
 		rod(g, "Beam", cf * V(-deck.side, -1.4, z), cf * V(deck.side, -1.4, z), 1.05, TIMBER, wood)
 		for _, side in { -1, 1 } do
-			still(rod(g, "Strut", cf * V(side * 8.6, -1.6, z), cf * V(side * 1.2, -6.4, z - 1.5), 0.8, TIMBER, wood))
+			still(rod(g, "Strut", cf * V(side * 13.4, -1.6, z), cf * V(side * 1.8, -7, z - 1.5), 1.05, TIMBER, wood))
 		end
 	end
 	-- Ropes from the wood above hold the outer corners too.
 	for _, side in { -1, 1 } do
-		still(rod(g, "Stay", cf * V(side * deck.side, 0, deck.back - 0.4), cf * V(side * 7, 26, -6), 0.22, ROPE, Enum.Material.Fabric))
+		still(rod(g, "Stay", cf * V(side * deck.side, 0, deck.back - 0.4), cf * V(side * 10, 38, -9), 0.28, ROPE, Enum.Material.Fabric))
 	end
 	-- The rail is open where bridges begin.
 	local walk, half = Plan.Walk, 2.9
 	local s, f, b = deck.side - 0.3, deck.front + 0.3, deck.back - 0.3
-	rail(g, { cf * V(s, 0, walk + half), cf * V(s, 0, 2.6), cf * V(s, 0, 6.6), cf * V(s, 0, b), cf * V(5.6, 0, b), cf * V(0, 0, b), cf * V(-5.6, 0, b), cf * V(-s, 0, b), cf * V(-s, 0, 6.6), cf * V(-s, 0, 2.6), cf * V(-s, 0, walk + half) })
-	local corner = math.min(walk - half, f)
-	if index == 1 then
-		rail(g, { cf * V(s, 0, f), cf * V(2.9, 0, f) })
-		rail(g, { cf * V(-2.9, 0, f), cf * V(-s, 0, f) })
-	else
-		rail(g, { cf * V(s, 0, corner), cf * V(5.4, 0, f), cf * V(0, 0, f), cf * V(-5.4, 0, f), cf * V(-s, 0, corner) })
+	local line = index == 2 -- one line starts from this porch, so its rail has a gap for it
+	for _, side in { -1, 1 } do
+		if line and side < 0 then
+			rail(g, { cf * V(-s, 0, walk + half), cf * V(-s, 0, 0.6), cf * V(-s, 0, 7) })
+			rail(g, { cf * V(-s, 0, 13), cf * V(-s, 0, b), cf * V(-9, 0, b), cf * V(0, 0, b) })
+		else
+			rail(g, { cf * V(side * s, 0, walk + half), cf * V(side * s, 0, 0.6), cf * V(side * s, 0, 7), cf * V(side * s, 0, b), cf * V(side * 9, 0, b), cf * V(0, 0, b) })
+		end
+		-- Between the bridge to the next house and the one to the square.
+		rail(g, { cf * V(side * s, 0, walk - half), cf * V(side * s, 0, f), cf * V(side * 9, 0, f), cf * V(side * 2.9, 0, f) })
 	end
 
 	local look = LOOKS[h.name]
-	local w, d = 15, 11.4
+	local w, d = 24, 18
 	if look then
-		local room = cf * CFrame.new(0, 0, 4)
-		local tall = 8.4
-		local plan: Cabin.Plan = { wide = w, deep = d, tall = tall, door = 4.4, holes = look.holes, roof = look.roof, log = look.log, pitch = 46, seed = 90 + index }
+		local room = cf * CFrame.new(0, 0, 6)
+		local tall = 10.4
+		local plan: Cabin.Plan = { wide = w, deep = d, tall = tall, door = 5.2, holes = look.holes, roof = look.roof, log = look.log, pitch = 46, seed = 90 + index }
 		local house = Build.group(g, "House")
 		local top = Cabin.build(house, room, plan)
 		local inside = Build.group(g, "Room")
@@ -449,10 +513,12 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 				else CFrame.new(w / 2 - 0.6, 0, hole.at) * CFrame.Angles(0, math.rad(90), 0)
 			Rooms.curtain(inside, room * c * CFrame.new(0, (hole.low + hole.high) / 2 + 0.1, 0), hole.wide, hole.high - hole.low, look.curtain)
 		end
-		Rooms.hanging(inside, room * V(0, tall - 0.2, -0.6), 1.3, 26, 0.42)
+		for _, x in { -6, 6 } do
+			Rooms.hanging(inside, room * V(x, tall - 0.2, -1), 1.9, 30, 0.36)
+		end
 		-- One lamp by the door, and small lights along the eaves of the porch.
-		Rooms.hanging(g, room * V(3.6, tall - 0.6, -d / 2 - 2.4), 1, 20, 0.28)
-		Rooms.bulbs(g, room * V(-w / 2 - 1.4, tall - 0.7, -d / 2 - 2.5), room * V(w / 2 + 1.4, tall - 0.7, -d / 2 - 2.5), 0.5, 18)
+		Rooms.hanging(g, room * V(4.4, tall - 0.6, -d / 2 - 2.4), 1.2, 24, 0.28)
+		Rooms.bulbs(g, room * V(-w / 2 - 1.4, tall - 0.7, -d / 2 - 2.5), room * V(w / 2 + 1.4, tall - 0.7, -d / 2 - 2.5), 0.6, 26)
 		if h.name == "Hearth" then
 			-- The stove pipe comes out through the roof.
 			local pipe = room * CFrame.new(0, top + 0.6, d / 2 - 0.9)
@@ -461,34 +527,34 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 		end
 	else
 		-- The lookout is only a roof on four posts.
-		local room = cf * CFrame.new(0, 0, 3)
-		for _, x in { -7, 7 } do
-			for _, z in { -5.4, 6.6 } do
-				rod(g, "Post", room * V(x, 0, z), room * V(x, 9.4, z), 0.8, TIMBER, wood)
+		local room = cf * CFrame.new(0, 0, 3.6)
+		for _, x in { -11, 11 } do
+			for _, z in { -7.6, 11 } do
+				rod(g, "Post", room * V(x, 0, z), room * V(x, 10.4, z), 1, TIMBER, wood)
 			end
-			still(rod(g, "Beam", room * V(x, 9.4, -6.6), room * V(x, 9.4, 7.8), 0.8, TIMBER, wood))
+			still(rod(g, "Beam", room * V(x, 10.4, -9.4), room * V(x, 10.4, 12.8), 1, TIMBER, wood))
 		end
 		for _, side in { -1, 1 } do
-			local slope = room * CFrame.new(0, 14.2, 0.6) * CFrame.Angles(0, if side > 0 then 0 else math.pi, 0) * CFrame.Angles(0, 0, math.rad(-31))
-			part(g, "Roof", V(10, 0.3, 16), slope * CFrame.new(5, 0, 0), TIMBER, planks)
+			local slope = room * CFrame.new(0, 17.7, 1.7) * CFrame.Angles(0, if side > 0 then 0 else math.pi, 0) * CFrame.Angles(0, 0, math.rad(-31))
+			part(g, "Roof", V(15.2, 0.3, 24), slope * CFrame.new(7.6, 0, 0), TIMBER, planks)
 			-- Thatch, laid in thick rows.
-			for c = 0, 8 do
-				still(part(g, "Thatch", V(2, 0.42, 16.4), slope * CFrame.new(9.7 - c * 1.12, 0.35, 0) * CFrame.Angles(0, 0, math.rad(8)), Color3.fromRGB(152, 126, 78):Lerp(Color3.fromRGB(110, 98, 62), random:NextNumber()), Enum.Material.Grass))
+			for c = 0, 13 do
+				still(part(g, "Thatch", V(2, 0.42, 24.4), slope * CFrame.new(14.9 - c * 1.12, 0.35, 0) * CFrame.Angles(0, 0, math.rad(8)), Color3.fromRGB(152, 126, 78):Lerp(Color3.fromRGB(110, 98, 62), random:NextNumber()), Enum.Material.Grass))
 			end
 		end
-		still(rod(g, "Ridge", room * V(0, 14.6, -7.6), room * V(0, 14.6, 8.8), 1, Color3.fromRGB(120, 102, 64), Enum.Material.Grass))
-		Rooms.List.Lookout(g, room, 14, 12.4, 9, random)
-		Rooms.hanging(g, room * V(0, 13.4, 0), 3.4, 28, 0.4)
-		for _, z in { -5.4, 6.6 } do
-			Rooms.bulbs(g, room * V(-7, 9, z), room * V(7, 9, z), 0.9, 14)
+		still(rod(g, "Ridge", room * V(0, 18.1, -10.6), room * V(0, 18.1, 14), 1.1, Color3.fromRGB(120, 102, 64), Enum.Material.Grass))
+		Rooms.List.Lookout(g, room, 22, 22, 10, random)
+		Rooms.hanging(g, room * V(0, 16.8, 0), 5, 36, 0.4)
+		for _, z in { -7.6, 11 } do
+			Rooms.bulbs(g, room * V(-11, 10, z), room * V(11, 10, z), 1.2, 20)
 		end
 	end
 	-- Pots and a bench on the porch.
-	Forest.put(g, "Fern", cf * CFrame.new(-6.2, 0, -3), 2.2)
-	for _, x in { -9.6, 9.6 } do
-		still(part(g, "Box", V(1, 0.9, 3.4), cf * CFrame.new(x, 0.45, 4.6), TIMBER, planks))
+	Forest.put(g, "Fern", cf * CFrame.new(-8, 0, -5.4), 2.6)
+	for _, x in { -15.2, 15.2 } do
+		still(part(g, "Box", V(1.2, 0.9, 4.4), cf * CFrame.new(x, 0.45, 3.4), TIMBER, planks))
 		for i = -1, 1 do
-			Forest.put(g, ({ "FlowerA", "FlowerC", "FlowerD" })[i + 2], cf * CFrame.new(x, 0.8, 4.6 + i), 1.4)
+			Forest.put(g, ({ "FlowerA", "FlowerC", "FlowerD" })[i + 2], cf * CFrame.new(x, 0.8, 3.4 + i * 1.3), 1.6)
 		end
 	end
 end
@@ -511,7 +577,10 @@ function WorldTree.build(parent: Instance, x: number, z: number): Model
 	for i, h in houses do
 		bridge(village, side(h, -Plan.Deck.side), side(houses[i % #houses + 1], Plan.Deck.side), random)
 	end
-	bridge(village, on(houses[1].angle, Plan.Ring.outer, Plan.Ring.y), houseFrame(base, houses[1]) * V(0, 0, Plan.Deck.front), random)
+	-- And every house has its own way down to the square.
+	for _, h in houses do
+		bridge(village, on(h.angle, Plan.Ring.outer, Plan.Ring.y), houseFrame(base, h) * V(0, 0, Plan.Deck.front), random)
+	end
 	return tree
 end
 
