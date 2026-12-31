@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 
+local Crowd = require(script.Parent.Crowd)
 local Ease = require(script.Parent.Ease)
 
 local Nature = {}
@@ -23,18 +24,24 @@ local function gust(x: number, z: number, now: number): number
 end
 
 -- ── Who pushes ──────────────────────────────────────────────────────────────
-type Body = { x: number, y: number, z: number, vx: number, vz: number, wide: number }
+-- Only the nearest few: twenty people in the same grass flatten it no more than eight do.
+type Body = { x: number, y: number, z: number, vx: number, vz: number, wide: number, d: number }
 local bodies: { Body } = {}
+local MOST_BODIES = 8
 local function gather(focus: Vector3)
 	table.clear(bodies)
-	for _, player in Players:GetPlayers() do
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if root and (root.Position - focus).Magnitude < 140 then
-			local p, v = root.Position, root.AssemblyLinearVelocity
-			-- Avatars differ in height, so ask how far this one's feet are below its middle.
-			local human = (player.Character :: Model):FindFirstChildOfClass("Humanoid")
-			local legs = root.Size.Y / 2 + (if human then human.HipHeight else 2)
-			table.insert(bodies, { x = p.X, y = p.Y - legs, z = p.Z, vx = v.X, vz = v.Z, wide = 2.9 })
+	for _, p in Crowd.List do
+		local d = (p.at - focus).Magnitude
+		if d < 60 then
+			table.insert(bodies, { x = p.at.X, y = p.feet, z = p.at.Z, vx = p.v.X, vz = p.v.Z, wide = 2.9, d = d })
+		end
+	end
+	if #bodies > MOST_BODIES then
+		table.sort(bodies, function(a: Body, b: Body)
+			return a.d < b.d
+		end)
+		for i = #bodies, MOST_BODIES + 1, -1 do
+			bodies[i] = nil
 		end
 	end
 end
@@ -255,7 +262,7 @@ local function dice(i: number, k: number, n: number): number
 	return s - math.floor(s)
 end
 
-local BARE = { { Land.Mirror.x, Land.Mirror.z, Land.Mirror.r + 5 }, { Land.Fire.x, Land.Fire.z, 17 }, { Land.Gate.x, Land.Gate.z, 9 }, { Land.Tree.x, Land.Tree.z, 40 }, { Land.Rotunda.x, Land.Rotunda.z, Land.Rotunda.r } }
+local BARE = { { Land.Mirror.x, Land.Mirror.z, Land.Mirror.r + 5 }, { Land.Fire.x, Land.Fire.z, 17 }, { Land.Gate.x, Land.Gate.z, 9 }, { Land.Tree.x, Land.Tree.z, 40 }, { Land.Rotunda.x, Land.Rotunda.z, Land.Rotunda.r }, { Land.Workshop.x, Land.Workshop.z, 22 }, { Land.Glade.x, Land.Glade.z, 9 } }
 local function root(t: Tuft)
 	local x, z = (t.i + dice(t.i, t.k, 1)) * STEP, (t.k + dice(t.i, t.k, 2)) * STEP
 	local h = Land.height(x, z)
@@ -269,6 +276,11 @@ local function root(t: Tuft)
 	end
 	-- The sleigh's lane is trodden flat.
 	if math.abs(z - Land.Station.z) < 13 and math.abs(x - Land.Station.x) < 78 then
+		t.there = false
+	end
+	-- Round the sleigh the grass is mown. It grows back in a soft edge under the ring of lights.
+	local far = math.sqrt((x - Land.Station.x) ^ 2 + (z - Land.Station.z) ^ 2)
+	if far < 78 and dice(t.i, t.k, 6) > (far - 64) / 14 then
 		t.there = false
 	end
 	for _, b in BARE do

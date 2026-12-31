@@ -7,6 +7,7 @@ while not workspace:GetAttribute("Ready") do
 end
 
 require(script.Parent.Ease).run()
+require(script.Parent.Crowd).run()
 require(script.Parent.Look).run()
 require(script.Parent.Sleigh).run()
 require(script.Parent.Sky).run()

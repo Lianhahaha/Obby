@@ -7,6 +7,7 @@ local Portals = require(script.Parent.Portals)
 local Keeping = require(script.Parent.Keeping)
 local Library = require(script.Parent.Library)
 local Four = require(script.Parent.Four)
+local People = require(script.Parent.People)
 
 if not workspace:FindFirstChild("World") then
 	local started = os.clock()
@@ -14,6 +15,7 @@ if not workspace:FindFirstChild("World") then
 	print(string.format("[LastLight] world built in %.1fs", os.clock() - started))
 end
 Forest.tufts()
+People.run()
 Progress.run()
 Portals.run()
 Trip.run()

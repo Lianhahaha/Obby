@@ -53,13 +53,19 @@ local BUMPS: { Bump } = {
 -- All the woods stand in one place, north of the wires. Everything else is open grass.
 Land.Wood = { x = -20, z = -392, rx = 340, rz = 184 }
 Land.Glade = { x = -30, z = -385, r = 30 }
+Land.Fallen = { -18, -254, 22, -287.5 } -- a giant that lies over the path (Woodland.luau)
 Land.Giants = {
 	{ -120, -262, 82 }, { 96, -272, 88 }, { -30, -440, 104 }, { -200, -350, 92 }, { 150, -390, 94 }, { 230, -330, 80 },
 	{ -270, -430, 84 }, { 70, -500, 90 }, { -120, -510, 96 }, { 60, -340, 78 }, { -115, -400, 88 },
 }
 
 -- Firs round the clearing. The row of cars and the way it flies out (z = 130) stays open.
-Land.Firs = { { 74, 158 }, { 196, 100 }, { 204, 160 }, { 172, 180 }, { 104, 180 }, { 178, 82 }, { 88, 84 } }
+Land.Firs = {
+	{ 64, 164 }, { 74, 196 }, { 98, 214 }, { 126, 222 }, { 154, 218 }, { 214, 160 }, { 210, 98 }, { 196, 76 }, { 172, 60 }, { 146, 54 }, { 78, 98 },
+	{ 218, 184 }, { 56, 188 }, { 92, 232 }, { 226, 80 },
+}
+Land.Workshop = { x = 186, z = 186 } -- Santa's, beside the pool
+Land.SantaFire = { x = 96, z = 180 }
 
 Land.GrandTree = { x = 137, z = 182 }
 Land.Mirror = { x = 137, z = 182, r = 23 } -- the still pool it stands in
@@ -234,6 +240,8 @@ function Land.clear(x: number, z: number): number
 		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(Land.Draught.x, Land.Draught.z, 16)
 	)
 	best = math.min(best, from(Land.Glade.x, Land.Glade.z, Land.Glade.r))
+	local lying = toLine(x, z, Land.Fallen[1], Land.Fallen[2], Land.Fallen[3], Land.Fallen[4])
+	best = math.min(best, lying - 6)
 	for _, giant in Land.Giants do
 		best = math.min(best, from(giant[1], giant[2], giant[3] * 0.17))
 	end

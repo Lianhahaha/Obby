@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Market = require(Shared.Market)
+local Crowd = require(script.Parent.Crowd)
 
 local Square = {}
 local player = Players.LocalPlayer
@@ -133,23 +134,24 @@ local function float(now: number)
 end
 
 -- Bell tiles: everybody's feet count, and every client hears them itself -------------------------------------------------------
-local chimes: { [BasePart]: { dark: Color3, on: { [Player]: boolean } } } = {}
+local chimes: { [BasePart]: { dark: Color3, on: { [any]: boolean } } } = {}
 local function ring()
 	local middle = next(chimes)
 	if not middle or (camera.CFrame.Position - middle.Position).Magnitude > 110 then
 		return
 	end
-	for _, p in Players:GetPlayers() do
-		local root = rootOf(p)
-		local human = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+	for _, p in Crowd.List do
+		if (p.at - middle.Position).Magnitude > 34 then
+			continue
+		end
 		for tile, c in chimes do
 			local on = false
-			if root and human and human.FloorMaterial ~= Enum.Material.Air then
-				local l = tile.CFrame:PointToObjectSpace(root.Position)
+			if p.stands then
+				local l = tile.CFrame:PointToObjectSpace(p.at)
 				on = math.abs(l.X) < tile.Size.X / 2 and math.abs(l.Z) < tile.Size.Z / 2 and l.Y > 0 and l.Y < 7
 			end
-			if on and not c.on[p] then
-				c.on[p] = true
+			if on and not c.on[p.who] then
+				c.on[p.who] = true
 				bell(tile, tile:GetAttribute("Pitch") :: number, 0.7)
 				tile.Color = tile:GetAttribute("Bright") :: Color3
 				tile.Material = Enum.Material.Neon
@@ -158,7 +160,7 @@ local function ring()
 					TweenService:Create(tile, TweenInfo.new(0.7), { Color = c.dark }):Play()
 				end)
 			elseif not on then
-				c.on[p] = nil
+				c.on[p.who] = nil
 			end
 		end
 	end

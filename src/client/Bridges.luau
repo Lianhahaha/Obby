@@ -4,9 +4,9 @@
 -- walking makes it roll, and the wind pushes it to the side. A bridge with somebody on it moves in every frame. The others
 -- only swing in the wind, so they take turns, and those behind you wait: together they are almost 3,000 boards and ropes.
 local CollectionService = game:GetService("CollectionService")
-local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
+local Crowd = require(script.Parent.Crowd)
 local Ease = require(script.Parent.Ease)
 local Bridges = {}
 local NODES = 14
@@ -44,33 +44,36 @@ local lean: { number } = table.create(NODES + 1, 0)
 local function step(bridge: Bridge, dt: number, now: number)
 	table.clear(press)
 	table.clear(lean)
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		local human = character and character:FindFirstChildOfClass("Humanoid")
-		if root and human then
-			local from = root.Position - bridge.a
-			local far = from:Dot(bridge.along)
-			local off = from:Dot(bridge.across)
-			local t = far / bridge.long
-			if t > 0 and t < 1 and math.abs(off) < 3 then
-				local feet = root.Position.Y - root.Size.Y / 2 - human.HipHeight
-				local level = bridge.a.Y + (bridge.b.Y - bridge.a.Y) * t - 4 * bridge.sag * t * (1 - t)
-				if math.abs(feet - level) < 2.6 and human.FloorMaterial ~= Enum.Material.Air then
-					local speed = root.AssemblyLinearVelocity
-					local walk = math.min(1, Vector3.new(speed.X, 0, speed.Z).Magnitude / 16)
-					-- Every footfall lands a little harder.
-					local weight = 1 + walk * 0.55 * math.max(0, math.sin(now * 11))
-					local n = t * NODES
-					local i = math.floor(n)
-					local part = n - i
-					for k, share in { 1 - part, part } do
-						local j = i + k
-						press[j] = (press[j] or 0) + weight * share
-						lean[j] = (lean[j] or 0) + (off * 0.05 + walk * 0.035 * math.sin(now * 5.5)) * share
-					end
+	for _, p in Crowd.List do
+		local from = p.at - bridge.a
+		local far = from:Dot(bridge.along)
+		local off = from:Dot(bridge.across)
+		local t = far / bridge.long
+		if t > 0 and t < 1 and math.abs(off) < 3 and p.stands then
+			local level = bridge.a.Y + (bridge.b.Y - bridge.a.Y) * t - 4 * bridge.sag * t * (1 - t)
+			if math.abs(p.feet - level) < 2.6 then
+				local walk = math.min(1, Vector3.new(p.v.X, 0, p.v.Z).Magnitude / 16)
+				-- Every footfall lands a little harder.
+				local weight = 1 + walk * 0.55 * math.max(0, math.sin(now * 11))
+				local n = t * NODES
+				local i = math.floor(n)
+				local part = n - i
+				for k, share in { 1 - part, part } do
+					local j = i + k
+					press[j] = (press[j] or 0) + weight * share
+					lean[j] = (lean[j] or 0) + (off * 0.05 + walk * 0.035 * math.sin(now * 5.5)) * share
 				end
 			end
+		end
+	end
+	-- Ropes carry only so much: a whole crowd bends a bridge like four people.
+	local sum = 0
+	for i = 1, NODES + 1 do
+		sum += press[i] or 0
+	end
+	if sum > 4 then
+		for i = 1, NODES + 1 do
+			press[i], lean[i] = (press[i] or 0) * 4 / sum, (lean[i] or 0) * 4 / sum
 		end
 	end
 	local wind = math.noise(now * 0.31, bridge.middle.X / 40, bridge.middle.Z / 40)
@@ -91,14 +94,11 @@ end
 
 -- Whether anybody stands on it or is about to.
 local function busy(bridge: Bridge): boolean
-	for _, player in Players:GetPlayers() do
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if root then
-			local from = root.Position - bridge.a
-			local t = from:Dot(bridge.along)
-			if t > -8 and t < bridge.long + 8 and math.abs(from:Dot(bridge.across)) < 7 and math.abs(root.Position.Y - bridge.middle.Y) < 16 then
-				return true
-			end
+	for _, p in Crowd.List do
+		local from = p.at - bridge.a
+		local t = from:Dot(bridge.along)
+		if t > -8 and t < bridge.long + 8 and math.abs(from:Dot(bridge.across)) < 7 and math.abs(p.at.Y - bridge.middle.Y) < 16 then
+			return true
 		end
 	end
 	return false

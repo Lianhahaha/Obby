@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
 local Books = require(ReplicatedStorage:WaitForChild("Shared").Books)
+local Crowd = require(script.Parent.Crowd)
 local Hud = require(script.Parent.Hud)
 
 local Reader = {}
@@ -49,9 +50,8 @@ local function doors()
 			return
 		end
 		local near = false
-		for _, p in Players:GetPlayers() do
-			local root = p.Character and (p.Character :: Model):FindFirstChild("HumanoidRootPart") :: BasePart?
-			near = near or root ~= nil and (root.Position - first.home.Position).Magnitude < 13
+		for _, p in Crowd.List do
+			near = near or (p.at - first.home.Position).Magnitude < 13
 		end
 		for _, l in leaves do
 			local want = if near then 1 else 0
