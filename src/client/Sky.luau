@@ -198,7 +198,7 @@ function Sky.run()
 		if math.abs(under - shade) < 0.004 then
 			shade = under -- once settled, the light stops changing, and the engine need not work it out anew
 		end
-		Lighting.ExposureCompensation = number("exposure") + shade * 1.3
+		Lighting.ExposureCompensation = number("exposure") + shade * 0.8
 		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.8)
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.6)
 		grade.TintColor = color("tint")
@@ -238,7 +238,7 @@ function Sky.run()
 			end
 		end
 
-		local flicker = 1.5 + math.noise(os.clock() * 3.1) * 0.7
+		local flicker = 0.16 + math.noise(os.clock() * 3.1) * 0.1
 		for _, light in CollectionService:GetTagged("FireLight") do
 			(light :: PointLight).Brightness = flicker
 		end

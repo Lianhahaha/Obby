@@ -368,9 +368,9 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 		local a = Plan.Open + 0.3 + i * TAU / 10
 		local tip = on(a, ring.inner + 6.5, ring.y + 11)
 		still(rod(m, "Arm", on(a, Plan.girth(ring.y + 10) - 1, ring.y + 10), tip, 0.42, TIMBER, wood))
-		Rooms.hanging(m, tip, 1.8, 30, 0.28)
+		Rooms.hanging(m, tip, 1.8, 30, 0.12)
 		if i % 2 == 0 then
-			Rooms.hanging(m, on(a + 0.2, 50, ring.y - 1.4), 3, 44, 0.5)
+			Rooms.hanging(m, on(a + 0.2, 50, ring.y - 1.4), 3, 44, 0.14)
 		end
 	end
 	for i = 0, 5 do
@@ -379,7 +379,7 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 		local tip = on(a, stair.r - 2.6, y + 0.5)
 		if y < ring.y - 3 then
 			still(rod(m, "Arm", on(a, Plan.girth(y) - 1, y), tip, 0.34, TIMBER, wood))
-			Rooms.hanging(m, tip, 1, 22, 0.34)
+			Rooms.hanging(m, tip, 1, 22, 0.16)
 		end
 	end
 
@@ -580,7 +580,7 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 			Rooms.hanging(inside, room * V(x, tall - 0.2, -1), 1.9, 30, 0.36)
 		end
 		-- One lamp by the door, and small lights along the eaves of the porch.
-		Rooms.hanging(g, room * V(4.4, tall - 0.6, -d / 2 - 2.4), 1.2, 24, 0.28)
+		Rooms.hanging(g, room * V(4.4, tall - 0.6, -d / 2 - 2.4), 1.2, 24, 0.16)
 		Rooms.bulbs(g, room * V(-w / 2 - 1.4, tall - 0.7, -d / 2 - 2.5), room * V(w / 2 + 1.4, tall - 0.7, -d / 2 - 2.5), 0.6, 26)
 		if h.name == "Hearth" then
 			-- The stove pipe comes out through the roof.
@@ -607,7 +607,7 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 		end
 		still(rod(g, "Ridge", room * V(0, 18.1, -10.6), room * V(0, 18.1, 14), 1.1, Color3.fromRGB(120, 102, 64), Enum.Material.Grass))
 		Rooms.List.Lookout(g, room, 22, 22, 10, random)
-		Rooms.hanging(g, room * V(0, 16.8, 0), 5, 36, 0.4)
+		Rooms.hanging(g, room * V(0, 16.8, 0), 5, 36, 0.2)
 		Dress.lookout(g, room, random)
 		for _, z in { -7.6, 11 } do
 			Rooms.bulbs(g, room * V(-11, 10, z), room * V(11, 10, z), 1.2, 20)

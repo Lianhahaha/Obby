@@ -148,7 +148,7 @@ local function table4(m: Instance, cf: CFrame, chairs: number, color: Color3, sh
 			small(egg(m, "Fringe", V(4, 0.7, 0.12), out * CFrame.new(0, 7.86, -4.7), tone, cloth))
 		end
 		small(ball(m, "Knob", cf * V(0, 10.5, 0), 0.4, BRASS, metal))
-		Rooms.hanging(m, cf * V(0.6, 8.6, 0), 1, 16, 0.26)
+		Rooms.hanging(m, cf * V(0.6, 8.6, 0), 1, 16, 0.16)
 	end
 end
 
@@ -192,7 +192,7 @@ local function stall(m: Instance, cf: CFrame, data: Market.Stall, a: Color3, b: 
 	end
 	Rooms.bulbs(s, cf * V(-w / 2, 8.8, -4.4), cf * V(w / 2, 8.8, -4.4), 0.7, 14)
 	for _, x in { -4.6, 4.6 } do
-		Rooms.hanging(s, cf * V(x, 10.2, -1.6), 1.3, 20, 0.22)
+		Rooms.hanging(s, cf * V(x, 10.2, -1.6), 1.3, 20, 0.15)
 	end
 	Build.sign(s, cf * CFrame.new(0, 12.3, -5) * CFrame.Angles(math.rad(-7), 0, 0), V(9.4, 2.3, 0.3), data.title, data.small)
 	for _, x in { -3.6, 3.6 } do
@@ -411,7 +411,7 @@ local function longTable(m: Instance, cf: CFrame)
 		Forest.put(m, "Fern", cf * CFrame.new(i * 2.5, 9.9, 0), 1.5)
 	end
 	for _, x in { -5, 0, 5 } do
-		Rooms.hanging(m, cf * V(x, 9.8, 0), 2.2, 20, 0.3)
+		Rooms.hanging(m, cf * V(x, 9.8, 0), 2.2, 20, 0.18)
 	end
 end
 
@@ -490,7 +490,7 @@ local function pool(m: Instance, cf: CFrame)
 	nut.Reflectance = 0.18
 	small(egg(m, "Cap", V(2.5, 1.5, 2.5), cf * CFrame.new(0, 5, 0), C(132, 92, 48), metal))
 	small(rod(m, "Stem", cf * V(0, 5.6, 0), cf * V(0.3, 6.5, 0), 0.26, C(110, 78, 44), wood))
-	Build.glow(nut, 22, 0.6, C(255, 196, 110))
+	Build.glow(nut, 22, 0.2, C(255, 196, 110))
 	for i = 0, 6 do
 		local a = i / 7 * math.pi * 2 + 0.3
 		local at = cf * CFrame.new(math.cos(a) * 3.5, 1.36, math.sin(a) * 3.3)
@@ -573,7 +573,7 @@ local function line(m: Instance, base: Vector3, l: Plan.Line, name: string)
 		rod(g, "Post", ground + flat * 3.4 + across * s * 2.6 - V(0, 1.6, 0), to + flat * 3 + across * s * 0.3 + V(0, 0.9, 0), 0.6, WALNUT, wood)
 	end
 	small(rod(g, "Beam", from - flat * 1.5 - across * 3 + V(0, 0.6, 0), from - flat * 1.5 + across * 3 + V(0, 0.6, 0), 0.5, WALNUT, wood))
-	Rooms.hanging(g, from - flat * 1.5 + across * 1.7 + V(0, 0.4, 0), 1.2, 18, 0.3)
+	Rooms.hanging(g, from - flat * 1.5 + across * 1.7 + V(0, 0.4, 0), 1.2, 18, 0.18)
 	small(rod(g, "Pulley", from + across * 0.12, from + across * 0.12 + V(0, 0.8, 0), 0.24, BRASS, metal))
 	small(rod(g, "Bar", from - across * 1.1, from + across * 1.1, 0.2, BRASS, metal))
 	for i = 1, 9 do -- hay to land in
@@ -605,8 +605,8 @@ local function grove(m: Instance, cf: CFrame, name: string, random: Random)
 		local a = i * 0.9
 		Forest.put(m, ({ "Tulip", "Lavender", "Daisy", "Iris" })[i % 4 + 1], cf * CFrame.new(math.cos(a) * 2.1, 1.6, math.sin(a) * 2.1) * CFrame.Angles(0, a * 3, 0), random:NextNumber(1.5, 2.1))
 	end
-	Rooms.hanging(m, cf * V(1.6, 9, 1.2), 2, 20, 0.34)
-	Rooms.hanging(m, cf * V(-1.8, 9.6, -0.8), 3, 20, 0.34)
+	Rooms.hanging(m, cf * V(1.6, 9, 1.2), 2, 20, 0.2)
+	Rooms.hanging(m, cf * V(-1.8, 9.6, -0.8), 3, 20, 0.2)
 end
 
 -- Two swings under a frame that wisteria has grown over. They hang on rods and really swing.
@@ -759,7 +759,7 @@ function Square.build(parent: Instance, base: Vector3)
 			local lamp = spot(a + side * 5, 78.4)
 			rod(edge, "Post", lamp.Position, lamp * V(0, 13, 0), 0.5, WALNUT, wood)
 			small(rod(edge, "Arm", lamp * V(0, 12, 0), lamp * V(0, 12.4, 2.4), 0.3, WALNUT, wood))
-			Rooms.hanging(edge, lamp * V(0, 12.4, 2.3), 1.3, 24, 0.32)
+			Rooms.hanging(edge, lamp * V(0, 12.4, 2.3), 1.3, 24, 0.16)
 			Rooms.bulbs(edge, lamp * V(0, 12.8, 0), spot(a + side * 9, Plan.girth(ring.y + 20) - 1) * V(0, 21, 0), 6, 22)
 			for _, r in { 54, 68 } do
 				planter(edge, spot(a + side * 330 / r, r) * CFrame.Angles(0, math.rad(90), 0), 6, random)

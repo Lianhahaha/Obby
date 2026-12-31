@@ -39,7 +39,7 @@ local function reindeer(car: Model, base: CFrame, first: boolean)
 	end
 	if first then
 		local nose = loose(Build.ball(car, "Nose", base * V(0, 4.5, -4.2), 0.52, Color3.fromRGB(255, 44, 36), Enum.Material.Neon))
-		Build.glow(nose, 12, 0.7, Color3.fromRGB(255, 90, 70))
+		Build.glow(nose, 12, 0.35, Color3.fromRGB(255, 90, 70))
 	end
 	-- Harness: each strap is a flat disc a finger wider than the body it goes round.
 	local leather = Enum.Material.Leather
@@ -150,7 +150,7 @@ local function santaSleigh(car: Model, base: CFrame)
 		local top = base * V(side * 2.55, 6.4, -5.9)
 		loose(Build.rod(car, "Hook", base * V(side * 2.3, 5.5, -5), base * V(side * 2.5, 6.4, -5.4), 0.12, Build.Iron, Enum.Material.Metal))
 		loose(Build.rod(car, "Hook", base * V(side * 2.5, 6.4, -5.4), top, 0.12, Build.Iron, Enum.Material.Metal))
-		lantern(car, base.Rotation + top, 18, 0.5)
+		lantern(car, base.Rotation + top, 18, 0.26)
 	end
 end
 
