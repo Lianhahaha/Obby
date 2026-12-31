@@ -29,11 +29,6 @@ return {
 	GlideFall = -7,
 	GlideSpeed = 30,
 
-	-- Flying, switched on and off with F or the Fly button. Not in the games.
-	FlySpeed = 46,
-	FlyFast = 85, -- while running
-	FlyTop = 330, -- the invisible wall is a little higher
-
 	Sounds = {
 		Wind = "rbxassetid://5799870105",
 		Crickets = "rbxassetid://9112764573",

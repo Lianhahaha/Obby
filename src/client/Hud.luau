@@ -305,8 +305,6 @@ function Hud.run()
 		task.wait(2.6)
 		night:Destroy()
 		say("Climb the great tree to the market square. Golden acorns lie about on the way.", 8)
-		task.wait(9)
-		say(if game:GetService("UserInputService").TouchEnabled then "Tap Fly to take off, and look where you want to go." else "Press F to fly and F again to walk. You go where you look.", 7)
 	end)
 end
 
