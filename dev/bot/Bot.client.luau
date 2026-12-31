@@ -174,20 +174,25 @@ check(strays == 0 and (workspace.World.Woods:GetAttribute("Trees") or 0) > 1000,
 
 -- Grass gives way under feet and comes back.
 local spot = Vector3.new(-30, Land.height(-30, 110), 110)
-local function lying(where, reach)
-	local sum, n = 0, 0
-	for _, t in workspace.Grass:GetChildren() do
-		if flat(t.Position - where).Magnitude < reach and t.Position.Y > -100 then sum += math.acos(math.clamp(t.CFrame.UpVector.Y, -1, 1)) n += 1 end
-	end
-	return math.deg(sum / math.max(n, 1)), n
+local function lying(tufts)
+	local sum = 0
+	for _, t in tufts do sum += math.acos(math.clamp(t.CFrame.UpVector.Y, -1, 1)) end
+	return math.deg(sum / math.max(#tufts, 1))
 end
-character:PivotTo(CFrame.new(spot + Vector3.new(9, 4, 0))) task.wait(2)
-local before, amount = lying(spot, 2.4)
-go(spot, 0.5, 3) task.wait(0.8)
-local under = lying(spot, 2.4)
-go(spot + Vector3.new(-11, 0, 0), 0.5, 3) task.wait(2.5)
-local after = lying(spot, 2.4)
-check(amount >= 2 and under > before + 15 and after < under - 12, string.format("grass bends under feet: %.0f, %.0f, then %.0f degrees (%d tufts)", before, under, after, amount))
+for _ = 1, 3 do
+	character:PivotTo(CFrame.new(spot + Vector3.new(9, 4, 0))) task.wait(2)
+	-- The same tufts all the way through: pressed flat, they lean out of any circle drawn round the spot.
+	local tufts = {}
+	for _, t in workspace.Grass:GetChildren() do
+		if flat(t.Position - spot).Magnitude < 2.4 and t.Position.Y > -100 then table.insert(tufts, t) end
+	end
+	local before = lying(tufts)
+	go(spot, 0.5, 3) task.wait(0.8)
+	local under = lying(tufts)
+	go(spot + Vector3.new(-11, 0, 0), 0.5, 3) task.wait(2.5)
+	local after = lying(tufts)
+	check(#tufts >= 2 and under > before + 15 and after < under - 12, string.format("grass bends under feet: %.0f, %.0f, then %.0f degrees (%d tufts)", before, under, after, #tufts))
+end
 
 -- Trees move in the wind, and shake when somebody runs into them.
 local close, best = nil, math.huge
@@ -213,26 +218,31 @@ for a = 0, 15 do
 	end
 	if room > least then clearSide, least = dir, room end
 end
-local function swingOf(seconds)
-	local low, high, lowZ, highZ = math.huge, -math.huge, math.huge, -math.huge
-	local stop = os.clock() + seconds
+-- How fast the crown moves at most. Speed tells a hit from a gust, distance does not.
+local function rush(seconds)
+	local most, was, at = 0, crown.Position, os.clock()
+	local stop = at + seconds
 	while os.clock() < stop do
-		RunService.Heartbeat:Wait()
-		local p = crown.Position
-		low, high, lowZ, highZ = math.min(low, p.X), math.max(high, p.X), math.min(lowZ, p.Z), math.max(highZ, p.Z)
+		task.wait(0.1)
+		local now, p = os.clock(), crown.Position
+		most = math.max(most, (p - was).Magnitude / (now - at))
+		was, at = p, now
 	end
-	return math.max(high - low, highZ - lowZ)
+	return most
 end
+for _ = 1, 3 do
 look = -clearSide
 character:PivotTo(CFrame.new(foot + clearSide * 13 + Vector3.new(0, 4, 0))) task.wait(2)
-local calm = swingOf(4)
+local calm = rush(3)
 humanoid.WalkSpeed = 23
-go(foot, 2.4, 1.6)
-local shaken = swingOf(3)
+go(foot, 2.4, 1.2)
+local shaken = rush(1.5)
 humanoid.WalkSpeed = 16
 local falling = 0
 for _, p in workspace:GetChildren() do if p.Name == "FallingLeaf" then falling += 1 end end
-check(calm > 0.05 and shaken > calm * 1.4 and falling >= 5, string.format("a tree sways %.2f studs in the wind and %.2f when hit, %d leaves fall", calm, shaken, falling))
+check(calm > 0.05 and shaken > calm * 1.5 and falling >= 5, string.format("the crown moves %.2f studs a second in the wind and %.2f when hit, %d leaves fall", calm, shaken, falling))
+task.wait(1)
+end
 local ms = 0
 for _ = 1, 40 do RunService.RenderStepped:Wait() ms += workspace:GetAttribute("NatureMs") or 0 end
 print(string.format("[LastLight] grass and trees cost %.2f ms a frame in the woods", ms / 40))
