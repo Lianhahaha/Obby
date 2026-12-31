@@ -150,13 +150,12 @@ function Sky.run()
 	local function twinkle(item: Instance)
 		if item:IsA("BasePart") then
 			strung += 1
-			lights[item] = { part = item, color = item.Color, beat = (item:GetAttribute("Beat") or 0) :: number, group = strung % 10 }
+			lights[item] = { part = item, color = item.Color, beat = (item:GetAttribute("Beat") or 0) :: number, group = strung % 30 }
 		end
 	end
 	Ease.each("Twinkle", twinkle, function(item)
 		lights[item] = nil
 	end)
-	local here = Vector3.new(Land.Station.x, Land.Station.y, Land.Station.z)
 	local turn = 0
 
 	local away, beyond, shade = 0, 0, 0
@@ -196,6 +195,9 @@ function Sky.run()
 			under = math.max(under, 0.06 * math.clamp((205 - math.sqrt((at.X - Land.Tree.x) ^ 2 + (at.Z - Land.Tree.z) ^ 2)) / 50, 0, 1))
 		end
 		shade += (under - shade) * math.min(1, delta * (if under > shade then 0.9 else 1.6))
+		if math.abs(under - shade) < 0.004 then
+			shade = under -- once settled, the light stops changing, and the engine need not work it out anew
+		end
 		Lighting.ExposureCompensation = number("exposure") + shade * 1.3
 		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.8)
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.6)
@@ -223,11 +225,13 @@ function Sky.run()
 		local ring = math.max((sleigh:GetAttribute("SoundBells") or 0) :: number, math.clamp(Sleigh.Speed / 60, 0, 0.5) * near)
 		bells.Volume += (ring - bells.Volume) * math.min(1, delta * 9)
 
-		if (camera.CFrame.Position - here).Magnitude < 260 then
-			turn = (turn + 1) % 10
-			local now = os.clock()
+		-- A new colour makes the engine batch that part again, so only bulbs that are near breathe, slower on phones.
+		local eye = camera.CFrame.Position
+		local now = os.clock()
+		for _ = 1, Ease.Level do
+			turn = (turn + 1) % 30
 			for _, l in lights do
-				if l.group == turn then
+				if l.group == turn and l.part.LocalTransparencyModifier < 1 and (l.part.Position - eye).Magnitude < 130 then
 					local s = 0.5 + 0.5 * math.sin(now * 1.5 + l.beat * 0.9)
 					l.part.Color = l.color:Lerp(Color3.new(), 0.62 * s * s * s)
 				end

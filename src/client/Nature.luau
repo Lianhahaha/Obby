@@ -218,7 +218,8 @@ local function trees(camera: CFrame, now: number)
 		for k = (eye.Z - FAR) // CELL, (eye.Z + FAR) // CELL do
 			for _, tree in grid[i * 4096 + k] or {} do
 				local dx, dz = tree.x - eye.X, tree.z - eye.Z
-				local d = math.sqrt(dx * dx + dz * dz)
+				local dy = math.max(0, math.abs(tree.y - eye.Y) - tree.tall)
+				local d = math.sqrt(dx * dx + dz * dz + dy * dy)
 				if d < FAR and (d < 26 or dx * ahead.X + dz * ahead.Z > d * 0.35) then
 					-- Whoever is close, or has waited longest, goes first.
 					tree.seen = (now - tree.last) / (0.012 + d * d * 0.000012)
@@ -379,7 +380,12 @@ function Nature.run()
 	end)
 
 	local nextLeaf = 0
+	local lying = true -- whether the carpet of grass is out
+	local room = 1 -- share of the trees that may move in one frame; less of them when the device is late
 	RunService.PreRender:Connect(function(dt)
+		if Ease.Indoors then -- nobody sees the grass from the library
+			return
+		end
 		debug.profilebegin("Nature")
 		local begun = os.clock()
 		local camera = workspace.CurrentCamera.CFrame
@@ -390,11 +396,20 @@ function Nature.run()
 		table.clear(parts)
 		table.clear(frames)
 		gather(focus)
-		if math.abs(focus.X) < 1800 then
+		if math.abs(focus.X) < 1800 and focus.Y - Land.height(focus.X, focus.Z) < 42 then
+			lying = true
 			grass(focus, camera.LookVector, dt, now)
+		elseif lying then -- up on the square nobody is near the grass
+			lying = false
+			for _, t in tufts do
+				t.i, t.k, t.there = math.huge, math.huge, false
+				table.insert(parts, t.part)
+				table.insert(frames, CFrame.new(0, -400, 0))
+			end
 		end
 		local count = #parts
-		MOST = Ease.Now.sway + count
+		room = if dt > 1 / 48 then math.max(0.3, room - 0.03) else math.min(1, room + 0.004)
+		MOST = Ease.Now.sway * room + count
 		trees(camera, now)
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 

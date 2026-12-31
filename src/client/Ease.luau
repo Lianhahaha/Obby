@@ -5,6 +5,9 @@ local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Land = require(Shared.Land)
+local Heart = require(Shared.TreePlan).Heart
 
 export type Level = {
 	tufts: number, -- tufts of grass across
@@ -20,15 +23,16 @@ export type Level = {
 }
 local LEVELS: { Level } = {
 	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, light = 48, words = 70, shadow = 14, blur = false },
-	{ tufts = 21, sway = 130, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, light = 90, words = 100, shadow = 7, blur = false },
-	{ tufts = 35, sway = 420, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, light = 1e6, words = 1e6, shadow = 0, blur = true },
+	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, light = 90, words = 100, shadow = 7, blur = false },
+	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, light = 1e6, words = 1e6, shadow = 0, blur = true },
 }
-local Ease = { Level = 3, Now = LEVELS[3], Changed = Instance.new("BindableEvent") }
+local Ease = { Level = 3, Now = LEVELS[3], Indoors = false, Changed = Instance.new("BindableEvent") }
 
 local CELL, FLOOR = 32, 44
 -- One size in one cell of space: shown and hidden together.
-type Group = { at: Vector3, size: number, on: boolean, things: { [Instance]: boolean } }
+type Group = { at: Vector3, size: number, room: boolean, on: boolean, things: { [Instance]: boolean } }
 local groups: { [number]: Group } = {}
+local all: { Group } = {} -- the same, in a row
 local home: { [Instance]: Group } = {}
 local coming: { Instance }, going: { Instance } = {}, {} -- what has to be shown, and what can be hidden when there is time
 local seen = Vector3.zero
@@ -107,11 +111,14 @@ local function add(item: Instance)
 	end
 	local p = holder.Position
 	local x, y, z = p.X // CELL, p.Y // FLOOR, p.Z // CELL
-	local key = (((x + 512) * 1024 + z + 512) * 64 + y + 8) * 16 + size
+	local room = item:FindFirstAncestor("Room")
+	local within = room ~= nil and room.Parent ~= nil and room.Parent.Name == "Heart"
+	local key = ((((x + 512) * 1024 + z + 512) * 64 + y + 8) * 16 + size) * 2 + (if within then 1 else 0)
 	local g = groups[key]
 	if not g then
-		g = { at = Vector3.new((x + 0.5) * CELL, (y + 0.5) * FLOOR, (z + 0.5) * CELL), size = size, on = true, things = {} }
+		g = { at = Vector3.new((x + 0.5) * CELL, (y + 0.5) * FLOOR, (z + 0.5) * CELL), size = size, room = within, on = true, things = {} }
 		groups[key] = g
+		table.insert(all, g)
 	end
 	g.things[item] = true
 	home[item] = g
@@ -128,14 +135,41 @@ local function remove(item: Instance)
 	end
 end
 
--- Asks every group whether it is still near enough. Leaving takes a little longer than coming, so nothing flickers.
-local function look()
+-- The library is shut in by solid wood. From inside, only what lies behind its door can be seen; from outside nothing of
+-- it, unless somebody stands at the door.
+local TRUNK = Vector3.new(Land.Tree.x, Land.height(Land.Tree.x, Land.Tree.z), Land.Tree.z)
+local OUT, DOOR = Vector3.new(math.cos(Heart.angle), 0, math.sin(Heart.angle)), 22
+local ROUND = CELL * 0.71 + 6 -- how far a cell reaches from its middle, and a little for walking
+local ahead, aside = 0, 0 -- where the eye is, seen from the middle of the trunk toward the door
+local function place(eye: Vector3): boolean
+	local d = eye - TRUNK
+	ahead, aside = d:Dot(OUT), d.X * OUT.Z - d.Z * OUT.X
+	return d.Y > Heart.low - 1 and d.Y < Heart.high + 3 and d.X * d.X + d.Z * d.Z < (Heart.r + 2.5) ^ 2
+end
+local function open(g: Group, eye: Vector3): boolean
+	if g.room then
+		return Ease.Indoors or (ahead > 0 and (eye - TRUNK - OUT * DOOR - Vector3.yAxis * Heart.low).Magnitude < 60)
+	elseif not Ease.Indoors or ahead > DOOR - 9 then
+		return true
+	end
+	local d = g.at - TRUNK
+	local far = d:Dot(OUT)
+	if far + ROUND < DOOR - 8 then
+		return false -- behind the wall
+	end
+	local share = (DOOR - ahead) / math.max(far - ahead, DOOR - ahead)
+	return math.abs(aside + (d.X * OUT.Z - d.Z * OUT.X - aside) * share) < 4 + ROUND * share
+end
+
+-- Asks some groups whether they can still be seen. Leaving takes a little longer than coming, so nothing flickers.
+local turn = 0
+local function look(count: number)
 	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
-	seen = eye
-	for _, g in groups do
-		local d = (g.at - eye).Magnitude - CELL * 0.6
+	for _ = 1, math.min(count, #all) do
+		turn = turn % #all + 1
+		local g = all[turn]
 		local reach = reachOf(g.size)
-		local on = d < (if g.on then reach + 12 else reach)
+		local on = (g.at - eye).Magnitude - CELL * 0.6 < (if g.on then reach + 12 else reach) and open(g, eye)
 		if on ~= g.on then
 			g.on = on
 			for item in g.things do
@@ -146,6 +180,7 @@ local function look()
 end
 
 local function settle(level: number)
+	level = math.clamp(level, 1, 3)
 	Ease.Level, Ease.Now = level, LEVELS[level]
 	for item, rate in dim do
 		(item :: ParticleEmitter).Rate = rate * Ease.Now.air
@@ -171,7 +206,7 @@ function Ease.run()
 	local phone = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
 	settle((workspace:GetAttribute("EaseWish") or (if phone then 2 else 3)) :: number)
 	workspace:GetAttributeChangedSignal("EaseWish"):Connect(function() -- for trying a level out
-		settle(workspace:GetAttribute("EaseWish") :: number)
+		settle((workspace:GetAttribute("EaseWish") or Ease.Level) :: number)
 	end)
 
 	local world = workspace:WaitForChild("World")
@@ -188,13 +223,18 @@ function Ease.run()
 		end
 	end)
 
-	local waited, slow, frames, since = 0, 0, 0, os.clock()
+	local slow, frames, since = 0, 0, os.clock()
 	RunService.Heartbeat:Connect(function(delta)
-		waited += delta
-		if waited > 0.25 or ((workspace.CurrentCamera :: Camera).CFrame.Position - seen).Magnitude > 24 then -- walking, or carried somewhere
-			waited = 0
-			look()
+		-- A share of the groups in every frame, all of them four times a second. All at once after a leap or at a door.
+		local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
+		local inside = place(eye)
+		if inside ~= Ease.Indoors or (eye - seen).Magnitude > 40 then
+			Ease.Indoors = inside
+			look(#all)
+		else
+			look(math.ceil(#all * math.min(1, delta * 4)))
 		end
+		seen = eye
 		-- What comes near is shown at once; the rest a few hundred at a time, or walking would hitch.
 		local left = 1600
 		for _, list in { coming, going } do

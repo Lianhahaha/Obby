@@ -11,20 +11,25 @@ local function has(name) return player:GetAttribute(name) end
 local function put(at) if human.Sit then human.Sit = false task.wait(0.2) end character:PivotTo(CFrame.new(at)) root.AssemblyLinearVelocity = Vector3.zero task.wait(0.45) end
 local function until_(f, seconds) local stop = os.clock() + seconds while not f() and os.clock() < stop do task.wait(0.05) end return f() end
 local function use(prompt) prompt:InputHoldBegin() task.wait(0.12) prompt:InputHoldEnd() end
-local prompts = {}
-for _, d in workspace.World:GetDescendants() do if d:IsA("ProximityPrompt") and d:GetAttribute("Use") then prompts[d:GetAttribute("Use")] = d end end
+-- With streaming only what is near is here, and it may leave and come back: every prompt is looked up when it is needed.
+local prompts = setmetatable({}, { __index = function(_, use)
+	local found
+	until_(function() for _, d in workspace.World:GetDescendants() do if d:IsA("ProximityPrompt") and d:GetAttribute("Use") == use then found = d return true end end return false end, 6)
+	return found
+end })
 local function front(id) local at = prompts["shop:" .. id].Parent.CFrame return (at * CFrame.new(0, 0.5, -3)).Position end
 
 -- Acorns: standing on one gives one.
 local before = has("Acorns")
 local one = CS:GetTagged("Acorn")[1]
-check(#CS:GetTagged("Acorn") >= Shop.Acorns - 2, "acorns lie about: " .. #CS:GetTagged("Acorn"))
+check(#CS:GetTagged("Acorn") >= Shop.Acorns / 2, "acorns lie about: " .. #CS:GetTagged("Acorn"))
 put(one:GetPivot().Position + Vector3.new(0, 2, 0))
 check(until_(function() return has("Acorns") > before end, 2), "an acorn is picked up")
 -- Buying from far away must not work.
 before = has("Acorns") RS.Buy:FireServer("cocoa") RS.Buy:FireServer("nonsense") RS.Buy:FireServer(7) task.wait(0.6)
 check(has("Acorns") == before and not character:FindFirstChildOfClass("Tool"), "nobody buys from far away")
 -- The wish.
+put(Vector3.new(-150, 14 + Plan.Ring.y + 6, 20) + Vector3.new(0, 0, 38)) task.wait(1)
 put(prompts.wish.Parent.Position + (prompts.wish.Parent.Position - Vector3.new(-150, prompts.wish.Parent.Position.Y, 20)).Unit * -7.6 + Vector3.new(0, 2, 0))
 task.wait(1.5) -- the stamp of the square pays too
 before = has("Acorns") use(prompts.wish)

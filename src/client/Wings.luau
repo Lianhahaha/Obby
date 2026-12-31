@@ -80,6 +80,9 @@ function Wings.run()
 
 	local moved, frames = {} :: { BasePart }, {} :: { CFrame }
 	RunService.RenderStepped:Connect(function()
+		if Ease.Indoors then
+			return
+		end
 		local now = os.clock()
 		local eye = (workspace.CurrentCamera :: Camera).Focus.Position
 		local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?

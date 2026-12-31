@@ -1,27 +1,30 @@
 --!strict
 --!native
 -- Rope bridges with weight. Each one is a string of masses: feet press it down, the dip runs along it as a wave,
--- walking makes it roll, and the wind pushes it to the side. Only bridges near you are worked out.
+-- walking makes it roll, and the wind pushes it to the side. A bridge with somebody on it moves in every frame. The others
+-- only swing in the wind, so they take turns, and those behind you wait: together they are almost 3,000 boards and ropes.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
+local Ease = require(script.Parent.Ease)
 local Bridges = {}
 local NODES = 14
 
 type Bridge = {
 	a: Vector3, b: Vector3, along: Vector3, across: Vector3, long: number, sag: number, middle: Vector3, still: boolean,
 	parts: { BasePart }, rest: { CFrame }, at: { number },
-	dip: { number }, fast: { number }, roll: { number }, turn: { number }, side: number, drift: number,
+	dip: { number }, fast: { number }, roll: { number }, turn: { number }, side: number, drift: number, last: number, turnOf: number,
 }
 local all: { [Instance]: Bridge } = {}
 
+local count = 0
 local function add(item: Instance)
 	local a, b = item:GetAttribute("A") :: Vector3, item:GetAttribute("B") :: Vector3
 	local flat = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
 	local bridge: Bridge = {
 		a = a, b = b, along = flat.Unit, across = flat.Unit:Cross(Vector3.yAxis), long = flat.Magnitude, sag = item:GetAttribute("Sag") :: number, middle = a:Lerp(b, 0.5), still = true,
-		parts = {}, rest = {}, at = {}, dip = table.create(NODES + 1, 0), fast = table.create(NODES + 1, 0), roll = table.create(NODES + 1, 0), turn = table.create(NODES + 1, 0), side = 0, drift = 0,
+		parts = {}, rest = {}, at = {}, dip = table.create(NODES + 1, 0), fast = table.create(NODES + 1, 0), roll = table.create(NODES + 1, 0), turn = table.create(NODES + 1, 0), side = 0, drift = 0, last = 0, turnOf = count,
 	}
 	for _, p in item:GetChildren() do
 		local t = p:GetAttribute("T") :: number?
@@ -31,6 +34,7 @@ local function add(item: Instance)
 			table.insert(bridge.at, t)
 		end
 	end
+	count += 1
 	all[item] = bridge
 end
 
@@ -85,6 +89,21 @@ local function step(bridge: Bridge, dt: number, now: number)
 	end
 end
 
+-- Whether anybody stands on it or is about to.
+local function busy(bridge: Bridge): boolean
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			local from = root.Position - bridge.a
+			local t = from:Dot(bridge.along)
+			if t > -8 and t < bridge.long + 8 and math.abs(from:Dot(bridge.across)) < 7 and math.abs(root.Position.Y - bridge.middle.Y) < 16 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local parts: { BasePart } = {}
 local frames: { CFrame } = {}
 local function pose(bridge: Bridge)
@@ -113,14 +132,25 @@ function Bridges.run()
 		all[item] = nil
 	end)
 	-- Before the physics of the frame, so feet stand on the boards where they are now.
-	RunService.PreSimulation:Connect(function(dt)
-		local eye = workspace.CurrentCamera.CFrame.Position
+	local frame = 0
+	RunService.PreSimulation:Connect(function()
+		frame += 1
+		if Ease.Indoors then
+			return
+		end
+		local camera = workspace.CurrentCamera.CFrame
+		local eye = camera.Position
 		local now = workspace:GetServerTimeNow() % 7200
 		table.clear(parts)
 		table.clear(frames)
 		for _, bridge in all do
-			if (bridge.middle - eye).Magnitude < 150 then
-				local left = math.min(dt, 0.1)
+			local way = bridge.middle - eye
+			local d = way.Magnitude
+			local every = (if d < 60 then 3 else 6) * (if Ease.Level < 3 then 2 else 1)
+			local seen = d < 150 and way:Dot(camera.LookVector) > -bridge.long / 2
+			if d < 150 and busy(bridge) or seen and (frame + bridge.turnOf) % every == 0 then
+				local left = math.clamp(now - bridge.last, 0, 0.2)
+				bridge.last = now
 				while left > 0 do
 					local h = math.min(left, 1 / 90)
 					left -= h
