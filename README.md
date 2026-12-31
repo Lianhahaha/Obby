@@ -47,6 +47,7 @@ To see it while editing, copy `build/LastLightDev.rbxm` into Studio's plugins fo
 | `src/shared/Land.luau` | The flat land, its small hills, the pond, the paths and where the forest stands |
 | `src/shared/Flight.luau` | The route the sleigh flies |
 | `src/shared/Courses.luau` | The course behind the gate, "The Way Out" |
+| `assets/Nature.rbxm` | The scanned plants and rocks, scaled and placed by `Forest.luau` |
 | `src/server/World.luau`, `Trees.luau`, `Forest.luau` | The field, the giant trees and the one forest of about 1,400 trees |
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
@@ -66,5 +67,5 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 
 ## Outside code
 
-[WindShake](https://github.com/boatbomber/WindShake) by boatbomber, MIT licence, in `vendor/WindShake`.
+Trees, bushes, flowers, rocks and bark: the free [Forest Pack](https://create.roblox.com/store/asset/6432306802) by Roblox, packed in `assets/Nature.rbxm`.
 The sky is a free skybox from the Roblox Creator Store (images 2673270998 to 2673271813).
