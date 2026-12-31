@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
+local Market = require(ReplicatedStorage:WaitForChild("Shared").Market)
 
 local Move = {}
 local player = Players.LocalPlayer
@@ -26,7 +27,14 @@ local function step(delta: number)
 	if not humanoid or not root or humanoid.Health <= 0 then
 		return
 	end
-	humanoid.WalkSpeed = if sprinting then Config.SprintSpeed else Config.WalkSpeed
+	local playing = player:GetAttribute("Riding") or player:GetAttribute("Realm") -- nobody buys an advantage in the games
+	local quick = not playing and ((player:GetAttribute("QuickUntil") or 0) :: number) > workspace:GetServerTimeNow() -- a honey latte
+	humanoid.WalkSpeed = (if sprinting then Config.SprintSpeed else Config.WalkSpeed) * (if quick then Market.QuickTimes else 1)
+	local balloon = (player.Character :: Model):FindFirstChild("Balloon") ~= nil and not playing
+	humanoid.JumpHeight = if balloon then Config.JumpHeight * 1.7 else Config.JumpHeight
+	if player:GetAttribute("Zip") then
+		return -- a line carries you (Square.luau)
+	end
 
 	local seat = humanoid.SeatPart
 	if seat then
@@ -53,7 +61,7 @@ local function step(delta: number)
 		end
 	end
 
-	if jumpHeld and not player:GetAttribute("Riding") and humanoid.FloorMaterial == Enum.Material.Air and velocity.Y < Config.GlideFall then
+	if (jumpHeld or balloon) and not player:GetAttribute("Riding") and humanoid.FloorMaterial == Enum.Material.Air and velocity.Y < Config.GlideFall then
 		local ahead = humanoid.MoveDirection * Config.GlideSpeed
 		local ease = math.min(1, delta * 2.5)
 		root.AssemblyLinearVelocity = Vector3.new(

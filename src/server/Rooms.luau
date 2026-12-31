@@ -227,16 +227,27 @@ Rooms.List = {} :: { [string]: Room }
 -- The fire is what you see from the door; two sofas and a low table stand round it.
 Rooms.List.Hearth = function(m: Instance, cf: CFrame, w: number, d: number, tall: number, random: Random)
 	stove(m, cf * CFrame.new(0, 0, d / 2 - 1.9), tall + 6)
-	rug(m, cf * CFrame.new(0, 0, 0.2), 7, 5.4, RUST, LINEN)
-	sofa(m, cf * CFrame.new(-w / 2 + 1.7, 0, 0.3) * CFrame.Angles(0, math.rad(-90), 0), 4.4, MOSS, OCHRE)
-	sofa(m, cf * CFrame.new(w / 2 - 1.7, 0, 0.3) * CFrame.Angles(0, math.rad(90), 0), 4.4, WOOL, RUST)
-	tableAt(m, cf * CFrame.new(0, 0, 0.1), 2.5, 1.25, OAK)
+	rug(m, cf * CFrame.new(0, 0, 1), 11, 8, RUST, LINEN)
+	sofa(m, cf * CFrame.new(-5, 0, 1.2) * CFrame.Angles(0, math.rad(-90), 0), 6.4, MOSS, OCHRE)
+	sofa(m, cf * CFrame.new(5, 0, 1.2) * CFrame.Angles(0, math.rad(90), 0), 6.4, WOOL, RUST)
+	tableAt(m, cf * CFrame.new(0, 0, 0.6), 3.2, 1.25, OAK)
+	-- A games corner on one side, a wall of books and a deep chair on the other.
+	local games = cf * CFrame.new(w / 2 - 3.2, 0, -4.6)
+	tableAt(m, games, 2.8, 2.5, WALNUT)
+	for i = 0, 7 do
+		soft(part(m, "Card", V(0.34, 0.03, 0.5), games * CFrame.new(math.cos(i * 0.8) * 0.8, 2.65, math.sin(i * 0.8) * 0.8) * CFrame.Angles(0, i * 0.7, 0), if i % 2 == 0 then LINEN else RUST, Enum.Material.SmoothPlastic)).CastShadow = false
+	end
+	for i = 0, 2 do
+		stool(m, games * CFrame.Angles(0, i * math.pi * 2 / 3 + 0.5, 0) * CFrame.new(0, 0, 2.4), ({ RUST, MOSS, OCHRE })[i + 1])
+	end
+	shelf(m, cf * CFrame.new(-w / 2 + 0.75, 0, 3.6) * CFrame.Angles(0, math.rad(-90), 0), 5, 4, random, 0.8)
+	sofa(m, cf * CFrame.new(-w / 2 + 2.6, 0, -5) * CFrame.Angles(0, math.rad(-125), 0), 2.4, C(110, 66, 42), LINEN)
 	mug(m, cf * V(-0.6, 1.4, 0.3), RUST)
 	mug(m, cf * V(0.55, 1.4, -0.3), LINEN)
 	candles(m, cf * CFrame.new(0, 1.4, 0.55), 3)
-	picture(m, cf * CFrame.new(-3.6, 5.4, d / 2 - 0.25), 2.4, 1.7, C(226, 146, 104), C(84, 92, 66))
+	picture(m, cf * CFrame.new(-4.4, 5.8, d / 2 - 0.25), 2.4, 1.7, C(226, 146, 104), C(84, 92, 66))
 	plant(m, cf * CFrame.new(w / 2 - 1.2, 0, d / 2 - 1.2), "Fern", 3.4, C(150, 92, 66))
-	plant(m, cf * CFrame.new(-w / 2 + 1, 0, -d / 2 + 1), "Laurel", 3, C(120, 116, 108))
+	plant(m, cf * CFrame.new(-w / 2 + 1, 0, -d / 2 + 1), "Laurel", 4, C(120, 116, 108))
 end
 
 -- A long counter under the window, a round table with four stools, herbs drying from the beam.
@@ -253,6 +264,10 @@ Rooms.List.Tea = function(m: Instance, cf: CFrame, w: number, d: number, tall: n
 	for i = 0, 4 do
 		mug(m, cf * V(1.2 + i * 0.62, 2.9, z + (i % 2) * 0.3), ({ LINEN, SEA, RUST, OCHRE, LINEN })[i + 1])
 	end
+	for _, x in { -8.6, -7.4, 8, 9.2 } do
+		soft(rod(m, "Jar", cf * V(x, 2.92, z + 0.2), cf * V(x, 3.9, z + 0.2), 0.8, if x < 0 then OCHRE else MOSS, Enum.Material.Glass))
+		soft(rod(m, "Lid", cf * V(x, 3.9, z + 0.2), cf * V(x, 4.05, z + 0.2), 0.7, WALNUT, wood))
+	end
 	soft(part(m, "Board", V(1.9, 0.1, 1.1), cf * CFrame.new(5, 2.96, z), PINE, wood))
 	soft(egg(m, "Bread", V(1.3, 0.62, 0.7), cf * CFrame.new(5, 3.25, z), C(184, 122, 66), Enum.Material.Sandstone))
 	for _, x in { -w / 2 + 1.6, w / 2 - 1.6 } do
@@ -261,13 +276,20 @@ Rooms.List.Tea = function(m: Instance, cf: CFrame, w: number, d: number, tall: n
 			soft(rod(m, "Jar", cf * V(x + i * 0.7, 5.28, d / 2 - 0.6), cf * V(x + i * 0.7, 5.95, d / 2 - 0.6), 0.5, ({ OCHRE, MOSS, RUST })[i + 2], Enum.Material.Glass))
 		end
 	end
-	rug(m, cf * CFrame.new(0, 0, -0.9), 6.6, 6, SEA, LINEN)
-	tableAt(m, cf * CFrame.new(0, 0, -0.9), 3.4, 2.5, OAK)
-	candles(m, cf * CFrame.new(0, 2.65, -0.9), 3)
-	for i = 0, 3 do
-		local a = i / 4 * math.pi * 2 + math.pi / 4
-		stool(m, cf * CFrame.new(math.cos(a) * 2.75, 0, -0.9 + math.sin(a) * 2.6), if i % 2 == 0 then RUST else OCHRE)
+	-- Two round tables, so two parties can have their own.
+	for side = -1, 1, 2 do
+		local spot = cf * CFrame.new(side * 5.6, 0, -1.4)
+		rug(m, spot, 8, 7.4, if side < 0 then SEA else RUST, LINEN)
+		tableAt(m, spot, 3.6, 2.5, OAK)
+		candles(m, spot * CFrame.new(0, 2.65, 0), 3)
+		mug(m, spot * V(1.1, 2.65, 0.4), if side < 0 then RUST else SEA)
+		mug(m, spot * V(-0.9, 2.65, -0.7), LINEN)
+		for i = 0, 3 do
+			stool(m, spot * CFrame.Angles(0, i * math.pi / 2 + math.pi / 4, 0) * CFrame.new(0, 0, 2.9), if i % 2 == 0 then RUST else OCHRE)
+		end
 	end
+	plant(m, cf * CFrame.new(-w / 2 + 1.3, 0, -d / 2 + 1.3), "Laurel", 4, C(150, 92, 66))
+	plant(m, cf * CFrame.new(w / 2 - 1.3, 0, -d / 2 + 1.3), "Fern", 3.6, SEA)
 	for i = -3, 3 do
 		if i ~= 0 then
 			local at = cf * V(i * 1.7, tall - 0.2, 1.6)
@@ -281,19 +303,21 @@ end
 -- Books on three sides, a deep chair under a lamp, a desk by the window.
 Rooms.List.Books = function(m: Instance, cf: CFrame, w: number, d: number, tall: number, random: Random)
 	for _, x in { -w / 4 - 0.2, w / 4 + 0.2 } do
-		shelf(m, cf * CFrame.new(x, 0, d / 2 - 0.75), w / 2 - 0.8, 4, random, 0.9)
+		shelf(m, cf * CFrame.new(x, 0, d / 2 - 0.75), w / 2 - 1, 5, random, 0.9)
 	end
-	shelf(m, cf * CFrame.new(-w / 2 + 0.75, 0, 1.4) * CFrame.Angles(0, math.rad(-90), 0), 4.6, 4, random, 0.86)
-	rug(m, cf * CFrame.new(-0.3, 0, -0.2), 7.4, 5.4, C(108, 50, 48), OCHRE)
-	sofa(m, cf * CFrame.new(-3.2, 0, -2) * CFrame.Angles(0, math.rad(-148), 0), 2.3, C(110, 66, 42), LINEN)
-	sofa(m, cf * CFrame.new(0.6, 0, 2.1), 4.2, SEA, OCHRE)
-	tableAt(m, cf * CFrame.new(-0.6, 0, -0.5), 2, 1.3, WALNUT)
+	shelf(m, cf * CFrame.new(-w / 2 + 0.75, 0, 2.2) * CFrame.Angles(0, math.rad(-90), 0), 6.4, 5, random, 0.86)
+	rug(m, cf * CFrame.new(-0.6, 0, 0.6), 11, 8.4, C(108, 50, 48), OCHRE)
+	sofa(m, cf * CFrame.new(4.4, 0, 0.4) * CFrame.Angles(0, math.rad(90), 0), 2.4, C(110, 66, 42), OCHRE)
+	sofa(m, cf * CFrame.new(-5.2, 0, -0.6) * CFrame.Angles(0, math.rad(-100), 0), 2.4, C(110, 66, 42), LINEN)
+	sofa(m, cf * CFrame.new(-0.6, 0, 4.2), 6.4, SEA, OCHRE)
+	tableAt(m, cf * CFrame.new(-0.6, 0, 0.6), 2.8, 1.3, WALNUT)
 	for i = 0, 2 do
-		soft(part(m, "Book", V(1 - i * 0.1, 0.18, 0.74), cf * CFrame.new(-0.8, 1.52 + i * 0.19, -0.5) * CFrame.Angles(0, i * 0.4, 0), ({ C(112, 44, 40), C(48, 74, 78), C(142, 108, 62) })[i + 1], Enum.Material.Leather))
+		soft(part(m, "Book", V(1 - i * 0.1, 0.18, 0.74), cf * CFrame.new(-0.9, 1.52 + i * 0.19, 0.6) * CFrame.Angles(0, i * 0.4, 0), ({ C(112, 44, 40), C(48, 74, 78), C(142, 108, 62) })[i + 1], Enum.Material.Leather))
 	end
-	mug(m, cf * V(-0.05, 1.43, -0.2), LINEN)
+	mug(m, cf * V(0.1, 1.43, 0.9), LINEN)
+	plant(m, cf * CFrame.new(-w / 2 + 1.4, 0, -d / 2 + 1.6), "Laurel", 4.4, C(120, 116, 108))
 	-- The desk, with an open book and a globe.
-	local desk = cf * CFrame.new(w / 2 - 1.4, 0, -0.6)
+	local desk = cf * CFrame.new(w / 2 - 1.4, 0, -2.6)
 	part(m, "Desk", V(1.9, 0.18, 4.2), desk * CFrame.new(0, 2.55, 0), WALNUT, wood)
 	for _, dz in { -1.8, 1.8 } do
 		part(m, "Desk", V(1.6, 2.5, 0.2), desk * CFrame.new(0, 1.25, dz), WALNUT, wood)
@@ -334,22 +358,44 @@ Rooms.List.Dream = function(m: Instance, cf: CFrame, w: number, d: number, tall:
 	end
 	candles(m, bed * CFrame.new(-3.9, 1.9, 2.4), 3)
 	plant(m, bed * CFrame.new(3.9, 1.9, 2.4), "FlowerB", 1.7, SEA)
-	rug(m, cf * CFrame.new(0, 0, -2.6), 6.4, 3.8, C(98, 92, 128), LINEN)
+	rug(m, cf * CFrame.new(0, 0, -2.4), 11, 6.4, C(98, 92, 128), LINEN)
 	-- A chest at the foot of the wall.
-	local chest = cf * CFrame.new(-w / 2 + 1.5, 0, -2.4) * CFrame.Angles(0, math.rad(-90), 0)
+	local chest = cf * CFrame.new(-w / 2 + 1.5, 0, -3.6) * CFrame.Angles(0, math.rad(-90), 0)
 	part(m, "Chest", V(3, 1.3, 1.6), chest * CFrame.new(0, 0.65, 0), OAK, planks)
 	soft(rod(m, "Chest", chest * V(-1.5, 1.3, 0), chest * V(1.5, 1.3, 0), 1.58, OAK, planks))
 	for _, x in { -1.1, 1.1 } do
 		soft(part(m, "Strap", V(0.2, 1.36, 1.66), chest * CFrame.new(x, 0.68, 0), Build.Iron, metal))
 	end
-	local bench = cf * CFrame.new(w / 2 - 1.2, 0, -1.6) * CFrame.Angles(0, math.rad(90), 0)
+	local bench = cf * CFrame.new(w / 2 - 1.2, 0, -2.4) * CFrame.Angles(0, math.rad(90), 0)
 	part(m, "Bench", V(4, 1.4, 1.7), bench * CFrame.new(0, 0.7, 0), OAK, planks)
 	for _, x in { -1, 1 } do
 		cushion(m, bench * CFrame.new(x, 1.6, 0), V(1.9, 0.42, 1.6), C(98, 92, 128))
 		Build.seat(m, "Sit", bench * CFrame.new(x, 1.8, 0), V(1.8, 0.2, 1.6))
 	end
-	for i = 1, 11 do
-		local at = cf * V(random:NextNumber(-3.4, 3.4), tall + 1.4, random:NextNumber(-1.5, 4))
+	-- A small bed with its own quilt, a wardrobe, and a nest of cushions to talk in.
+	local small = cf * CFrame.new(-w / 2 + 2.4, 0, d / 2 - 4)
+	part(m, "Bed", V(3.6, 0.9, 6.4), small * CFrame.new(0, 0.65, 0), OAK, wood)
+	part(m, "Bed", V(3.8, 3, 0.3), small * CFrame.new(0, 1.7, 3.2), OAK, planks)
+	part(m, "Mattress", V(3.4, 0.6, 6.1), small * CFrame.new(0, 1.35, 0), LINEN, cloth)
+	soft(part(m, "Quilt", V(3.6, 0.22, 4.3), small * CFrame.new(0, 1.66, -0.9), SEA, cloth))
+	soft(part(m, "Quilt", V(3.64, 0.24, 0.7), small * CFrame.new(0, 1.67, 1), OCHRE, cloth))
+	cushion(m, small * CFrame.new(0, 1.95, 2.3) * CFrame.Angles(math.rad(-16), 0, 0), V(2.4, 0.55, 1.2), C(226, 216, 196))
+	Build.seat(m, "Sit", small * CFrame.new(0, 1.8, -2), V(1.8, 0.2, 1.8))
+	local robe = cf * CFrame.new(w / 2 - 3, 0, d / 2 - 1.2)
+	part(m, "Wardrobe", V(4.4, 7, 2), robe * CFrame.new(0, 3.6, 0), WALNUT, planks)
+	soft(part(m, "Wardrobe", V(4.8, 0.3, 2.3), robe * CFrame.new(0, 7.2, 0), WALNUT, wood))
+	for _, x in { -1.05, 1.05 } do
+		soft(part(m, "Door", V(1.96, 6.2, 0.1), robe * CFrame.new(x, 3.7, -1.04), OAK, wood))
+		soft(ball(m, "Knob", robe * V(x * 0.25, 3.7, -1.16), 0.2, BRASS, metal))
+	end
+	for i = 0, 3 do
+		local a = i * math.pi / 2 + 0.6
+		local at = cf * CFrame.new(math.cos(a) * 2.6, 0.4, -2.4 + math.sin(a) * 1.9)
+		cushion(m, at, V(1.9, 0.5, 1.9), ({ RUST, OCHRE, SEA, MOSS })[i + 1])
+		Build.seat(m, "Sit", CFrame.lookAt(at.Position + V(0, 0.25, 0), cf * V(0, 0.65, -2.4)), V(1.8, 0.2, 1.8))
+	end
+	for i = 1, 22 do
+		local at = cf * V(random:NextNumber(-8, 8), tall + 0.6, random:NextNumber(-4, 5))
 		local low = at - V(0, random:NextNumber(0.8, 2.8), 0)
 		soft(rod(m, "Thread", at, low, 0.03, LINEN, cloth)).CastShadow = false
 		local star = soft(ball(m, "Bulb", low, 0.24, C(255, 196, 120), Enum.Material.Neon))
@@ -361,16 +407,20 @@ end
 
 -- No walls: cushions round a low table, a telescope at the rail, the whole field below.
 Rooms.List.Lookout = function(m: Instance, cf: CFrame, w: number, d: number, tall: number, random: Random)
-	rug(m, cf * CFrame.new(0, 0, 0), 9, 7.4, C(70, 76, 104), OCHRE)
-	tableAt(m, cf * CFrame.new(0, 0, 0.2), 2.7, 1.05, OAK)
+	rug(m, cf * CFrame.new(0, 0, 0), 14, 11, C(70, 76, 104), OCHRE)
+	tableAt(m, cf * CFrame.new(0, 0, 0.2), 3.6, 1.05, OAK)
 	candles(m, cf * CFrame.new(0, 1.2, 0.2), 5)
-	for i = 0, 5 do
-		local a = i / 6 * math.pi * 2 + 0.3
-		local at = cf * CFrame.new(math.cos(a) * 3.3, 0, 0.2 + math.sin(a) * 2.9)
-		cushion(m, at * CFrame.new(0, 0.38, 0), V(1.9, 0.5, 1.9), ({ RUST, OCHRE, SEA, MOSS, WOOL, C(110, 78, 104) })[i + 1])
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2 + 0.3
+		local at = cf * CFrame.new(math.cos(a) * 4.6, 0, 0.2 + math.sin(a) * 4)
+		cushion(m, at * CFrame.new(0, 0.38, 0), V(1.9, 0.5, 1.9), ({ RUST, OCHRE, SEA, MOSS, WOOL, C(110, 78, 104) })[i % 6 + 1])
 		Build.seat(m, "Sit", CFrame.lookAt((at * CFrame.new(0, 0.6, 0)).Position, (cf * V(0, 0.6, 0.2))), V(1.8, 0.2, 1.8))
 	end
-	local eye = cf * CFrame.new(3.8, 0, d / 2 - 0.9)
+	-- A long bench each side, under the bulbs.
+	for _, side in { -1, 1 } do
+		sofa(m, cf * CFrame.new(side * (w / 2 - 1.6), 0, 1.4) * CFrame.Angles(0, math.rad(side * 90), 0), 6.4, if side < 0 then SEA else WOOL, OCHRE)
+	end
+	local eye = cf * CFrame.new(4.4, 0, d / 2 - 1.6)
 	for i = 0, 2 do
 		local a = i / 3 * math.pi * 2
 		soft(rod(m, "Tripod", eye * V(math.cos(a) * 0.95, 0, math.sin(a) * 0.95), eye * V(0, 2.9, 0), 0.16, WALNUT, wood))
@@ -381,5 +431,6 @@ Rooms.List.Lookout = function(m: Instance, cf: CFrame, w: number, d: number, tal
 	plant(m, cf * CFrame.new(-w / 2 + 1, 0, d / 2 - 1), "Fern", 3.2, C(150, 92, 66))
 end
 
-Rooms.curtain, Rooms.rug, Rooms.shelf = curtain, rug, shelf
+Rooms.curtain, Rooms.rug, Rooms.shelf, Rooms.cushion, Rooms.sofa, Rooms.tableAt, Rooms.stool = curtain, rug, shelf, cushion, sofa, tableAt, stool
+Rooms.mug, Rooms.candles, Rooms.plant, Rooms.kettle, Rooms.stove, Rooms.picture = mug, candles, plant, kettle, stove, picture
 return Rooms

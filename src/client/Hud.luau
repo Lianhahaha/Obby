@@ -203,6 +203,8 @@ local function coursePanel(gui: Instance)
 	end)
 end
 
+Hud.label, Hud.ease = label, ease
+
 function Hud.run()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "LastLight"
@@ -299,7 +301,7 @@ function Hud.run()
 		TweenService:Create(night, TweenInfo.new(2.4, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 }):Play()
 		task.wait(2.6)
 		night:Destroy()
-		say("Sit anywhere. The fire is by the big tree, and a sleigh is waiting under the lights.", 8)
+		say("Climb the great tree to the market square. Golden acorns lie about on the way.", 8)
 	end)
 end
 

@@ -4,6 +4,8 @@ local Trip = require(script.Parent.Trip)
 local Forest = require(script.Parent.Forest)
 local Progress = require(script.Parent.Progress)
 local Portals = require(script.Parent.Portals)
+local Keeping = require(script.Parent.Keeping)
+local Four = require(script.Parent.Four)
 
 if not workspace:FindFirstChild("World") then
 	local started = os.clock()
@@ -14,6 +16,8 @@ Forest.tufts()
 Progress.run()
 Portals.run()
 Trip.run()
+Keeping.run()
+Four.run()
 workspace:SetAttribute("Ready", true)
 
 -- Characters wait for the ground (CharacterAutoLoads is off in the project file).

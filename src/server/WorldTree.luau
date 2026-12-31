@@ -5,12 +5,13 @@ local Build = require(script.Parent.Build)
 local Cabin = require(script.Parent.Cabin)
 local Forest = require(script.Parent.Forest)
 local Rooms = require(script.Parent.Rooms)
+local Square = require(script.Parent.Square)
 local Plan = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").TreePlan)
 
 local WorldTree = {}
 local V = Vector3.new
 local part, rod, ball, egg = Build.part, Build.rod, Build.ball, Build.egg
-local TIMBER, PALE, ROPE = Color3.fromRGB(104, 74, 52), Color3.fromRGB(146, 110, 78), Color3.fromRGB(158, 130, 92)
+local TIMBER, PALE, ROPE = Color3.fromRGB(90, 74, 62), Color3.fromRGB(130, 112, 94), Color3.fromRGB(158, 130, 92)
 local wood, planks = Enum.Material.Wood, Enum.Material.WoodPlanks
 
 local function still(p: BasePart): any
@@ -307,7 +308,7 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 		local a = Plan.Open + 0.3 + i * TAU / 10
 		local tip = on(a, ring.inner + 6.5, ring.y + 11)
 		still(rod(m, "Arm", on(a, Plan.girth(ring.y + 10) - 1, ring.y + 10), tip, 0.42, TIMBER, wood))
-		Rooms.hanging(m, tip, 1.8, 30, 0.34)
+		Rooms.hanging(m, tip, 1.8, 30, 0.28)
 		if i % 2 == 0 then
 			Rooms.hanging(m, on(a + 0.2, 50, ring.y - 1.4), 3, 44, 0.5)
 		end
@@ -581,6 +582,7 @@ function WorldTree.build(parent: Instance, x: number, z: number): Model
 	for _, h in houses do
 		bridge(village, on(h.angle, Plan.Ring.outer, Plan.Ring.y), houseFrame(base, h) * V(0, 0, Plan.Deck.front), random)
 	end
+	Square.build(village, base)
 	return tree
 end
 

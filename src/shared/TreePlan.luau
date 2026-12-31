@@ -61,7 +61,7 @@ end
 
 -- Warm air beside the square, and the two lines people ride down. "from" and "to" are where hands hold the line.
 TreePlan.Lift = { angle = math.rad(12), r = 67.5 }
-type Line = { from: P, x: number, z: number } -- x and z: where on the land it ends, measured from the foot of the tree
+export type Line = { from: P, x: number, z: number } -- x and z: where on the land it ends, measured from the foot of the tree
 TreePlan.Lines = {
 	{ from = { 57.5 * math.cos(math.rad(29)), TreePlan.Ring.y + 8, 57.5 * math.sin(math.rad(29)) }, x = 112, z = 62 }, -- to the fire
 	{ from = TreePlan.beside(TreePlan.Houses[2], -16.4, 8, 10), x = 250, z = 86 }, -- to Santa's clearing
