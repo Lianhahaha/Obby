@@ -132,7 +132,7 @@ end
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local trees, hits = {}, 0
 for _, m in workspace.World.Woods:GetChildren() do
-	if m.Name ~= "bush" then local cf, size = m:GetBoundingBox() table.insert(trees, { at = cf.Position, top = cf.Position.Y + size.Y / 2 }) end
+	if m:GetAttribute("Kind") == "tree" then local cf, size = m:GetBoundingBox() table.insert(trees, { at = cf.Position, top = cf.Position.Y + size.Y / 2 }) end
 end
 for _, path in { Flight.leave(Flight.home(), true), Flight.arrive(Flight.home()) } do
 	for s = 0, path.length, 6 do
@@ -179,7 +179,7 @@ local function lying(tufts)
 	for _, t in tufts do sum += math.acos(math.clamp(t.CFrame.UpVector.Y, -1, 1)) end
 	return math.deg(sum / math.max(#tufts, 1))
 end
-for _ = 1, 3 do
+for _ = 1, if workspace:GetAttribute("OnlyViews") then 1 else 3 do
 	character:PivotTo(CFrame.new(spot + Vector3.new(9, 4, 0))) task.wait(2)
 	-- The same tufts all the way through: pressed flat, they lean out of any circle drawn round the spot.
 	local tufts = {}
@@ -199,7 +199,7 @@ local close, best = nil, math.huge
 for _, m in workspace.World.Woods:GetChildren() do
 	local p = m:GetPivot().Position
 	local d = flat(p - Vector3.new(24, 0, -300)).Magnitude
-	if m.Name == "oak" and d < best then close, best = m, d end
+	if m.Name == "Broadleaf" and d < best then close, best = m, d end
 end
 local foot = close:GetPivot().Position
 local crown
@@ -212,7 +212,7 @@ for a = 0, 15 do
 	local dir = Vector3.new(math.cos(a / 16 * 6.283), 0, math.sin(a / 16 * 6.283))
 	local room = math.huge
 	for _, m in workspace.World.Woods:GetChildren() do
-		if m ~= close and m.Name ~= "bush" then
+		if m ~= close and m:GetAttribute("Kind") == "tree" then
 			for step = 4, 14, 2 do room = math.min(room, flat(m:GetPivot().Position - foot - dir * step).Magnitude) end
 		end
 	end
@@ -230,24 +230,37 @@ local function rush(seconds)
 	end
 	return most
 end
-for _ = 1, 3 do
+for _ = 1, if workspace:GetAttribute("OnlyViews") then 1 else 3 do
 look = -clearSide
 character:PivotTo(CFrame.new(foot + clearSide * 13 + Vector3.new(0, 4, 0))) task.wait(2)
 local calm = rush(3)
 humanoid.WalkSpeed = 23
-go(foot, 2.4, 1.2)
+go(foot, 1, 1.2)
 local shaken = rush(1.5)
 humanoid.WalkSpeed = 16
 local falling = 0
 for _, p in workspace:GetChildren() do if p.Name == "FallingLeaf" then falling += 1 end end
 check(calm > 0.05 and shaken > calm * 1.5 and falling >= 5, string.format("the crown moves %.2f studs a second in the wind and %.2f when hit, %d leaves fall", calm, shaken, falling))
-task.wait(1)
+task.wait(5) -- until it has swung out
 end
 local ms = 0
 for _ = 1, 40 do RunService.RenderStepped:Wait() ms += workspace:GetAttribute("NatureMs") or 0 end
 print(string.format("[LastLight] grass and trees cost %.2f ms a frame in the woods", ms / 40))
 look = -Vector3.xAxis
 
+-- What the game keeps in memory on the player's side.
+do
+	local list, sum = {}, 0
+	for _, tag in Enum.DeveloperMemoryTag:GetEnumItems() do
+		local mb = stats:GetMemoryUsageMbForTag(tag)
+		sum += mb
+		table.insert(list, { tag.Name, mb })
+	end
+	table.sort(list, function(x, y) return x[2] > y[2] end)
+	local words = {}
+	for i = 1, 9 do table.insert(words, string.format("%s %.0f", list[i][1], list[i][2])) end
+	print(string.format("[LastLight] memory %.0f MB (of %.0f in all): %s", sum, stats:GetTotalMemoryUsageMb(), table.concat(words, ", ")))
+end
 local tags = game:GetService("CollectionService")
 local steady = #tags:GetTagged("Swing") == 2
 for _, s in tags:GetTagged("Swing") do
@@ -260,7 +273,7 @@ local only = workspace:GetAttribute("OnlyViews")
 local function snap(name, cf, hold)
 	if only and not string.find("," .. only .. ",", "," .. name .. ",", 1, true) then return end
 	shot = cf
-	task.wait(0.9)
+	task.wait(if string.find("path glade realm realm2", name, 1, true) then 4 else 0.9) -- eyes need a moment under the trees
 	print("[LastLight] SHOT " .. name)
 	task.wait(hold or 1.5)
 end
