@@ -5,7 +5,7 @@ up to its crown and glide down. When you want a game, walk to the Christmas ligh
 
 ## The sleigh
 
-Six reindeer pull a sleigh and three carts, 14 seats in all. It leaves 20 seconds after the first person
+Six reindeer in harness pull Santa's sleigh and three farm sledges, 14 seats in all. It leaves 20 seconds after the first person
 sits down, flies round the tree and stops at three of these places, in a new order every trip:
 
 | Stop | Rule |
@@ -18,6 +18,12 @@ sits down, flies round the tree and stops at three of these places, in a new ord
 If you lose a stop you are put back in the sleigh and ride on. Each stop you survive is one gift, and each
 gift lights another lamp in the tree for everyone. The design is in [PLAN.md](PLAN.md).
 
+## The tree village
+
+Stairs wind up between the roots of the great tree to a ring round its trunk. From there five log houses hang in the
+branches: a hearth, a tea room, a library, a dream room and a lookout. Rope bridges join them. They dip under your
+feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
+
 ## The old gate
 
 A stone arch with runes cut into it stands at the end of a side path. Walk through the violet light to reach
@@ -29,7 +35,9 @@ the only obstacle course in the game, "The Way Out". The gate on its last deck b
 2. Open `build/LastLight.rbxlx` in Roblox Studio and press Play.
 
 The land is built by code when the game starts, so the file looks empty in Studio until you press Play.
-To see it while editing, copy `build/LastLightDev.rbxm` into Studio's plugins folder.
+
+To work inside one open Studio window, turn on its MCP server and start `python3 dev/live/bridge.py`. Then
+`dev/live/live.py` puts the scripts on disk into the place, plays, stops and takes pictures (its first lines list the commands).
 
 ## Controls
 
@@ -48,13 +56,17 @@ To see it while editing, copy `build/LastLightDev.rbxm` into Studio's plugins fo
 | `src/shared/Flight.luau` | The route the sleigh flies |
 | `src/shared/Courses.luau` | The course behind the gate, "The Way Out" |
 | `assets/Nature.rbxm` | The scanned plants and rocks, scaled and placed by `Forest.luau` |
-| `src/server/World.luau`, `Trees.luau`, `Forest.luau` | The field, the giant trees and the one forest of about 1,400 trees |
+| `assets/Sleigh.rbxm` | The reindeer and the body of Santa's sleigh |
+| `src/server/World.luau`, `Forest.luau` | The field and the one forest of about 1,400 trees |
+| `src/shared/TreePlan.luau`, `src/server/WorldTree.luau` | The great tree: where its limbs grow, the stairs, bridges and houses |
+| `src/server/Cabin.luau`, `Rooms.luau` | Log cabins, and what stands inside them |
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
-| `src/server/SleighModel.luau` | Reindeer, sleigh and carts |
+| `src/server/SleighModel.luau` | Harness, sleigh, sledges |
 | `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
 | `src/server/Stops/` | One file for each mini game |
 | `src/client/Nature.luau` | Spring physics: grass bends under feet, trees sway, shake when hit and lose leaves |
+| `src/client/Bridges.luau` | Rope bridges that sag, roll and carry a wave |
 | `src/client/Sky.luau` | The burning sky, the colours of the stops and of the place behind the gate |
 | `src/client/Hud.luau` | Everything written on the screen |
 
@@ -63,9 +75,12 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 ## Tests
 
 - `lune run tests/courses.luau` checks that every jump on the course can be made and that the land is clear.
-- `build/LastLightRobot.rbxlx` plays the course and two sleigh trips by itself in Studio. It needs the dev plugin.
+- `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops in the open Studio window, then removes the robot again.
+- `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
 
 ## Outside code
 
 Trees, bushes, flowers, rocks and bark: the free [Forest Pack](https://create.roblox.com/store/asset/6432306802) by Roblox, packed in `assets/Nature.rbxm`.
+The reindeer and the sleigh body were made with Roblox's own mesh generator in Studio (`dev/live/pack_sleigh.py`).
+The branches grow by the space colonization method of Runions, Lane and Prusinkiewicz (2007).
 The sky is a free skybox from the Roblox Creator Store (images 2673270998 to 2673271813).
