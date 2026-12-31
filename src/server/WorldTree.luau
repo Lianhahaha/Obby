@@ -5,7 +5,7 @@ local Build = require(script.Parent.Build)
 local Cabin = require(script.Parent.Cabin)
 local Forest = require(script.Parent.Forest)
 local Rooms = require(script.Parent.Rooms)
-local Plan = require(script.Parent.TreePlan)
+local Plan = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").TreePlan)
 
 local WorldTree = {}
 local V = Vector3.new
@@ -244,6 +244,22 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 	rail(m, { on(Plan.Open + 0.02, ring.narrow, ring.y), on(Plan.Open + slice, ring.narrow - 0.1, ring.y), on(Plan.Open + 2 * slice, ring.narrow, ring.y) })
 	rail(m, { on(gap + 2.9 / ring.outer, ring.outer - 0.35, ring.y), on(Plan.Open - 0.005, ring.outer - 0.35, ring.y) })
 
+	-- Lanterns on arms all round, and a few on the bark below: the crown keeps the sun out.
+	for i = 0, 7 do
+		local a = Plan.Open + 2.4 * slice + i * (math.pi * 2 - 3 * slice) / 8
+		local arm = on(a, Plan.girth(ring.y + 9) - 0.6, ring.y + 9)
+		local tip = on(a, ring.inner + 5, ring.y + 9.6)
+		still(rod(m, "Arm", arm, tip, 0.34, TIMBER, wood))
+		Rooms.hanging(m, tip, 1.6, 28, 0.5)
+	end
+	for i = 0, 4 do
+		local a = Plan.Open + (i + 0.6) * (Plan.Foot - Plan.Open) / 5
+		local y = ring.y - (ring.y - Plan.Landing) * (i + 0.6) / 5 + 7.5
+		local tip = on(a, 21.4, y + 0.5)
+		still(rod(m, "Arm", on(a, Plan.girth(y) - 0.8, y), tip, 0.3, TIMBER, wood))
+		Rooms.hanging(m, tip, 1, 20, 0.5)
+	end
+
 	-- Winding flight, from the landing up to the ring.
 	local r, wide = 23.1, 5.6
 	local steps = math.ceil((ring.y - Plan.Landing) / 0.88)
@@ -311,7 +327,7 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 	for _, x in { -2.5, 2.5 } do
 		rod(m, "Post", board * V(x, -5, 0.3), board * V(x, 1.6, 0.3), 0.36, TIMBER, wood)
 	end
-	Build.sign(m, board, V(5.4, 2.1, 0.3), "The tree village", "Follow the bridges round")
+	Build.sign(m, board, V(5.4, 2.1, 0.3), "Tree village", "Up the stairs")
 	return on
 end
 

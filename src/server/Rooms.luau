@@ -8,10 +8,11 @@ local Forest = require(script.Parent.Forest)
 local Rooms = {}
 local V, C = Vector3.new, Color3.fromRGB
 local part, rod, ball, egg = Build.part, Build.rod, Build.ball, Build.egg
-local OAK, WALNUT, PINE = C(150, 108, 70), C(86, 58, 40), C(178, 138, 94)
+local OAK, WALNUT, PINE = C(150, 122, 94), C(92, 72, 58), C(182, 154, 122)
 local LINEN, WOOL, MOSS, RUST, OCHRE, SEA = C(214, 200, 176), C(196, 176, 146), C(92, 108, 74), C(152, 74, 48), C(190, 138, 62), C(74, 104, 112)
 local BRASS = C(190, 146, 78)
-local wood, planks, cloth, metal = Enum.Material.Wood, Enum.Material.WoodPlanks, Enum.Material.Fabric, Enum.Material.Metal
+local SOFT = C(255, 212, 164) -- lamplight indoors: deep orange light turns every wall the same colour
+local wood, planks, cloth, metal = Enum.Material.Wood, Enum.Material.WoodPlanks, Enum.Material.Carpet, Enum.Material.Metal
 
 local function soft(p: BasePart): any
 	p.CanCollide, p.CanTouch = false, false
@@ -123,7 +124,7 @@ local function hanging(m: Instance, at: Vector3, drop: number, range: number, br
 	for _, p in l:GetChildren() do
 		soft(p :: BasePart).CastShadow = false
 	end
-	Build.glow(flame, range, bright, Build.Warm)
+	Build.glow(flame, range, bright, SOFT)
 	l.WorldPivot = CFrame.new(at)
 	l:SetAttribute("Kind", "hang")
 	l:SetAttribute("Tall", drop + 1)
@@ -186,7 +187,7 @@ local function stove(m: Instance, cf: CFrame, up: number)
 	for i = -2, 2 do
 		soft(part(m, "Grate", V(0.07, 1, 0.08), cf * CFrame.new(i * 0.28, 1.9, -0.95), iron, metal))
 	end
-	Build.glow(fire, 20, 1.3, C(255, 146, 70))
+	Build.glow(fire, 16, 0.9, C(255, 170, 104))
 	soft(rod(m, "Pipe", cf * V(0, 3.2, 0.5), cf * V(0, up, 0.5), 0.72, iron, metal))
 	-- Firewood beside it.
 	for i = 0, 5 do

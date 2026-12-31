@@ -18,7 +18,7 @@ export type Plan = {
 
 local LOG = Color3.fromRGB(126, 88, 58)
 local TRIM = Color3.fromRGB(88, 60, 42)
-local PLANK = Color3.fromRGB(150, 112, 78)
+local PLANK = Color3.fromRGB(172, 154, 134)
 Cabin.Trim, Cabin.Plank = TRIM, PLANK
 
 local function plain(p: BasePart): BasePart
@@ -121,7 +121,7 @@ local function roof(m: Instance, cf: CFrame, plan: Plan, random: Random)
 					w = deep / 2 - z
 				end
 				local shade = plan.roof:Lerp(if random:NextNumber() < 0.16 then Color3.fromRGB(84, 98, 62) else Color3.fromRGB(64, 52, 46), random:NextNumber(0, 0.6))
-				local s = part(m, "Shingle", V(1.75, 0.16, w - 0.06), slope * CFrame.new(u + random:NextNumber(-0.07, 0.07), 0.3, z + w / 2) * CFrame.Angles(0, random:NextNumber(-0.012, 0.012), math.rad(4 + random:NextNumber(-1, 1.4))), shade, Enum.Material.Wood)
+				local s = part(m, "Shingle", V(1.75, 0.16, w - 0.02), slope * CFrame.new(u + random:NextNumber(-0.07, 0.07), 0.3, z + w / 2) * CFrame.Angles(0, random:NextNumber(-0.012, 0.012), math.rad(4 + random:NextNumber(-1, 1.4))), shade, Enum.Material.Wood)
 				plain(s)
 				z += w
 			end

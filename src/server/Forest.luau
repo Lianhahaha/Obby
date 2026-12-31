@@ -126,8 +126,8 @@ function Forest.crown(parent: Instance, at: Vector3, across: number, random: Ran
 	m.Parent = parent
 end
 
--- Leaves for one twig of the great tree. Three scans in many shades and sizes, so no two boughs look alike.
-local SPRAYS = { "Broadleaf", "Beech", "BeechSlim" }
+-- Leaves for one twig of the great tree. Scans in many shades and sizes, so no two boughs look alike.
+local SPRAYS = { "Beech", "BeechSlim", "Beech", "BeechSlim", "Beech", "BeechSlim", "Beech", "Broadleaf" }
 function Forest.spray(parent: Instance, at: Vector3, across: number, random: Random)
 	local from = (Models:FindFirstChild(SPRAYS[random:NextInteger(1, #SPRAYS)]) :: Model):FindFirstChild("Leaves") :: MeshPart
 	local p = from:Clone()

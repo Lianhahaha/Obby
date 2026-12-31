@@ -1,0 +1,49 @@
+-- Walks the whole tree village on foot. Run in the client while the game is playing (dev/live/live.py run).
+local Players, RS, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local human, root = character:WaitForChild("Humanoid"), character:WaitForChild("HumanoidRootPart")
+local Plan, Land = require(RS.Shared.TreePlan), require(RS.Shared.Land)
+require(player.PlayerScripts:WaitForChild("PlayerModule")):GetControls():Disable()
+local base = Vector3.new(Land.Tree.x, Land.height(Land.Tree.x, Land.Tree.z), Land.Tree.z)
+local function on(a, r, y) return base + Vector3.new(math.cos(a) * r, y, math.sin(a) * r) end
+local out, bad = {}, 0
+human:SetStateEnabled(Enum.HumanoidStateType.Seated, false) -- or every stool on the way ends the walk
+local function feet() return root.Position.Y - root.Size.Y / 2 - human.HipHeight end
+local function go(name, target, slack)
+	local stop = os.clock() + 4
+	while os.clock() < stop do
+		local d = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+		if d.Magnitude < 1.2 then break end
+		human.WalkSpeed = 30 human:MoveTo(target) Run.Heartbeat:Wait()
+	end
+	human:MoveTo(root.Position)
+	local d = target - Vector3.new(root.Position.X, feet(), root.Position.Z)
+	local ok = Vector3.new(d.X, 0, d.Z).Magnitude < 2 and math.abs(d.Y) < (slack or 1.4)
+	workspace:SetAttribute("Village", name) if not ok then bad += 1 table.insert(out, string.format("FAIL %s: off by %.1f, %.1f, %.1f", name, d.X, d.Y, d.Z)) character:PivotTo(CFrame.new(target + Vector3.new(0, 5, 0))) task.wait(0.6) end
+end
+human.WalkSpeed = 34
+local foot = on(Plan.Foot, 52, 0)
+character:PivotTo(CFrame.new(foot.X, Land.height(foot.X, foot.Z) + 5, foot.Z)) task.wait(1)
+go("landing", on(Plan.Foot, 23.1, Plan.Landing))
+local span = Plan.Foot - Plan.Open - 3.4 / 23.1
+for i = 1, 8 do local t = 1 - i / 8 go("stairs " .. i, on(Plan.Open + span * t, 23.1, Plan.Ring.y - (Plan.Ring.y - Plan.Landing) * t), 2) end
+go("ring", on(Plan.Houses[1].angle, 19, Plan.Ring.y))
+-- Once round the ring.
+for i = 1, 8 do go("ring " .. i, on(Plan.Houses[1].angle - i * math.pi / 4, 17, Plan.Ring.y)) end
+go("ring", on(Plan.Houses[1].angle, 20, Plan.Ring.y))
+local sagged = 0
+for i = 1, 6 do
+	local h = Plan.Houses[(i - 1) % 5 + 1]
+	local function at(x, z) local p = Plan.beside(h, x, 0, z) return base + Vector3.new(p[1], p[2], p[3]) end
+	if i > 1 then
+		local g = Plan.Houses[i - 1] local p = Plan.beside(g, -11, 0, Plan.Walk) local q = Plan.beside(h, 11, 0, Plan.Walk)
+		local a, b = base + Vector3.new(p[1], p[2], p[3]), base + Vector3.new(q[1], q[2], q[3])
+		local mid = a:Lerp(b, 0.5) go("bridge " .. i, mid - Vector3.new(0, (b - a).Magnitude * 0.045, 0), 3.2)
+		task.wait(0.4) sagged = math.max(sagged, mid.Y - (b - a).Magnitude * 0.045 - feet())
+	end
+	go(h.name .. " porch", at(0, Plan.Walk))
+	if i < 6 then go(h.name .. " door", at(0, -1)) go(h.name .. " inside", at(0, 0.6)) go(h.name .. " porch", at(0, Plan.Walk)) end
+end
+human.WalkSpeed = 16
+workspace:SetAttribute("Village", string.format("%d failed; a bridge sagged %.2f; nature %.2f ms\n%s", bad, sagged, workspace:GetAttribute("NatureMs") or -1, table.concat(out, "\n")))
