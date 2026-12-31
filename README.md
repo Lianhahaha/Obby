@@ -28,8 +28,10 @@ square and to each other. They dip under your feet, and the wind rolls them. Cro
 ## The garden, the hill and the falls
 
 More than 3,000 flowers of fourteen kinds grow in drifts under the tree, with rose arches over the paths and cherry trees in
-bloom, and butterflies go from flower to flower. A rotunda overgrown with roses seats fourteen. Behind it stands the one big hill of this land. A path with rope and lamps climbs it to a bench over the valley. Water falls
-from the top, breaks on a ledge and lands in a pool and runs away as a brook with steps and two arched bridges. Go through the falling water and see what is behind it.
+bloom. Butterflies go from flower to flower, and a rotunda overgrown with roses seats fourteen. Behind it stands the one big
+hill of this land. A path with rope and lamps climbs it to a bench over the valley. Water falls from the top, breaks on a
+ledge, lands in a pool and runs away as a brook with steps and two arched bridges. Go through the falling water and see what
+is behind it.
 
 ## The market square
 
@@ -58,6 +60,16 @@ your place. Carried out of the shade of the tree, a book flies home.
 A stone arch with runes cut into it stands at the end of a side path. Walk through the violet light to reach
 the only obstacle course in the game, "The Way Out". The gate on its last deck brings you home.
 
+## On phones
+
+`src/client/Ease.luau` has three levels of detail. Computers start on the full one and phones on the middle one. A device that
+stays below 26 frames a second for nine seconds steps down by itself. The lower levels leave out what cannot be seen from
+where you stand: small things far away, every second flower and cloud of leaves in the distance, trees deep in the forest,
+the shadows of small things. Only the land around a player is sent to their device (streaming, set in `default.project.json`).
+`src/server/Near.luau` asks for the ground at the other end before anybody is carried there.
+
+To try a level out while playing, set the attribute `EaseWish` on Workspace to 1, 2 or 3.
+
 ## Open it
 
 1. Run `dev/build.sh`. It needs [Rojo](https://github.com/rojo-rbx/rojo) and [Lune](https://github.com/lune-org/lune).
@@ -72,7 +84,7 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 
 | | Keyboard | Touch |
 |---|---|---|
-| Run | Left Shift | Run button |
+| Run | Hold Left Shift | Run button, once to run and once to walk |
 | Glide | Hold Space in the air | Hold jump in the air |
 | Back to the start, or to your last lantern behind the gate | R | Back button |
 
@@ -98,6 +110,8 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/shared/Books.luau`, `src/library/` | The eight books and their words, made by `dev/books.py` |
 | `assets/Keepers.rbxm` | The bear, the fox and the owl |
 | `src/server/Cabin.luau`, `Rooms.luau` | Log cabins, and what stands inside them |
+| `src/server/Dress.luau` | Wall panels, lamps, pictures and nooks in the tree houses, flower boxes outside |
+| `src/client/Ease.luau`, `src/server/Near.luau` | What a phone draws, and what is sent to it |
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
 | `src/server/SleighModel.luau` | Harness, sleigh, sledges |
