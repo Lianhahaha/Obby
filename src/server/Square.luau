@@ -813,4 +813,7 @@ function Square.build(parent: Instance, base: Vector3)
 	line(m, base, Plan.Lines[2], "The line to Santa's clearing")
 end
 
+-- Also used in the forest (Nooks.luau).
+Square.hammock, Square.bower, Square.telescope, Square.four = hammock, bower, telescope, four
+
 return Square

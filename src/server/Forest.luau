@@ -10,28 +10,120 @@ local V = Vector3.new
 -- What grows here: how often, how tall, and the colour of a leaf that falls from it.
 type Kind = { name: string, share: number, low: number, high: number, leaf: Color3 }
 local TREES: { Kind } = {
-	{ name = "Redwood", share = 0.36, low = 62, high = 108, leaf = Color3.fromRGB(74, 92, 52) },
-	{ name = "Broadleaf", share = 0.2, low = 30, high = 46, leaf = Color3.fromRGB(96, 116, 54) },
-	{ name = "BeechSlim", share = 0.18, low = 24, high = 38, leaf = Color3.fromRGB(110, 124, 58) },
-	{ name = "Beech", share = 0.09, low = 44, high = 66, leaf = Color3.fromRGB(104, 118, 56) },
-	{ name = "Maple", share = 0.09, low = 28, high = 40, leaf = Color3.fromRGB(176, 104, 48) },
-	{ name = "Dogwood", share = 0.08, low = 20, high = 28, leaf = Color3.fromRGB(150, 132, 90) },
+	{ name = "Pine", share = 0.34, low = 42, high = 74, leaf = Color3.fromRGB(96, 116, 62) },
+	{ name = "Birch", share = 0.2, low = 34, high = 48, leaf = Color3.fromRGB(196, 190, 84) },
+	{ name = "Broadleaf", share = 0.16, low = 36, high = 50, leaf = Color3.fromRGB(116, 140, 60) },
+	{ name = "Redwood", share = 0.12, low = 84, high = 116, leaf = Color3.fromRGB(84, 104, 58) },
+	{ name = "Maple", share = 0.1, low = 32, high = 42, leaf = Color3.fromRGB(214, 142, 56) },
+	{ name = "Beech", share = 0.08, low = 50, high = 66, leaf = Color3.fromRGB(124, 142, 62) },
 }
+-- In the woods no leaf hangs lower than this: tall people see where they go, and so does the camera behind them.
+Forest.Clear = 17
+
+-- Kinds that the pack does not have, put together from those it has.
+local bases: { [string]: Model } = {}
+local function based(name: string): Model
+	if bases[name] then
+		return bases[name]
+	elseif name == "Pine" then
+		-- A slim stem and three skirts of needles, each narrower than the one under it.
+		local from = Models:FindFirstChild("RedwoodFull") :: Model
+		local m = Instance.new("Model")
+		m.Name = name
+		m.WorldPivot = CFrame.new()
+		m:SetAttribute("Kind", "tree")
+		m:SetAttribute("Tall", 100)
+		m:SetAttribute("Wide", 5)
+		for _, t in { { 0, 46, 4.4 }, { 45, 93, 2.6 } } do
+			local stem = Instance.new("Part")
+			stem.Name, stem.Shape, stem.Size = "Trunk", Enum.PartType.Cylinder, V(t[2] - t[1], t[3], t[3])
+			stem.CFrame = CFrame.new(0, (t[1] + t[2]) / 2, 0) * CFrame.Angles(0, 0, math.rad(90))
+			stem.Color, stem.Material, stem.MaterialVariant = Color3.fromRGB(226, 210, 190), Enum.Material.Wood, "Bark"
+			stem.Anchored, stem.CanCollide, stem.CanTouch, stem.CanQuery = true, false, false, false
+			stem.Parent = m
+		end
+		for i, t in { { 27, 66, 40 }, { 44, 84, 30 }, { 62, 101, 19 } } do
+			local needles = (from:FindFirstChild("Leaves") :: MeshPart):Clone()
+			needles.Name = "Needles"
+			needles.Size = V(t[3], t[2] - t[1], t[3])
+			needles.CFrame = CFrame.new(0, (t[1] + t[2]) / 2, 0) * CFrame.Angles(0, i * 2.1, 0)
+			needles.Anchored, needles.CanCollide, needles.CanTouch, needles.CanQuery = true, false, false, false
+			needles.Parent = m
+		end
+		bases[name] = m
+	elseif name == "Birch" then
+		local m = (Models:FindFirstChild("BeechSlim") :: Model):Clone()
+		m.Name = name
+		local trunk = m:FindFirstChild("Trunk") :: MeshPart
+		local skin = trunk:FindFirstChildOfClass("SurfaceAppearance")
+		if skin then
+			skin:Destroy()
+		end
+		trunk.Material, trunk.Color = Enum.Material.Plaster, Color3.fromRGB(236, 228, 214)
+		bases[name] = m
+	elseif name == "Beech" or name == "BeechGiant" then
+		-- The scan stands on the tips of its roots, with the stem in the air. Here the roots go into the ground.
+		local m = (Models:FindFirstChild(name) :: Model):Clone()
+		local deep = (m:GetAttribute("Tall") :: number) * 0.118
+		for _, d in m:GetChildren() do
+			if d:IsA("BasePart") then
+				d.CFrame += V(0, -deep, 0)
+			end
+		end
+		m:SetAttribute("Tall", (m:GetAttribute("Tall") :: number) - deep)
+		bases[name] = m
+	else
+		return Models:FindFirstChild(name) :: Model
+	end
+	return bases[name]
+end
+
+-- Draws the stem out until the crown begins "clear" studs up. The crown itself keeps its shape.
+local function lift(m: Model, clear: number)
+	local low = math.huge
+	for _, d in m:GetChildren() do
+		if d:IsA("BasePart") and (d.Name == "Leaves" or d.Name == "Needles") then
+			low = math.min(low, d.Position.Y - d.Size.Y / 2)
+		end
+	end
+	local rise = clear - low
+	if rise <= 0 or low == math.huge then
+		return
+	end
+	for _, d in m:GetChildren() do
+		if not d:IsA("BasePart") then
+			continue
+		elseif d.Name == "Trunk" and d:IsA("MeshPart") then
+			d.Size += V(0, rise, 0)
+			d.CFrame += V(0, rise / 2, 0)
+		elseif d.Name == "Trunk" and d.Position.Y - d.Size.X / 2 < 2 then -- the lower half of a stem that lies on its side
+			d.Size += V(rise, 0, 0)
+			d.CFrame += V(0, rise / 2, 0)
+		else
+			d.CFrame += V(0, rise, 0)
+		end
+	end
+	m:SetAttribute("Tall", (m:GetAttribute("Tall") :: number) + rise)
+end
+
 local BUSHES = { "RhodoA", "RhodoB", "Laurel", "Fern", "FernTall", "Fern" }
 
 local made: { [string]: { [number]: Model } } = {}
 -- Scaling a model is slow, so each kind is scaled to a few sizes once and copied from there.
-local function sized(name: string, height: number): Model
+local function sized(name: string, height: number, clear: number?): Model
 	local step = math.max(0.05, height * 0.06)
 	local size = math.round(height / step) * step
 	made[name] = made[name] or {}
-	local k = math.round(size * 100)
+	local k = math.round(size * 100) + (if clear then 0.5 else 0)
 	if not made[name][k] then
-		local from = Models:FindFirstChild(name) :: Model
+		local from = based(name)
 		local m = from:Clone()
 		local scale = size / (from:GetAttribute("Tall") :: number)
 		m:ScaleTo(scale)
 		m:SetAttribute("Tall", size)
+		if clear then
+			lift(m, clear)
+		end
 		if from:GetAttribute("Kind") == "tree" then
 			-- The scan is only looked at. This post is what people walk into.
 			local wide = math.max(1.2, (from:GetAttribute("Wide") :: number) * scale * 0.55)
@@ -57,8 +149,8 @@ local function sized(name: string, height: number): Model
 end
 
 -- Any model of the pack, standing on a spot.
-function Forest.put(parent: Instance, name: string, at: CFrame, height: number): Model
-	local m = sized(name, height):Clone()
+function Forest.put(parent: Instance, name: string, at: CFrame, height: number, clear: number?): Model
+	local m = sized(name, height, clear):Clone()
 	m:PivotTo(at)
 	if m:GetAttribute("Kind") ~= "rock" then
 		CollectionService:AddTag(m, "Sway") -- Nature.luau on every player's side bends it
@@ -67,9 +159,9 @@ function Forest.put(parent: Instance, name: string, at: CFrame, height: number):
 	return m
 end
 
-function Forest.tree(parent: Instance, name: string, at: Vector3, height: number, random: Random): Model
+function Forest.tree(parent: Instance, name: string, at: Vector3, height: number, random: Random, clear: number?): Model
 	local lean = CFrame.Angles(random:NextNumber(-0.035, 0.035), 0, random:NextNumber(-0.035, 0.035))
-	local m = Forest.put(parent, name, CFrame.new(at - V(0, 0.8, 0)) * lean * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0), height)
+	local m = Forest.put(parent, name, CFrame.new(at - V(0, 0.8, 0)) * lean * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0), height, clear)
 	for _, kind in TREES do
 		if kind.name == name then
 			m:SetAttribute("Leaf", kind.leaf)
@@ -90,7 +182,7 @@ function Forest.any(parent: Instance, at: Vector3, random: Random, small: boolea
 		end
 	end
 	local height = random:NextNumber(kind.low, kind.high)
-	return Forest.tree(parent, kind.name, at, if small then math.min(height * 0.8, 44) else height, random)
+	return Forest.tree(parent, kind.name, at, if small then math.min(height * 0.8, 40) else height, random, if small then 12 else Forest.Clear)
 end
 
 -- Something knee- to shoulder-high.

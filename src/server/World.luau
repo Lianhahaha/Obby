@@ -15,6 +15,7 @@ local WorldTree = require(script.Parent.WorldTree)
 local Christmas = require(script.Parent.Christmas)
 local Forest = require(script.Parent.Forest)
 local Woodland = require(script.Parent.Woodland)
+local Nooks = require(script.Parent.Nooks)
 local Portals = require(script.Parent.Portals)
 local Garden = require(script.Parent.Garden)
 local Near = require(script.Parent.Near)
@@ -24,6 +25,15 @@ local World = {}
 
 local GOLD, BLUE = Build.Gold, Build.Blue
 local WOOD, BARK, IRON, STONE = Build.Wood, Build.Bark, Build.Iron, Build.Stone
+
+local function nook(x: number, z: number): boolean
+	for _, n in Land.Nooks do
+		if (x - n.x) ^ 2 + (z - n.z) ^ 2 < n.bare ^ 2 then
+			return true
+		end
+	end
+	return false
+end
 
 local function terrain()
 	local t = workspace.Terrain
@@ -68,6 +78,8 @@ local function terrain()
 						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
 					elseif (x - Land.Glade.x) ^ 2 + (z - Land.Glade.z) ^ 2 < (10.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 or (x - Land.SantaFire.x) ^ 2 + (z - Land.SantaFire.z) ^ 2 < (9.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 then
 						skin = Enum.Material.Ground
+					elseif nook(x, z) then
+						skin = Enum.Material.LeafyGrass -- short, so blankets and tents lie on top of it
 					elseif (x - Land.Rotunda.x) ^ 2 + (z - Land.Rotunda.z) ^ 2 < 12.5 ^ 2 then
 						skin = Enum.Material.Ground
 					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 or Land.trail(x, z) < 3.4 then
@@ -371,13 +383,13 @@ local function draught(parent: Instance, x: number, z: number, rise: number)
 	dust.Parent = mouth
 end
 
--- One forest, thick right up to its border. The rest of the land has no trees.
+-- One forest, airy enough that the sky comes in between the crowns. The rest of the land has no trees.
 local function woods(parent: Instance)
 	local folder = Instance.new("Folder")
 	folder.Name = "Woods"
 	folder.Parent = parent
 	local random = Random.new(64)
-	local ROOM = 8.6
+	local ROOM = 11.6
 	local W = Land.Wood
 	local cells: { [string]: { Vector3 } } = {} -- so a new tree only looks at its neighbours
 	local grown = 0
@@ -395,7 +407,7 @@ local function woods(parent: Instance)
 		return true
 	end
 	for _ = 1, 24000 do
-		if grown >= 1400 then
+		if grown >= 820 then
 			break
 		end
 		local x, z = W.x + random:NextNumber(-1.2, 1.2) * W.rx, W.z + random:NextNumber(-1.2, 1.2) * W.rz
@@ -408,11 +420,13 @@ local function woods(parent: Instance)
 			if grown % 60 == 0 then
 				task.wait()
 			end
-			if random:NextNumber() < 0.42 then
-				local bx, bz = x + random:NextNumber(-7, 7), z + random:NextNumber(-7, 7)
-				if Land.clear(bx, bz) > -4 then
-					Forest.bush(folder, ground(bx, bz), random:NextNumber(0.7, 1.3), random)
-				end
+			-- Low green and flowers between the stems, nothing above the waist of a tall avatar.
+			local bx, bz = x + random:NextNumber(-7, 7), z + random:NextNumber(-7, 7)
+			if random:NextNumber() < 0.5 and Land.clear(bx, bz) > 0 then
+				Forest.bush(folder, ground(bx, bz), random:NextNumber(0.5, 0.85), random)
+			end
+			if random:NextNumber() < 0.3 and Land.clear(bx, bz) > -6 then
+				Forest.flowers(folder, bx, bz, random, ground)
 			end
 		end
 	end
@@ -571,7 +585,7 @@ function World.build(): Folder
 	Garden.build(world)
 	for i, spot in Land.Giants do
 		local redwood = i % 2 == 0
-		Forest.tree(props, if redwood then "RedwoodFull" else "BeechGiant", ground(spot[1], spot[2]), spot[3] * (if redwood then 1.5 else 1.05), Random.new(40 + i))
+		Forest.tree(props, if redwood then "RedwoodFull" else "BeechGiant", ground(spot[1], spot[2]), spot[3] * (if redwood then 1.5 else 1.05), Random.new(40 + i), Forest.Clear)
 	end
 
 	local function west(x: number, z: number): CFrame
@@ -589,6 +603,7 @@ function World.build(): Folder
 	pathLamps(props)
 	Christmas.build(props)
 	Woodland.build(props)
+	Nooks.build(props)
 	draught(props, Land.Draught.x, Land.Draught.z, 236)
 	local lift = TreePlan.Lift
 	local lx, lz = Land.Tree.x + math.cos(lift.angle) * lift.r, Land.Tree.z + math.sin(lift.angle) * lift.r

@@ -13,6 +13,7 @@ local TreePlan = require(Shared.TreePlan)
 local Sleigh = require(script.Parent.Sleigh)
 
 local Ease = require(script.Parent.Ease)
+local Settings = require(script.Parent.Settings)
 local Sky = {}
 
 type Mood = { clock: number, sun: number, stars: number, haze: number, density: number, exposure: number, air: Color3, decay: Color3, tint: Color3, ambient: Color3, snow: number }
@@ -38,6 +39,7 @@ local function loop(name: string, volume: number): Sound
 	s.SoundId = (Config.Sounds :: any)[name]
 	s.Looped = true
 	s.Volume = volume
+	Settings.sound(s, if name == "Music" then "music" else nil)
 	s.Parent = SoundService
 	s:Play()
 	return s
@@ -50,7 +52,8 @@ function Sky.run()
 	local clouds = workspace.Terrain:WaitForChild("Clouds") :: Clouds
 	-- The burning sky is a photograph all the way round. Beyond the gate the plain Roblox sky takes over.
 	local GLOW, AMBIENT = Lighting.ColorShift_Top, Lighting.Ambient
-	local UNDER = Color3.fromRGB(172, 156, 142)
+	local LEAFY = Color3.fromRGB(238, 214, 146)
+	local UNDER = Color3.fromRGB(204, 200, 176) -- light that has come through leaves
 	local fire: { [string]: string }, NIGHT: { [string]: string } = {}, {}
 	for _, side in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
 		fire["Skybox" .. side] = (heaven :: any)["Skybox" .. side]
@@ -185,8 +188,6 @@ function Sky.run()
 			grade.Saturation = if base.stars > 0 then -0.07 else 0.12
 		end
 		Lighting.ClockTime = base.clock
-		air.Haze, air.Density = number("haze"), number("density")
-		air.Color, air.Decay = color("air"), color("decay")
 		-- Eyes get used to the dim light under the trees, a little slower going in than coming out.
 		local at = camera.CFrame.Position
 		local under = if gone or beyond == 1 or at.Y > 45 then 0 else math.clamp(Land.wood(at.X, at.Z) * 7 + 0.3, 0, 1)
@@ -198,6 +199,12 @@ function Sky.run()
 		if math.abs(under - shade) < 0.004 then
 			shade = under -- once settled, the light stops changing, and the engine need not work it out anew
 		end
+		-- A golden haze between the stems: it lights the wood from behind and takes the wall of dark trunks away.
+		local mist = math.clamp((shade - 0.2) / 0.8, 0, 1)
+		air.Density = number("density") + mist * 0.17
+		air.Haze = number("haze") + mist * 0.9
+		air.Color = color("air"):Lerp(LEAFY, mist * 0.8)
+		air.Decay = color("decay"):Lerp(LEAFY, mist * 0.6)
 		Lighting.ExposureCompensation = number("exposure") + shade * 0.8
 		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.8)
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.6)

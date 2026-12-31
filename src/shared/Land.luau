@@ -54,6 +54,14 @@ local BUMPS: { Bump } = {
 Land.Wood = { x = -20, z = -392, rx = 340, rz = 184 }
 Land.Glade = { x = -30, z = -385, r = 30 }
 Land.Fallen = { -18, -254, 22, -287.5 } -- a giant that lies over the path (Woodland.luau)
+-- Small places to rest beside the forest path (Nooks.luau). "from" is where one comes from.
+Land.Nooks = {
+	{ name = "picnic", x = -9, z = -222, r = 16, bare = 12.5, from = { 19, -235 } },
+	{ name = "hammocks", x = 47, z = -253, r = 16, bare = 12, from = { 15, -242 } },
+	{ name = "camp", x = -52, z = -309, r = 18, bare = 14.5, from = { -18, -320 } },
+	{ name = "swings", x = 19, z = -331, r = 17, bare = 7, from = { -20, -329 } },
+	{ name = "pond", x = 18, z = -396, r = 18, bare = 13, from = { -6, -368 } },
+}
 Land.Giants = {
 	{ -120, -262, 82 }, { 96, -272, 88 }, { -30, -440, 104 }, { -200, -350, 92 }, { 150, -390, 94 }, { 230, -330, 80 },
 	{ -270, -430, 84 }, { 70, -500, 90 }, { -120, -510, 96 }, { 60, -340, 78 }, { -115, -400, 88 },
@@ -82,6 +90,7 @@ Land.Paths = {
 	{ { -262, -40 }, { -230, -62 }, { -211, -76 } }, { { -209, -100 }, { -172, -110 }, { -142, -92 } }, -- over the brook and back
 	{ { -134, -66 }, { -98, -47 }, { -60, -34 }, { -18, -34 } },
 	{ { -236, -34 }, { -252, -42 }, { -268, -50 } },
+	{ { 19, -235 }, { 2, -227 } }, { { 15, -242 }, { 35, -249 } }, { { -18, -320 }, { -38, -314 } }, { { -20, -329 }, { 6, -331 } }, { { -26, -357 }, { -6, -368 }, { 8, -384 } }, -- to the nooks
 	{ { 45, -35 }, { 74, -92 }, { 62, -160 }, { 22, -228 }, { -14, -300 }, { -30, -376 } }, -- into the woods
 }
 
@@ -240,6 +249,9 @@ function Land.clear(x: number, z: number): number
 		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(Land.Draught.x, Land.Draught.z, 16)
 	)
 	best = math.min(best, from(Land.Glade.x, Land.Glade.z, Land.Glade.r))
+	for _, n in Land.Nooks do
+		best = math.min(best, from(n.x, n.z, n.r))
+	end
 	local lying = toLine(x, z, Land.Fallen[1], Land.Fallen[2], Land.Fallen[3], Land.Fallen[4])
 	best = math.min(best, lying - 6)
 	for _, giant in Land.Giants do

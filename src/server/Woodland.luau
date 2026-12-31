@@ -96,7 +96,7 @@ local function wayside(parent: Instance, random: Random)
 		for k = 1, count do
 			side, turn = -side, turn + 1
 			local p = a:Lerp(b, (k - 0.5) / count) + across * side * random:NextNumber(9, 12)
-			if Land.wood(p.X, p.Z) < 0 or (p - V(G.x, 0, G.z)).Magnitude < 27 then
+			if Land.wood(p.X, p.Z) < 0 or (p - V(G.x, 0, G.z)).Magnitude < 27 or Land.pathDistance(p.X, p.Z) < 6.5 then
 				continue
 			end
 			local at = ground(p.X, p.Z)

@@ -5,6 +5,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Courses = require(ReplicatedStorage:WaitForChild("Shared").Courses)
+local Options = require(ReplicatedStorage:WaitForChild("Shared").Options)
 local Near = require(script.Parent.Near)
 local Market = require(ReplicatedStorage:WaitForChild("Shared").Market)
 
@@ -13,6 +14,7 @@ local Progress = {}
 export type Record = {
 	lit: { [number]: boolean }, gifts: number, loaded: boolean, lastReturn: number,
 	acorns: number, owned: { [string]: boolean }, stamps: { [string]: boolean }, wear: string, streak: number, lastDay: number,
+	options: { [string]: string }, -- the settings (Options.luau)
 	marks: { [string]: { number } }, -- by book: chapter, and the letter the page begins with
 }
 local records: { [Player]: Record } = {}
@@ -44,6 +46,9 @@ local function publish(player: Player, record: Record)
 	player:SetAttribute("LastDay", record.lastDay)
 	for id in record.owned do
 		player:SetAttribute("Has_" .. id, true)
+	end
+	for id, value in record.options do
+		player:SetAttribute("Set_" .. id, value)
 	end
 	local stamps = 0
 	for id in record.stamps do
@@ -84,7 +89,7 @@ local function save(player: Player, record: Record)
 		open:UpdateAsync(tostring(player.UserId), function()
 			return {
 				lit = ids, gifts = record.gifts, acorns = record.acorns, owned = owned, stamps = stamps,
-				wear = record.wear, streak = record.streak, lastDay = record.lastDay, marks = record.marks,
+				wear = record.wear, streak = record.streak, lastDay = record.lastDay, marks = record.marks, options = record.options,
 			}
 		end)
 	end)
@@ -146,7 +151,7 @@ local function join(player: Player)
 	if records[player] then
 		return
 	end
-	local record: Record = { lit = {}, gifts = 0, loaded = false, lastReturn = 0, acorns = 0, owned = {}, stamps = {}, wear = "", streak = 0, lastDay = 0, marks = {} }
+	local record: Record = { lit = {}, gifts = 0, loaded = false, lastReturn = 0, acorns = 0, owned = {}, stamps = {}, wear = "", streak = 0, lastDay = 0, marks = {}, options = {} }
 	records[player] = record
 	publish(player, record)
 	local pocket = Market.Start
@@ -177,6 +182,11 @@ local function join(player: Player)
 					record.marks[id] = { mark[1], mark[2] }
 				end
 			end
+			for id, value in saved.options or {} do
+				if Options.fits(id, value) then
+					record.options[id] = value
+				end
+			end
 			record.lastDay = if type(saved.lastDay) == "number" then saved.lastDay else 0
 		end
 	end
@@ -191,6 +201,17 @@ function Progress.run()
 	for _, model in CollectionService:GetTagged("Lantern") do
 		lanterns[model:GetAttribute("Id") :: number] = model :: Model
 	end
+
+	local option = Instance.new("RemoteEvent")
+	option.Name = "Option"
+	option.OnServerEvent:Connect(function(player, id: unknown, value: unknown)
+		local record = records[player]
+		if record and Options.fits(id, value) then
+			record.options[id :: string] = value :: string
+			player:SetAttribute("Set_" .. id :: string, value :: string)
+		end
+	end)
+	option.Parent = ReplicatedStorage
 
 	local goBack = Instance.new("RemoteEvent")
 	goBack.Name = "ReturnToLantern"

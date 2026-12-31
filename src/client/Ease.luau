@@ -1,10 +1,13 @@
 --!strict
--- Keeps the game light. Phones start one step down, and any device that stutters steps down by itself.
+-- Keeps the game light. Phones start one step down, and any device that stutters steps down by itself, unless its player
+-- has chosen a level in the settings (Settings.luau). Level 0 is for phones that can hardly run it at all.
 -- What is small and far away is not drawn: nobody can see a cup from 60 studs, but it costs as much as a house.
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local Settings = require(script.Parent.Settings)
+local player = game:GetService("Players").LocalPlayer
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Land = require(Shared.Land)
 local Heart = require(Shared.TreePlan).Heart
@@ -22,12 +25,13 @@ export type Level = {
 	crowd: number, faces: number, -- how many people are drawn whole, and how near they must be
 	blur: boolean, -- depth of field and sun rays
 }
-local LEVELS: { Level } = {
+local LEVELS: { [number]: Level } = {
+	[0] = { tufts = 7, sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 55, 90, 140, 230 }, bloom = 16, bough = 34, wood = 70, arbor = 55, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
 	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, arbor = 90, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
 	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, arbor = 140, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
 	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
 }
-local Ease = { Level = 3, Now = LEVELS[3], Indoors = false, Changed = Instance.new("BindableEvent") }
+local Ease = { Level = 3, Now = LEVELS[3], Fps = 60, Indoors = false, Changed = Instance.new("BindableEvent") }
 
 local CELL, FLOOR = 32, 44
 -- One size in one cell of space: shown and hidden together.
@@ -37,6 +41,7 @@ local all: { Group } = {} -- the same, in a row
 local home: { [Instance]: Group } = {}
 local coming: { Instance }, going: { Instance } = {}, {} -- what has to be shown, and what can be hidden when there is time
 local seen = Vector3.zero
+local bare: { [Instance]: boolean } = {} -- those whose shadow was taken away, to give it back on a higher level
 local dim: { [Instance]: number } = {} -- the full rate of every emitter
 
 local LAMP, WORDS, BLOOM, BOUGH, WOOD, ARBOR = 6, 7, 8, 9, 10, 11
@@ -53,7 +58,7 @@ local function spare(item: BasePart): boolean
 	local p = item.Position
 	return (math.floor(p.X * 7.3) + math.floor(p.Y * 5.1) + math.floor(p.Z * 3.7)) % 2 == 0
 end
-local FOREST = { Redwood = true, Maple = true }
+local FOREST = { Redwood = true, Maple = true, Pine = true }
 local function inner(item: BasePart): boolean
 	local tree = item.Parent
 	if not tree or not tree:IsA("Model") or not FOREST[tree.Name] then
@@ -111,7 +116,7 @@ local function add(item: Instance)
 		return
 	end
 	if item:IsA("BasePart") and Ease.Now.shadow > 0 and item.CastShadow and math.max(item.Size.X, item.Size.Y, item.Size.Z) < Ease.Now.shadow then
-		item.CastShadow = false
+		item.CastShadow, bare[item] = false, true
 	end
 	local p = holder.Position
 	local x, y, z = p.X // CELL, p.Y // FLOOR, p.Z // CELL
@@ -131,7 +136,7 @@ local function add(item: Instance)
 	end
 end
 local function remove(item: Instance)
-	dim[item] = nil
+	dim[item], bare[item] = nil, nil
 	local g = home[item]
 	if g then
 		home[item] = nil
@@ -184,7 +189,7 @@ local function look(count: number)
 end
 
 local function settle(level: number)
-	level = math.clamp(level, 1, 3)
+	level = math.clamp(level, 0, 3)
 	Ease.Level, Ease.Now = level, LEVELS[level]
 	for item, rate in dim do
 		(item :: ParticleEmitter).Rate = rate * Ease.Now.air
@@ -192,12 +197,21 @@ local function settle(level: number)
 	for _, e in Lighting:GetChildren() do
 		if e:IsA("DepthOfFieldEffect") or e:IsA("SunRaysEffect") then
 			e.Enabled = Ease.Now.blur
+		elseif e:IsA("BloomEffect") then
+			e.Enabled = level > 0
+		end
+	end
+	workspace.Terrain.WaterReflectance = if level > 0 then 0.55 else 0
+	for item in bare do
+		local p = item :: BasePart
+		if math.max(p.Size.X, p.Size.Y, p.Size.Z) >= Ease.Now.shadow then
+			p.CastShadow, bare[item] = true, nil
 		end
 	end
 	if Ease.Now.shadow > 0 then
 		for item in home do
 			if item:IsA("BasePart") and item.CastShadow and math.max(item.Size.X, item.Size.Y, item.Size.Z) < Ease.Now.shadow then
-				item.CastShadow = false
+				item.CastShadow, bare[item] = false, true
 			end
 		end
 	end
@@ -208,10 +222,12 @@ end
 
 function Ease.run()
 	local phone = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
-	settle((workspace:GetAttribute("EaseWish") or (if phone then 2 else 3)) :: number)
-	workspace:GetAttributeChangedSignal("EaseWish"):Connect(function() -- for trying a level out
-		settle((workspace:GetAttribute("EaseWish") or Ease.Level) :: number)
-	end)
+	local own = if phone then 2 else 3 -- where "Auto" is now
+	local function choose()
+		settle((workspace:GetAttribute("EaseWish") or tonumber(Settings.get("graphics")) or own) :: number)
+	end
+	Settings.watch("graphics", choose)
+	workspace:GetAttributeChangedSignal("EaseWish"):Connect(choose) -- for trying a level out
 
 	local world = workspace:WaitForChild("World")
 	world.DescendantAdded:Connect(add)
@@ -251,15 +267,17 @@ function Ease.run()
 				left -= if list == coming then 1 else 5
 			end
 		end
-		-- Below 26 pictures a second for 9 seconds: one step down.
+		-- Below 26 pictures a second for 9 seconds, or below 15 for 3: one step down.
 		frames += 1
 		local now = os.clock()
 		if now - since > 3 then
-			slow = if frames / (now - since) < 26 then slow + 1 else 0
+			Ease.Fps = frames / (now - since)
+			slow = if Ease.Fps < 15 then slow + 3 elseif Ease.Fps < 26 then slow + 1 else 0
 			frames, since = 0, now
-			if slow >= 3 and Ease.Level > 1 and not workspace:GetAttribute("EaseWish") and workspace:GetAttribute("Ready") then
+			if slow >= 3 and own > 0 and Settings.get("graphics") == "auto" and not workspace:GetAttribute("EaseWish") and player:GetAttribute("Known") then
 				slow = 0
-				settle(Ease.Level - 1)
+				own -= 1
+				choose()
 			end
 		end
 	end)

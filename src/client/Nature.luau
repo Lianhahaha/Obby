@@ -10,6 +10,7 @@ local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 
 local Crowd = require(script.Parent.Crowd)
 local Ease = require(script.Parent.Ease)
+local Settings = require(script.Parent.Settings)
 
 local Nature = {}
 
@@ -302,6 +303,9 @@ local function dice(i: number, k: number, n: number): number
 end
 
 local BARE = { { Land.Mirror.x, Land.Mirror.z, Land.Mirror.r + 5 }, { Land.Fire.x, Land.Fire.z, 17 }, { Land.Gate.x, Land.Gate.z, 9 }, { Land.Tree.x, Land.Tree.z, 40 }, { Land.Rotunda.x, Land.Rotunda.z, Land.Rotunda.r }, { Land.Workshop.x, Land.Workshop.z, 22 }, { Land.Glade.x, Land.Glade.z, 9 } }
+for _, n in Land.Nooks do
+	table.insert(BARE, { n.x, n.z, n.bare })
+end
 local function root(t: Tuft)
 	local x, z = (t.i + dice(t.i, t.k, 1)) * STEP, (t.k + dice(t.i, t.k, 2)) * STEP
 	local h = Land.height(x, z)
@@ -430,6 +434,10 @@ function Nature.run()
 		end
 	end)
 
+	local still = false -- some would rather have a calm picture, or a faster one
+	Settings.watch("sway", function(value)
+		still = value == "off"
+	end)
 	local nextLeaf = 0
 	local lying = true -- whether the carpet of grass is out
 	local room = 1 -- share of the trees that may move in one frame; less of them when the device is late
@@ -458,12 +466,12 @@ function Nature.run()
 		end
 		local count = #parts
 		room = if dt > 1 / 48 then math.max(0.3, room - 0.03) else math.min(1, room + 0.004)
-		MOST = Ease.Now.sway * room + count
+		MOST = (if still then 0 else Ease.Now.sway * room) + count
 		trees(camera, now)
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 
 		-- Now and then the wind takes a leaf by itself.
-		if not Ease.Indoors and now > nextLeaf or nextLeaf - now > 60 then
+		if not still and not Ease.Indoors and now > nextLeaf or nextLeaf - now > 60 then
 			nextLeaf = now + 0.3 + math.random() * 0.6
 			local tree = near[math.random(1, math.max(1, #near))]
 			if tree and not tree.bush and tree.pieces then
