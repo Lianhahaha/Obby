@@ -9,6 +9,8 @@ type Bump = { x: number, z: number, r: number, h: number }
 Land.Spawn = { x = 70, z = 0 }
 Land.Tree = { x = -150, z = 20 }
 Land.Station = { x = 137, z = 130, flat = 78, blend = 122, y = 9 } -- the sleigh stands here
+Land.Gate = { x = 26, z = -76 } -- the old portal in the field
+Land.Realm = { x = -3600, z = -130, y = 300, r = 175 } -- where it leads
 Land.Fire = { x = -62, z = 58 }
 Land.Pond = { x = -330, z = -70, r = 62 }
 
@@ -41,6 +43,11 @@ Land.Paths = {
 }
 
 function Land.height(x: number, z: number): number
+	if x < -2000 then
+		local dx, dz = x - Land.Realm.x, z - Land.Realm.z
+		local rim = math.clamp((math.sqrt(dx * dx + dz * dz) - Land.Realm.r) / 60, 0, 1)
+		return Land.Realm.y + math.noise(x / 60, z / 60, 5.5) * 5 + rim * rim * (46 + 20 * math.noise(x / 40, z / 40, 2.2))
+	end
 	local h = 7 + math.noise(x / 260, z / 260, 3.7) * 8 + math.noise(x / 85, z / 85, 9.1) * 2.4
 	for _, b in BUMPS do
 		local dx, dz = (x - b.x) / b.r, (z - b.z) / b.r
@@ -74,6 +81,23 @@ function Land.pathDistance(x: number, z: number): number
 		end
 	end
 	return best
+end
+
+-- How far a spot is from everything that needs open ground. Trees only grow where this is positive.
+function Land.clear(x: number, z: number): number
+	local function from(px: number, pz: number, r: number): number
+		return math.sqrt((x - px) ^ 2 + (z - pz) ^ 2) - r
+	end
+	local best = math.min(
+		Land.pathDistance(x, z) - 13, from(Land.Spawn.x, Land.Spawn.z, 34), from(Land.Fire.x, Land.Fire.z, 30),
+		from(Land.Tree.x, Land.Tree.z, 78), from(Land.Pond.x, Land.Pond.z, 74), from(Land.Station.x, Land.Station.z, 74),
+		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(-92, -14, 16)
+	)
+	-- The lane the sleigh lands and leaves in, and the wires.
+	if x > -80 and x < 360 then
+		best = math.min(best, math.abs(z - Land.Station.z) - 24)
+	end
+	return math.min(best, math.abs(z + 150) - 14)
 end
 
 return Land

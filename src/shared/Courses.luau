@@ -79,7 +79,7 @@ local function lay(name: string, x: number, z: number, heading: number, rows: { 
 end
 
 Courses.List = {
-	lay("The Way Out", 28, -66, 180, ONE),
+	lay("The Way Out", Land.Realm.x + 62, Land.Realm.z + 64, 180, ONE),
 }
 Courses.LanternCount = lanternCount
 

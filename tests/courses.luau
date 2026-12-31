@@ -28,7 +28,7 @@ for c, course in Courses.List do
 		elseif i > 2 then
 			check(s.y - ground > 3, where .. string.format(" is only %.1f above the ground", s.y - ground))
 		end
-		check(math.sqrt(s.x ^ 2 + s.z ^ 2) < Config.PlayRadius - 40, where .. " is too near the wall")
+		check(math.sqrt((s.x - Land.Realm.x) ^ 2 + (s.z - Land.Realm.z) ^ 2) < Land.Realm.r - 12, where .. " is too near the wall")
 		if i > 1 then
 			check(s.rise < Config.JumpHeight - 2, where .. " is too high")
 			local range = Config.WalkSpeed * (v + math.sqrt(v * v - 2 * Config.Gravity * s.rise)) / Config.Gravity

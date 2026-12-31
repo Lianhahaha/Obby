@@ -35,7 +35,9 @@ return {
 		Music = "rbxassetid://126051579124506",
 		Lantern = "rbxassetid://9119447936",
 		Bells = "rbxassetid://9114826222",
-		Ice = "rbxassetid://9114858761",
+		Birds = "rbxassetid://9119383684",
+		Splash = "rbxassetid://9120585252",
+		Portal = "rbxassetid://9125647212",
 	},
 
 	Lines = {
