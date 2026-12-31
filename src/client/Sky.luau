@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Land = require(Shared.Land)
+local TreePlan = require(Shared.TreePlan)
 local Sleigh = require(script.Parent.Sleigh)
 
 local Sky = {}
@@ -154,6 +155,7 @@ function Sky.run()
 	local turn = 0
 
 	local away, beyond, shade = 0, 0, 0
+	local trunk, indoors = Vector3.new(Land.Tree.x, Land.height(Land.Tree.x, Land.Tree.z), Land.Tree.z), false
 	RunService.RenderStepped:Connect(function(delta)
 		local camera = workspace.CurrentCamera
 		local gone = camera.CFrame.Position.X > 1800
@@ -194,7 +196,16 @@ function Sky.run()
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.6)
 		grade.TintColor = color("tint")
 		fireflies.Enabled = not gone
-		snow.Rate = number("snow")
+		-- No flakes inside the library.
+		local d = at - trunk
+		local inside = d.X * d.X + d.Z * d.Z < 400 and d.Y > TreePlan.Heart.low - 2 and d.Y < TreePlan.Heart.high + 2
+		snow.Rate = if inside then 0 else number("snow")
+		if inside ~= indoors then
+			indoors = inside
+			if inside then
+				snow:Clear()
+			end
+		end
 		local focus = camera.Focus.Position
 		cloud.CFrame = CFrame.new(focus + Vector3.new(0, 6, 0))
 		ground.CFrame = CFrame.new(focus.X, if gone then 421 else Land.height(focus.X, focus.Z) + 1.5, focus.Z)

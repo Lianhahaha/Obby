@@ -1,668 +1,6 @@
 -- Made by dev/books.py
 return {
 { [==[
-The Lay of Vegtam, or Baldr's Dreams]==], [==[
-1. Together were the Æsir all in council, and the Asyniur all in conference, and they consulted, the mighty gods, why Baldr had oppressive dreams.
-
-2. [To that god his slumber was most afflicting; his auspicious dreams seemed departed. They the Jötuns questioned, wise seers of the future, whether this might not forebode calamity?
-
-3. The responses said that to death destined was Ullr's kinsman, of all the dearest: that caused grief to Frigg and Svafnir, and to the other powers—On a course they resolved:
-
-4. That they would send to every being, assurance to solicit, Baldr not to harm. All species swore oaths to spare him; Frigg received all their vows and compacts.
-
-5. Valfather fears something defective; he thinks the Hamingiur may have departed; the Æsir he convenes, their counsel craves: at the deliberation much is devised.]
-
-6. Uprose Odin lord of men and on Sleipnir he the saddle laid; rode thence down to Niflhel. A dog he met, from Hel coming.
-
-7. It was blood-stained on its breast, on its slaughter-craving throat, and nether jaw. It bayed and widely gaped at the sire of magic song:—long it howled.
-
-8. Forth rode Odin—the ground rattled—till to Hel's lofty house he came. Then rode Ygg to the eastern gate, where he knew there was a Vala's grave.
-
-9. To the prophetess, he began a magic song to chant, towards the north looked, potent runes applied, a spell pronounced, an answer demanded, until compelled she rose, and with deathlike voice she said:
-
-Vala.
-
-10. "What man is this, to me unknown, who has for me increased an irksome course? I have with snow been decked, by rain beaten, and with dew moistened: long have I been dead."
-
-Vegtam.
-
-11. "Vegtam is my name, I am Valtam's son. Tell thou me of Hel: from, earth I call on thee. For whom are those benches strewed o'er with rings, those costly couches o'erlaid with gold?"
-
-Vala.
-
-12. "Here stands mead, for Baldr brewed, over the bright potion a shield is laid; but the Æsir race are in despair. By compulsion I have spoken. I will now be silent."
-
-Vegtam.
-
-13. "Be not silent, Vala! I will question thee, until I know all. I will yet know who will Baldr's slayer be, and Odin's son of life bereave."
-
-Vala.
-
-14. "Hödr will hither his glorious brother send, he of Baldr will the slayer be, and Odin's son of life bereave. By compulsion I have spoken; I will now be silent."
-
-Vegtam.
-
-15. "Be not silent, Vala! I will question thee, until I know all. I will yet know who on Hödr vengeance will inflict, or Baldr's slayer raise on the pile."
-
-Vala.
-
-16. "Rind a son shall bear, in the western halls: he shall slay Odin's son, when one night old. He a hand will not wash, nor his head comb, ere he to the pile has borne Baldr's adversary. By compulsion I have spoken; I will now be silent."
-
-Vegtam.
-
-17. "Be not silent, Vala! I will question thee, until I know all. I will yet know who the maidens are, that weep at will, and heavenward cast their neck-veils? Tell me but that: till then thou sleepest not."
-
-Vala.
-
-18. "Not Vegtam art thou, as I before believed; rather art thou Odin, lord of men!"
-
-Odin.
-
-19. "Thou art no Vala, nor wise woman, rather art thou the mother of three Thursar."
-
-Vala.
-
-20. "Home ride thou, Odin! and exult. Thus shall never more man again visit me, until Loki free from his bonds escapes, and Ragnarök all-destroying comes."
-
-THE HIGH ONE'S LAY.
-
-1. All door-ways, before going forward, should be looked to; for difficult it is to know where foes may sit within a dwelling.
-
-2. Givers, hail! A guest is come in: where shall he sit? In much haste is he, who on the ways has to try his luck.
-
-3. Fire is needful to him who is come in, and whose knees are frozen; food and raiment a man requires, wheo'er the fell has travelled.
-
-4. Water to him is needful who for refection comes, a towel and hospitable invitation, a good reception; if he can get it, discourse and answer.
-
-5. Wit is needful to him who travels far: at home all is easy. A laughing-stock is he who nothing knows, and with the instructed sits.
-
-6. Of his understanding no one should be proud, but rather in conduct cautious. When the prudent and taciturn come to a dwelling, harm seldom befalls the cautious; for a firmer friend no man ever gets than great sagacity.
-
-7. A wary guest, who to refection comes, keeps a cautious silence, with his ears listens, and with his eyes observes: so explores every prudent man.
-
-8. He is happy, who for himself obtains fame and kind words: less sure is that which a man must have in another's breast.
-
-9. He is happy, who in himself possesses fame and wit while living; for bad counsels have oft been received from another's breast.
-
-10. A better burthen no man bears on the way than much good sense; that is thought better than riches in a strange place; such is the recourse of the indigent.
-
-11. A worse provision on the way he cannot carry than too much beer-bibbing; so good is not, as it is said, beer for the sons of men.
-
-12. A worse provision no man can take from table than too much beer-bibbing: for the more he drinks the less control he has of his own mind.
-
-13. Oblivion's heron 'tis called that over potations hovers; he steals the minds of men. With this bird's pinions I was fettered in Gunnlods dwelling.
-
-14. Drunk I was, I was over-drunk, at that cunning Fialar's. It's the best drunkenness, when every one after it regains his reason.
-
-15. Taciturn and prudent, and in war daring, should a king's children be; joyous and liberal every one should be until his hour of death.
-
-16. A cowardly man thinks he will ever live, if warfare he avoids; but old age will give him no peace, though spears may spare him.
-
-17. A fool gapes when to a house he comes, to himself mutters or is silent; but all at once, if he gets drink, then is the man's mind displayed.
-
-18. He alone knows who wanders wide, and has much experienced, by what disposition each man is ruled, who common sense possesses.
-
-19. Let a man hold the cup, yet of the mead drink moderately, speak sensibly or be silent. As of a fault no man will admonish thee, if thou goest betimes to sleep.
-
-20. A greedy man, if he be not moderate, eats to his mortal sorrow. Oftentimes his belly draws laughter on a silly man, who among the prudent comes.
-
-21. Cattle know when to go home, and then from grazing cease; but a foolish man never knows his stomach's measure.
-
-22. A miserable man, and ill-conditioned, sneers at every thing: one thing he knows not, which he ought to know, that he is not free from faults.
-
-23. A foolish man is all night awake, pondering over everything; he then grows tired; and when morning comes, all is lament as before.
-
-24. A foolish man thinks all who on him smile to be his friends; he feels it not, although they speak ill of him, when he sits among the clever.
-
-25. A foolish man thinks all who speak him fair to be his friends; but he will find, if into court he comes, that he has few advocates.
-
-26. A foolish man thinks he knows everything if placed in unexpected difficulty; but he knows not what to answer, if to the test he is put.
-
-27. A foolish man, who among people comes, had best be silent; for no one knows that he knows nothing, unless he talks too much. He who previously knew nothing will still know nothing, talk he ever so much.
-
-28. He thinks himself wise, who can ask questions and converse also; conceal his ignorance no one can, because it circulates among men.
-
-29. He utters too many futile words who is never silent; a garrulous tongue, if it be not checked, sings often to its own harm.
-
-30. For a gazing-stock no man shall have another, although he come a stranger to his house. Many a one thinks himself wise, if he is not questioned, and can sit in a dry habit.
-
-31. Clever thinks himself the guest who jeers a guest, if he takes to flight. Knows it not certainly he who prates at meat, whether he babbles among foes.
-
-32. Many men are mutually well-disposed, yet at table will torment each other. That strife will ever be; guest will guest irritate.
-
-33. Early meals a man should often take, unless to a friend's house he goes; else he will sit and mope, will seem half-famished, and can of few things inquire.
-
-34. Long is and indirect the way to a bad friend's, though by the road he dwell; but to a good friend's the paths lie direct, though he be far away.
-
-35. A guest should depart, not always stay in one place. The welcome becomes unwelcome, if he too long continues in another's house.
-
-36. One's own house is best, small though it be; at home is every one his own master. Though he but two goats possess, and a straw-thatched cot, even that is better than begging.
-
-37. One's own house is best, small though it be, at home is every one his own master. Bleeding at heart is he, who has to ask for food at every meal-tide.
-
-38. Leaving in the field his arms, let no man go a foot's length forward; for it is hard to know when on the way a man may need his weapon.
-
-39. I have never found a man so bountiful, or so hospitable that he refused a present; or of his property so liberal that he scorned a recompense.
-
-40. Of the property which he has gained no man should suffer need; for the hated oft is spared what for the dear was destined. Much goes worse than is expected.
-
-41. With arms and vestments friends should each other gladden, those which are in themselves most sightly. Givers and requiters are longest friends, if all [else] goes well.
-
-42. To his friend a man should be a friend, and gifts with gifts requite. Laughter with laughter men should receive, but leasing with lying.
-
-43. To his friend a man should be a friend; to him and to his friend; but of his foe no man shall the friend's friend be.
-
-44. Know, if thou hast a friend whom thou fully trustest, and from whom thou woulds't good derive, thou shouldst blend thy mind with his, and gifts exchange, and often go to see him.
-
-45. If thou hast another, whom thou little trustest, yet wouldst good from him derive, thou shouldst speak him fair, but think craftily, and leasing pay with lying.
-
-46. But of him yet further, whom thou little trustest, and thou suspectest his affection; before him thou shouldst laugh, and contrary to thy thoughts speak: requital should the gift resemble.
-
-47. I was once young, I was journeying alone, and lost my way; rich I thought myself, when I met another. Man is the joy of man.
-
-48. Liberal and brave men live best, they seldom cherish sorrow; but a base-minded man dreads everything; the niggardly is uneasy even at gifts.
-
-49. My garments in a field I gave away to two wooden men: heroes they seemed to be, when they got cloaks: exposed to insult is a naked man.
-
-50. A tree withers that on a hill-top stands; protects it neither bark nor leaves: such is the man whom no one favours: why should he live long?
-
-51. Hotter than fire love for five days burns between false friends; but is quenched when the sixth day comes, and-friendship is all impaired.
-
-52. Something great is not [always] to be given, praise is often for a trifle bought. With half a loaf and a tilted vessel I got myself a comrade.
-
-53. Little are the sand-grains, little the wits, little the minds of [some] men; for all men are not wise alike: men are everywhere by halves.
-
-54. Moderately wise should each one be, but never over-wise: of those men the lives are fairest, who know much well.
-
-55. Moderately wise should each one be, but never over-wise; for a wise man's heart is seldom glad, if he is all-wise who owns it.
-
-56. Moderately wise should each one be, but never over-wise. His destiny let know no man beforehand; his mind will be freest from' care.
-
-57. Brand burns from brand until it is burnt out; fire is from fire quickened. Man to' man becomes known by speech, but a fool by his bashful silence.
-
-58. He should early rise, who another's property or wife desires to have. Seldom a sluggish wolf gets prey, or a sleeping man victory.
-
-59. Early should rise he who has few workers, and go his work to see to; greatly is he retarded who sleeps the morn away. Wealth half depends on energy.
-
-60. Of dry planks and roof-shingles a man knows the measure; of the fire-wood that may suffice, both measure and time.
-
-61. Washed and refected let a man ride to the Thing, although his garments be not too good; of his shoes and breeches let no one be ashamed, nor of his horse, although he have not a good one.
-
-62. Inquire and impart should every man of sense, who will be accounted sage. Let one only know, a second may not; if three, all the world knows.
-
-63. Gasps and gapes, when to the sea he comes, the eagle over old ocean; so is a man, who among many comes, and has few advocates.
-
-64. His power should every sagacious man use with discretion; for he will find, when among the bold he comes, that no one alone is doughtiest.
-
-65. Circumspect and reserved every man should be, and wary in trusting friends. Of the words that a man says to another he often pays the penalty.
-
-66. Much too early I came to many places, but too late to others: the beer was drunk, or not ready: the disliked seldom hits the moment.
-
-67. Here and there I should have been invited, if I a meal had needed; or two hams had hung, at that true friend's, where of one I had eaten.
-
-68. Fire is best among the sons of men, and the sight of the sun, if his health a man can have, with a life free from vice.
-
-69. No man lacks everything, although his health be bad: one in his sons is happy, one in his kin, one in abundant wealth, one in his good works.
-
-70. It is better to live, even to live miserably; a living man can always get a cow. I saw fire consume the rich man's property, and death stood without his door.
-
-71. The halt can ride on horseback, the one-handed drive cattle; the deaf fight and be useful: to be blind is better than to be burnt no one gets good from a corpse.
-
-72. A son is better, even if born late, after his father's departure. Gravestones seldom stand by the way-side unless raised by a kinsman to a kinsman.
-
-73. Two are adversaries: the tongue is the bane of the head: under every cloak I expect a hand. * * *
-
-74. At night is joyful he who is sure of travelling entertainment. [A ship's yards are short.] Variable is an autumn night. Many are the weather's changes in five days, but more in a month.
-
-75. He [only] knows not who knows nothing, that many a one apes another. One man is rich, another poor: let him not be thought blameworthy.
-
-76. Cattle die, kindred die, we ourselves also die; but the fair fame never dies of him who has earned it.
-
-77. Cattle die, kindred die, we ourselves also die; but I know one thing that never dies,—judgment on each one dead.
-
-78. Full storehouses I saw at Dives' sons': now bear they the beggar's staff. Such are riches; as is the twinkling of an eye: of friends they are most fickle.
-
-79. A foolish man, if he acquires wealth or woman's love, pride grows within him, but wisdom never: he goes on more and more arrogant.
-
-80. Then 'tis made manifest, if of runes thou questionest him, those to the high ones known, which the great powers invented, and the great talker painted, that he had best hold silence.
-
-81. At eve the day is to be praised, a woman after she is burnt, a sword after it is proved, a maid after she is married, ice after it has passed away, beer after it is drunk.
-
-82. In the wind one should hew wood, in a breeze row out to sea, in the dark talk with a lass: many are the eyes of day. In a ship voyages are to be made, but a shield is for protection, a sword for striking, but a damsel for a kiss.
-
-83. By the fire one should drink beer, on the ice slide; buy a horse that is lean, a sword that is rusty; feed a horse at home, but a dog at the farm.
-
-84. In a maiden's words no one should place faith, nor in what a woman says; for on a turning wheel have their hearts been formed, and guile in their breasts been laid;
-
-85. In a creaking bow, a burning flame, a yawning wolf, a chattering crow, a grunting swine, a rootless tree, a waxing wave, a boiling kettle,
-
-86. A flying dart, a falling billow, a one night's ice, a coiled serpent, a woman's bed-talk, or a broken sword, a bear's play, or a royal child,
-
-87. A sick calf, a self-willed thrall, a flattering prophetess, a corpse newly slain, [a serene sky, a laughing lord, a barking dog, and a harlot's grief];
-
-88. An early sown field let no one trust, nor prematurely in a son: weather rules the field, and wit the son, each of which is doubtful;
-
-89. A brother's murderer, though on the high road met, a half-burnt house, an over-swift horse, (a horse is useless, if a leg be broken), no man is so confiding as to trust any of these.
-
-90. Such is the love of women, who falsehood meditate, as if one drove not rough-shod, on slippery ice, a spirited two-years old and unbroken horse; or as in a raging storm a helmless ship is beaten; or as if the halt were set to catch a reindeer in the thawing fell.
-
-91. Openly I now speak, because I both sexes know: unstable are men's minds towards women; 'tis then we speak most fair when we most falsely think: that deceives even the cautious.
-
-92. Fair shall speak, and money offer, who would obtain a woman's love. Praise the form of a fair damsel; he gets who courts her.
-
-93. At love should no one ever wonder in another: a beauteous countenance oft captivates the wise, which captivates not the foolish.
-
-94. Let no one wonder at another's folly, it is the lot of many. All-powerful desire makes of the sons of men fools even of the wise.
-
-95. The mind only knows what lies near the heart, that alone is conscious of our affections. No disease is worse to a sensible man than not to be content with himself.
-
-96. That I experienced, when in the reeds I sat, awaiting my delight. Body and soul to me was that discreet maiden: nevertheless I possess her not.
-
-97. Billing's lass on her couch I found, sun-bright, sleeping. A prince's joy to me seemed naught, if not with that form to live.
-
-98. "Yet nearer eve must thou, Odin, come, if thou wilt talk the maiden over; all will be disastrous, unless we alone are privy to such misdeed."
-
-99. I returned, thinking to love, at her wise desire. I thought I should obtain her whole heart and love.
-
-100. When next I came the bold warriors were all awake, with lights burning, and bearing torches: thus was the way to pleasure closed.
-
-101. But at the approach of morn, when again I came, the household all was sleeping; the good damsel's dog alone I found tied to the bed.
-
-102. Many a fair maiden, when rightly known, towards men is fickle: that I experienced, when that discreet maiden I strove to seduce: contumely of every kind that wily girl heaped upon me; nor of that damsel gained I aught.
-
-103. At home let a man be cheerful, and towards a guest liberal; of wise conduct he should be, of good memory and ready speech; if much knowledge he desires, he must often talk on good.
-
-104. Fimbulfambi he is called who' little has to say: such is the nature of the simple.
-
-105. The old Jotun I sought; now I am come back: little got I there by silence; in many words I spoke to my advantage in Suttung's halls.
-
-106. Gunnlod gave me, on her golden seat, a draught of the precious mead; a bad recompense I afterwards made her, for her whole soul, her fervent love.
-
-107. Rati's mouth I caused to make a space, and to gnaw the rock; over and under me were the Jotun's ways: thus I my head did peril.
-
-108. Of a well-assumed form I made good use: few things fail the wise; for Odhrærir is now come up to men's earthly dwellings.
-
-109. 'Tis to me doubtful that I could have come from the Jotun's courts, had not Gunnlod aided me, that good damsel, over whom I laid my arm.
-
-110. On the day following came the Hrimthursar, to learn something of the High One, in the High One's hall: after Bolverk they inquired, whether he with the gods were come, or Suttung had destroyed him?
-
-111. Odin, I believe, a ring-oath gave. Who in his faith will trust? Suttung defrauded, of his drink bereft, and Gunnlod made to weep!
-
-112. Time 'tis to discourse from the preacher's chair. By the well of Urd I silent sat, I saw and meditated, I listened to men's words.
-
-113. Of runes I heard discourse, and of things divine, nor of graving them were they silent, nor of sage counsels, at the High One's hall. In the High One's hall. I thus heard say:
-
-114. I counsel thee, Loddfafnir, to take advice: thou wilt profit if thou takest it. Rise not at night, unless to explore, or art compelled to go out.
-
-115. I counsel thee, Loddfafnir, to take advice, thou wilt profit if thou takest it. In an enchantress's embrace thou mayest not sleep, so that in her arms she clasp thee.
-
-116. She will be the cause that thou carest not for Thing or prince's words; food thou wilt shun and human joys; sorrowful wilt thou go to sleep.
-
-117. I counsel thee, etc. Another's wife entice thou never to secret converse.
-
-118. I counsel thee, etc. By fell or firth if thou have to travel, provide thee well with food.
-
-119. I counsel thee, etc. A bad man let thou never know thy misfortunes; for from a bad man thou never wilt obtain a return for thy good will.
-
-120. I saw mortally wound a man a wicked woman's words; a false tongue caused his death, and most unrighteously.
-
-121. I counsel thee, etc. If thou knowest thou hast a friend, whom thou well canst trust, go oft to visit him; for with brushwood over-grown, and with high grass, is the way that no one treads.
-
-122. I counsel thee, etc. A good man attract to thee in pleasant converse; and salutary speech learn while thou livest.
-
-123. I counsel thee, etc. With thy friend be thou never first to quarrel. Care gnaws the heart, if thou to no one canst thy whole mind disclose.
-
-124. I counsel thee, etc. Words thou never shouldst exchange with a witless fool;
-
-125. For from an ill-conditioned man thou wilt never get a return for good; but a good man will bring thee favour by his praise.
-
-126. There is a mingling of affection, where one can tell another all his mind. Everything is better than being with the deceitful. He is not another's friend who ever says as he says.
-
-127. I counsel thee, etc. Even in three words quarrel not with a worse man: often the better yields, when the worse strikes.
-
-128. I counsel thee, etc. Be not a shoemaker, nor a shaftmaker, unless for thyself it be; for a shoe if ill made, or a shaft if crooked, will call down evil on thee.
-
-129. I counsel thee, etc. Wherever of injury thou knowest, regard that injury as thy own; and give to thy foes no peace.
-
-130. I counsel thee, etc. Rejoiced at evil be thou never; but let good give thee pleasure.
-
-131. I counsel thee, etc. In a battle look not up, (like swine the sons of men then become) that men may not fascinate thee.
-
-132. If thou wilt induce a good woman to pleasant converse, thou must promise fair, and hold to it: no one turns from good if it can be got.
-
-133. I enjoin thee to be wary, but not over wary; at drinking be thou most wary, and with another's wife; and thirdly, that thieves delude thee not.
-
-134. With insult or derision treat thou never a guest or wayfarer. They often little know, who sit within, of what race they are who come.
-
-135. Vices and virtues the sons of mortals bear in their breasts mingled; no one is so good that no failing attends him, nor so bad as to be good for nothing.
-
-136. At a hoary speaker laugh thou never; often is good that which the aged utter, oft from a shriveled hide discreet words issue; from those whose skin is pendent and decked with scars, and who go tottering among the vile.
-
-137. I counsel thee, etc. Rail not at a guest, nor from thy gate thrust him; treat well the indigent; they will speak well of thee.
-
-138. Strong is the bar that must be raised to admit all. Do thou give a penny, or they will call down on thee every ill in thy limbs.
-
-139. I counsel thee, etc. Wherever thou beer drinkest, invoke to thee the power of earth; for earth is good against drink, fire for distempers, the oak for constipation, a corn-ear for sorcery, a hall for domestic strife. In bitter hates invoke the moon; the biter for bite-injuries is good; but runes against calamity; fluid let earth absorb.]==] },
-{ [==[
-The Lay of Hymir]==], [==[
-1. Once the celestial gods had been taking fish, and were in compotation, ere they the truth discovered. Rods they shook, and blood inspected, when they found at Oegir's a lack of kettles.
-
-2. Sat the rock-dweller glad as a child, much like the son of Miskorblindi. In his eyes looked Ygg's son steadfastly. "Thou to the Æsir shalt oft a compotation give."
-
-3. Caused trouble to the Jotun th' unwelcome-worded As: he forthwith meditated vengeance on the gods. Sif's husband he besought a kettle him to bring, "in which I beer for all of you may brew."
-
-4. The illustrious gods found that impossible, nor could the exalted powers it accomplish, till from true-heartedness, Ty to Hlorridi much friendly counsel gave.
-
-5. "There dwells eastward of Elivagar the all-wise Hymir, at heaven's end. My sire, fierce of mood, a kettle owns, a capacious cauldron, a rast in depth."
-
-Thor.
-
-6. "Knowest thou whether we can get the liquor-boiler?"
-
-Ty.
-
-"Yes, friend! if we stratagem' employ." Rapidly they drove forward that day from Asgard, till to the giant's home they came.
-
-7. Thor stalled his goats, splendid of horn, then turned him to the hall that Hymir owned. The son his granddam found to him most loathful; heads she had nine hundred.
-
-8. But another came all-golden forth, fair-browed, bearing the beer-cup to her son:
-
-9. "Ye Jotuns' kindred! I will you both, ye daring pair, under the kettles place. My husband is oftentimes niggard towards guests, to ill-humour prone."
-
-10. But the monster, the fierce-souled Hymir, late returned home from the chase. He the hall entered, the icebergs resounded, as the churl approached; the thicket on his cheeks was frozen.
-
-11. "Hail to thee, Hymir! be of good cheer: now thy son is come to thy hall, whom we expected from his long journey; him accompanies our famed adversary, the friend of man, who Veor hight.
-
-12. See where they sit under the hall's gable, as if to shun thee: the pillar stands before them." In shivers flew the pillar at the Jotun's glance; the beam was first broken in two.
-
-13. Eight kettles fell, but only one of them, a hard-hammered cauldron, whole from the column. The two came forth, but the old Jotun with eyes surveyed his adversary.
-
-14. Augured to him his mind no good, when he saw the giantess's sorrow on the floor coming. Then were three oxen taken, and the Jotun bade them forthwith be boiled.
-
-15. Each one they made by the head shorter, and to the fire afterwards bore them. Sif's consort ate, ere to sleep he went, completely, he alone, two of Hymir's beeves.
-
-16. Seemed to the hoary friend of Hrungnir Hlorridi's refection full well large: "We three to-morrow night shall be compelled on what we catch to live."
-
-17. Veor said he would on the sea row, if the bold Jotun him would with baits supply: "To the herd betake thee, (if thou in thy courage trustest, crusher of the rock-dwellers!) for baits to seek.
-
-18. I expect that thou wilt bait from an ox easily obtain." The guest in haste to the forest went, where stood an all-black ox before him.
-
-19. The Thursar's bane wrung from an ox the high fastness of his two horns. "To me thy work seems worse by far, ruler of keels! than if thou hadst sat quiet."
-
-20. The lord of goats the apes' kinsman besought the horse of plank farther out to move; but the Jotun declared his slight desire farther to row.
-
-21. The mighty Hymir drew, he alone, two whales up with his hook; but at the stern abaft Veor cunningly made him a line.
-
-22. Fixed on the hook the shield of men, the serpent's slayer, the ox's head. Gaped at the bait the foe of gods, the encircler beneath of every land.
-
-23. Drew up boldly the mighty Thor the worm with venom glistening, up to the side; with his hammer struck, on his foul head's summit, like a rock towering, the wolf's own brother.
-
-24. The icebergs resounded, the caverns howled, the old earth shrank together: at length the fish back into ocean sank.
-
-25. The Jotun was little glad, as they rowed back, so that the powerful Hymir nothing spake, but the oar moved in another course.
-
-26. "Wilt thou do half the work with me, either the whales home to the dwelling bear, or the boat fast bind?"
-
-27. Hlorridi went, grasped the prow, quickly, with its hold-water, lifted the water-steed, together with its oars and scoop; bore to the dwelling the Jotun's ocean-swine, the curved vessel, through the wooded hills.
-
-28. But the Jotun yet ever frowned, to strife accustomed, with Thor disputed, said that no one was strong, however vigorously he might row, unless he his cup could break.
-
-29. But Hlorridi, when to his hands it came, forthwith brake an upright stone in twain; sitting dashed the cup through the pillars: yet they brought it whole to Hymir back.
-
-30. Until the beauteous woman gave important, friendly counsel, which she only knew: "Strike at the head of Hymir, the Jotun with food oppressed, that is harder than any cup."
-
-31. Rose then on his knee the stern lord of goats, clad in all his godlike power. Unhurt remained the old man's helm-block, but the round wine-bearer was in shivers broken.
-
-32. "Much good, I know, has departed from me, now that my cup I see hurled from my knees." Thus the old man spake: "I can never say again, beer thou art too hot.
-
-33. "Now 'tis to be tried if ye can carry the beer-vessel out of our dwelling." Ty twice assayed to move the vessel, yet at each time stood the kettle fast.
-
-34. Then Modi's father by the brim grasped it, and trod through the dwelling's floor. Sif's consort lifted the kettle on his head, while about his heels its rings jingled.
-
-35. They had far journeyed before Odin's son cast one look backward: he from the caverns saw, with Hymir from the east, a troop of many-headed monsters coming.
-
-36. From his shoulders he lifted the kettle down; Miollnir hurled forth towards the savage crew, and slew all the mountain-giants, who with Hymir had him pursued.
-
-37. Long they had not journeyed when of Hlorridi's goats one lay down half-dead before the car. It from the pole had sprung across the trace; but the false Loki was of this the cause.
-
-38. Now ye have heard,—for what fabulist can more fully tell—what indemnity he from the giant got: he paid for it with his children both.
-
-39. In his strength exulting he to the gods' council came, and had the kettle, which Hymir had possessed, out of which every god shall beer with Oegir drink at every harvest-tide.]==] },
-{ [==[
-The Lay of Thrym, or the Hammer Recovered]==], [==[
-1. Wroth was Vingthor, when he awoke, and his hammer missed; his beard he shook, his forehead struck, the son of earth felt all around him;
-
-2. And first of all these words he uttered: "Hear now, Loki! what I now say, which no one knows anywhere on earth, nor in heaven above; the As's hammer is stolen!"
-
-3. They went to the fair Freyia's dwelling, and he these words first of all said: "Wilt thou me, Freyia, thy feather-garment lend, that perchance my hammer I may find?"
-
-Freyia.
-
-4. "That I would give thee, although of gold it were, and trust it to thee, though it were of silver."
-
-5. Flew then Loki—the plumage rattled—until he came beyond the Æsir's dwellings, and came within the Jotun's land.
-
-6. On a mound sat Thrym, the Thursar's lord, for his greyhounds plaiting gold bands and his horses' manes smoothing.
-
-7. "How goes it with the Æsir? How goes it with the Alfar? Why art thou come alone to Jotunheim?"
-
-Loki.
-
-8. "Ill it goes with the Æsir, Ill it goes with the Alfar. Hast thou Hlorridi's hammer hidden?"
-
-Thrym.
-
-9. "I have Hlorridi's hammer hidden eight rasts beneath the earth; it shall no man get again, unless he bring me Freyia to wife."
-
-10. Flew then Loki—the plumage rattled—until he came beyond the Jotun's dwellings, and came within the Æsir's courts; there he met Thor, in the middle court, who these words first of all uttered.
-
-11. "Hast thou had success as well as labour? Tell me from the air the long tidings. Oft of him who sits are the tales defective, and he who lies down utters falsehood."
-
-Loki.
-
-12. "I have had labour and success: Thrym has thy hammer, the Thursar's lord. It shall no man get again, unless he bring him Freyia to wife."
-
-13. They went the fair Freyia to find; and he those words first of all said: "Bind thee, Freyia, in bridal raiment, we two must drive to Jotunheim."
-
-14. Wroth then was Freyia, and with anger chafed, all the Æsir's hall beneath her trembled: in shivers flew the famed Brisinga necklace. "Know me to be of women lewdest, if with thee I drive to Jotunheim."
-
-15. Straightway went the Æsir all to council, and the Asyniur all to hold converse; and deliberated the mighty gods, how they Hlorridi's hammer might get back.
-
-16. Then said Heimdall, of Æsir brightest—he well foresaw, like other Vanir—"Let us clothe Thor with bridal raiment, let him have the famed Brisinga necklace.
-
-17. "Let by his side keys jingle, and woman's weeds fall round his knees, but on his breast place precious stones, and a neat coif set on his head."
-
-18. Then said Thor, the mighty As: "Me the Æsir will call womanish, if I let myself be clad in bridal raiment."
-
-19. Then spake Loki, Laufey's son: "Do thou, Thor! refrain from suchlike words: forthwith the Jotuns will Asgard inhabit, unless thy hammer thou gettest back."
-
-20. Then they clad Thor in bridal raiment, and with the noble Brisinga necklace, let by his side keys jingle, and woman's weeds fall round his knees; and on his breast placed precious stones, and a neat coif set on his head.
-
-21. Then said Loki, Laufey's son: "I will with thee as a servant go: we two will drive to Jotunheim."
-
-22. Straightway were the goats homeward driven, hurried to the traces; they had fast to run. The rocks were shivered, the earth was in a blaze; Odin's son drove to Jotunheim.
-
-23. Then said Thrym, the Thursar's lord: "Rise up, Jotuns! and the benches deck, now they bring me Freyia to wife, Niord's daughter, from Noatun.
-
-24. "Hither to our court let bring gold-horned cows, all-black oxen, for the Jotuns' joy. Treasures I have many, necklaces many, Freyia alone seemed to me wanting."
-
-25. In the evening they early came, and for the Jotuns beer was brought forth. Thor alone an ox devoured, salmons eight, and all the sweetmeats women should have. Sif's consort drank three salds of mead.
-
-26. Then said Thrym, the Thursar's prince: "Where hast thou seen brides eat more voraciously? I never saw brides feed more amply, nor a maiden drink more mead."
-
-27. Sat the all-crafty serving-maid close by, who words fitting found against the Jotun's speech: "Freyia has nothing eaten for eight nights, so eager was she for Jotunheim."
-
-28. Under her veil he stooped desirous to salute her, but sprang back along the hall. "Why are so piercing Freyia's looks? Methinks that fire burns from her eyes."
-
-29. Sat the all-crafty serving-maid close by, who words fitting found against the Jotun's speech: "Freyia for eight nights has not slept, so eager was she for Jotunheim."
-
-30. In came the Jotun's luckless sister, for a bride-gift she dared to ask: "Give me from thy hands the ruddy rings, if thou wouldst gain my love, my love and favour all."
-
-31. Then said Thrym, the Thursar's lord: "Bring the hammer in, the bride to consecrate; lay Miollnir on the maiden's knee; unite us each with other by the hand of Vor."
-
-32. Laughed Hlorridi's soul in his breast, when the fierce-hearted his hammer recognized. He first slew Thrym, the Thursar's lord, and the Jotun's race all crushed;
-
-33. He slew the Jotun's aged sister, her who a bride-gift had demanded; she a blow got instead of skillings, a hammer's stroke for many rings. So got Odin's son his hammer back.]==] },
-{ [==[
-The Lay of the Dwarf Alvis]==], [==[
-Alvis.
-
-1. The benches they are decking, now shall the bride with me bend her way home. That beyond my strength I have hurried will to every one appear: at home naught shall disturb my quiet.
-
-Vingthor.
-
-2. What man is this? Why about the nose art thou so pale? Hast thou last night with corpses lain? To me thou seemst to bear resemblance to the Thursar. Thou art not born to carry off a bride.
-
-Alvis.
-
-3. Alvis I am named, beneath the earth I dwell, under the rock I own a place. The lord of chariots I am come to visit. A promise once confirmed let no one break.
-
-Vingthor.
-
-4. I will break it; for o'er the maid I have, as father, greatest power. I was from home when the promise was given thee. Among the gods I the sole giver am.
-
-Alvis.
-
-5. What man is this, who lays claim to power over that fair, bright maiden? For far-reaching shafts few will know thee. Who has decked thee with bracelets?
-
-Vingthor.
-
-6. Vingthor I am named, wide I have wandered; I am Sidgrani's son: with my dissent thou shalt not that young maiden have, nor that union obtain.
-
-Alvis.
-
-7. Thy consent I fain would have, and that union obtain. Rather would I possess than be without that snow-white maiden.
-
-Vingthor.
-
-8. The maiden's love shall not, wise guest! be unto thee denied, if thou of every world canst tell all I desire to know.
-
-Alvis.
-
-9. Vingthor! thou canst try, as thou art desirous the knowledge of the dwarf to prove. All the nine worlds I have travelled over, and every being known.
-
-Vingthor.
-
-10. Tell me, Alvis!—for all men's concerns I presume thee, dwarf, to know—how the earth is called, which lies before the sons of men, in every world.
-
-Alvis.
-
-11. Jord among men 'tis called, but with the Æsir fold; the Vanir call it vega, the Jotuns igroen, the Alfar groandi, the powers supreme aur.
-
-Vingthor.
-
-12. Tell me, Alvis, etc. how the heaven is called, which is
-perceptible in every world.
-
-Alvis.
-
-13. Himinn 'tis called by men; but hlyrnir with the gods; vindofni the Vanir call it, uppheimr the Jotuns, the Alfar fagraræfr, the dwarfs driupansal.
-
-Vingthor.
-
-14. Tell me, Alvis! etc., how the moon is called, which men see in every world.
-
-Alvis.
-
-15. Mani 'tis called by men, but mylinn with the gods, hverfanda hvel in Hel they call it, skyndi the Jotuns, but the dwarfs skin; the Alfar name it artali.
-
-Vingthor.
-
-16. Tell me, Alvis! etc., how the sun is called, which men's sons see in every world.
-
-Alvis.
-
-17. Sol among men 'tis called, but with the gods sunna, the dwarfs call it Dvalinn's leika, the Jotuns eyglo, the Alfar fagrahvel, the Æsir's sons alskir.
-
-Vingthor.
-
-18. Tell me, Alvis, etc., how the clouds are called, which with showers are mingled in every world.
-
-Alvis.
-
-19. Sky they are called by men, but skurvan by the gods; the Vanir call them vindflot, the Jotuns urvan, the Alfar vedrmegin; in Hel they are called hialm hulids.
-
-Vingthor.
-
-20. Tell me, Alvis! etc., how the wind is called, which widely passes over every world.
-
-Alvis.
-
-21. Windr 'tis called by men, but vavudr by the gods, the wide-ruling powers call it gneggiud, the Jotuns oepir, the Alfar dynfari, in Hel they call it hvidudr.
-
-Vingthor.
-
-22. Tell me, Alvis! etc., how the calm is called, which has to rest in every world.
-
-Alvis.
-
-23. Logn 'tis called by men, but lægi by the gods, the Vanir call it vindslot, the Jotuns ofhly, the Alfar dagsevi, the Dwarfs call it dags vera.
-
-Vingthor.
-
-24. Tell me, Alvis! etc., what the sea is called, which men row over in every world.
-
-Alvis.
-
-25. Sær 'tis called by men, but silægia with the gods; the vanir call it vagr, the Jotuns alheimr, the Alfar lagastafr, the Dwarfs call it diupan mar.
-
-Vingthor.
-
-26. Tell me, Alvis! etc., how the fire is called, which burns before men's sons in every world.
-
-Alvis.
-
-27. Eldr 'tis called by men, but by the Æsir funi; the Vanir call it vagr, the Jotuns frekr, but the Dwarfs forbrennir; in Hel they call it hrodudr.
-
-Vingthor.
-
-28. Tell me, Alvis! etc., how the forest is called, which grows for the sons of men in every world.
-
-Alvis.
-
-29. Vidr 'tis called by men, but vallarfax by the gods, Hel's inmates call it hlidthangr, the Jotuns eldi, the Alfar fagrlimi; the Vanir call it vondr.
-
-Vingthor.
-
-30. Tell me, Alvis! etc., how the night is called, that Norvi's daughter hight, in every world.
-
-Alvis.
-
-31. Nott it is called by men, but by the gods niol; the wide-ruling powers call it grima, the Jotuns olios, the Alfar svefngaman; the Dwarfs call it draumniorunn.
-
-Vingthor.
-
-32. Tell me, Alvis! etc., how the seed is called, which the sons of men sow in every world.
-
-Alvis.
-
-33. Bygg it is called by men, but by the gods barr, the Vanir call it vaxtr, the Jotuns æti, the Alfar lagastafr; in Hel 'tis hnipinn called.
-
-Vingthor.
-
-34. Tell me, Alvis! etc., how the beer is called, which the sons of men drink in every world.
-
-Alvis.
-
-35. Ol it is called by men, but by the Æsir biorr, the Vanir call it veig, hreina logr the Jotuns, but in Hel 'tis called miodr: Suttung's sons call it sumbl.
-
-Vingthor.
-
-36. In one breast I have never found more ancient lore. By great wiles thou hast, I tell thee, been deluded. Thou art above ground, dwarf! at dawn; already in the hall the sun is shining!]==] },
-{ [==[
-The Deluding of Gylfi]==], [==[
-GEFJON'S PLOUGHING.
-
-1. King Gylfi ruled over the land which is now called Svithiod (Sweden). It is related of him that he once gave a wayfaring woman, as a recompense for her having diverted him, as much land in his realm as she could plough with four oxen in a day and a night. This woman was, however, of the race of the Æsir, and was called Gefjon. She took four oxen from the north, out of Jotunheim (but they were the sons she had had with a giant), and set them before a plough. Now the plough made such deep furrows that it tore up the land, which the oxen drew westward out to sea until they came to a sound. There Gefjon fixed the land, and called it Sælund. And the place where the land had stood became water, and formed a lake which is now called "The Water" (Laugur), and the inlets of this lake correspond exactly with the headlands of Sealund. As Skald Bragi the Old saith:—
-
-"Gefjon drew from Gylfi,
-Rich in stored up treasure,
-The land she joined to Denmark.
-Four heads and eight eyes bearing,
-While hot sweat trickled down them,
-The oxen dragged the reft mass
-That formed this winsome island."]==] },
-{ [==[
 Gylfi's Journey to Asgard]==], [==[
 2. King Gylfi was renowned for his wisdom and skill in magic. He beheld with astonishment that whatever the Æsir willed took place; and was at a loss whether to attribute their success to the superiority of their natural abilities, or to a power imparted to them by the mighty gods whom they worshipped. To be satisfied in this particular, he resolved to go to Asgard, and, taking upon himself the likeness of an old man, set out on his journey. But the Æsir, being too well skilled in divination not to foresee his design, prepared to receive him with various illusions. On entering the city Gylfi saw a very lofty mansion, the roof of which, as far as his eye could reach, was covered with golden shields. Thiodolf of Hvina thus alludes to Valhalla being roofed with shields.
 
@@ -769,4 +107,284 @@ Of the Formation of the First Man and Woman]==], [==[
 9. "To make heaven and earth, to fix the sun and the moon in the firmament, and mark out the days and seasons, were, indeed, important labours," said Gangler; "but whence came the men who at present dwell in the world?"
 
 "One day." replied Har, "as the sons of Bor were walking along the sea-beach they found two stems of wood, out of which they shaped a man and a woman. The first (Odin) infused into them life and spirit; the second (Vili) endowed them with reason and the power of motion; the third (Ve) gave them speech and features, hearing and vision. The man they called Ask, and the woman, Embla. From these two descend the whole human race whose assigned dwelling was within Midgard. Then the sons of Bor built in the middle of the universe the city called Asgard, where dwell the gods and their kindred, and from that abode work out so many wondrous things, both on the earth and in the heavens above it. There is in that city a place called Hlidskjalf, and when Odin is seated there on his lofty throne he sees over the whole world, discerns all the actions of men, and comprehends whatever he contemplates. His wife is Frigga, the daughter of Fjorgyn, and they and their offspring form the race that we call Æsir, a race that dwells in Asgard the old, and the regions around it, and that we know to be entirely divine. Wherefore Odin may justly be called All-father, for he is verily the father of all, of gods as well as of men, and to his power all things owe their existence. Earth is his daughter and his wife, and with her he had his first-born son, Asa-Thor, who is endowed with strength and valour, and therefore quelleth he everything that hath life."]==] },
+{ [==[
+Of Night and Day]==], [==[
+10. "A giant called Njorvi," continued Har, "who dwelt in Jotunheim, had a daughter called Night (Nott) who, like all her race, was of a dark and swarthy complexion. She was first wedded to a man called Naglfari, and had by him a son named Aud, and afterwards to another man called Annar, by whom she had a daughter called Earth (Jord). She then espoused Delling, of the Æsir race, and their son was Day, (Dagr) a child light and beauteous like his father. Then took All-father, Night, and Day, her son, and gave them two horses and two cars, and set them up in the heavens that they might drive successively one after the other, each in twelve hours' time, round the world. Night rides first on her horse called Hrimfaxi, that every morn, as he ends his course, bedews the earth with the foam that falls from his bit. The horse made use of by Day is named Skinfaxi, from whose mane is shed light over the earth and the heavens."]==] },
+{ [==[
+Of the Sun and Moon]==], [==[
+11. "How doth All-father regulate the course of the sun and moon?" asked Gangler.
+
+"There was formerly a man," replied Har, "named Mundilfari, who had two children so lovely and graceful that he called the male, Mani (moon), and the female, Sol (sun), who espoused the man named Glenur. But the gods being incensed at Mundilfari's presumption, took his children and placed them in the heavens, and let Sol drive the horses that draw the car of the sun, which the gods had made to give light to the world out of the sparks that flew from Muspellheim. These horses are called Arvak and Alsvid, and under their withers the gods placed two skins filled with air to cool and refresh them, or, according to some ancient traditions, a refrigerant substance called isarnkul. Mani was set to guide the moon in his course, and regulate his increasing and waning aspect. One day he carried off from the earth two children, named Bil and Hjuki, as they were returning from the spring called Byrgir, carrying between them the bucket called Saegr, on the pole Simul. Vidfinn was the father of these children, who always follow Mani (the moon), as we may easily observe even from the earth."]==] },
+{ [==[
+Of the Wolves That Pursue the Sun and Moon]==], [==[
+12. "But the sun," said Gangler, speeds at such a rate as if she feared that some one was pursuing her for her destruction."
+
+"And well she may," replied Har, "for he that seeks her is not far behind, and she has no way to escape than to run before him."
+
+"But who is he," asked Gangler, "that causes her this anxiety?"
+
+"There are two wolves," answered Har; "the one called Skoll pursues the sun, and it is he that she fears, for he shall one day overtake and devour her; the other, called Hati, the son of Hrodvitnir, runs before her, and as eagerly pursues the moon that will one day be caught by him."
+
+"Whence come these wolves?" asked Gangler.
+
+"A hag," replied Har, "dwells in a wood, to the eastward of Midgard, called Jarnvid, (the Iron Wood,) which is the abode of a race of witches called Jarnvidjur. This old hag is the mother of many gigantic sons, who are all of them shaped like wolves, two of whom are the wolves thou askest about. There is one of that race, who is said to be the most formidable of all, called Managarm: he will be filled with the life-blood of men who draw near their end, and will swallow up the moon, and stain the heavens and the earth with blood. Then shall the sun grow dim, and the winds howl tumultuously to and fro."]==] },
+{ [==[
+Of the Way That Leads to Heaven]==], [==[
+13. "I must now ask," said Gangler, "which is the path leading from earth to heaven?"
+
+"That is a senseless question," replied Har, with a smile of derision. "Hast thou not been told that the gods made a bridge from earth to heaven, and called it Bifrost? Thou must surely have seen it; but, perhaps, thou callest it the rainbow. It is of three hues, and is constructed with more art than any other work. But, strong though it be, it will be broken to pieces when the sons of Muspell, after having traversed great rivers, shall ride over it."
+
+"Methinks," said Gangler, "the gods could not have been in earnest to erect a bridge so liable to be broken down, since it is in their power to make whatever they please."
+
+"The gods," replied Har, "are not to be blamed on that account; Bifrost is of itself a very good bridge, but there is nothing in nature that can hope to make resistance when the sons of Muspell sally forth to the great combat."]==] },
+{ [==[
+The Golden Age]==], [==[
+14. "What did All-father do after Asgard was made?" demanded Gangler.
+
+"In the beginning," answered Har, "he appointed rulers, and bade them judge with him the fate of men, and regulate the government of the celestial city. They met for this purpose in a place called Idavoll, which is in the centre of the divine abode. Their first work was to erect a court or hall wherein are twelve seats for themselves, besides the throne which is occupied by All-father. This hall is the largest and most magnificent in the universe, being resplendent on all sides, both within and without, with the finest gold. Its name is Gladsheim. They also erected another hall for the sanctuary of the goddesses. It is a very fair structure, and called by men Vingolf. Lastly they built a smithy, and furnished it with hammers, tongs, and anvils, and with these made all the other requisite instruments, with which they worked in metal, stone and wood, and composed so large a quantity of the metal called gold that they made all their moveables of it. Hence that age was named the Golden Age. This was the age that lasted until the arrival of the women out of Jotunheim, who corrupted it."]==] },
+{ [==[
+Origin of the Dwarfs]==], [==[
+15. "Then the gods, seating themselves upon their thrones, distributed justice, and bethought them how the dwarfs had been bred in the mould of the earth, just as worms are in a dead body. It was, in fact, in Ymir's flesh that the dwarfs were engendered, and began to move and live. At first they were only maggots, but by the will of the gods they at length partook both of human shape and understanding, although they always dwell in rocks and caverns.
+
+"Modsognir and Durin are the principal ones. As it is said in the Voluspa—
+
+"'Then went the rulers there,
+All gods most holy,
+To their seats aloft,
+And counsel together took,
+Who should of dwarfs
+The race then fashion,
+From the livid bones
+And blood of the giant.
+
+Modsognir, chief
+Of the dwarfish race,
+And Durin too
+Were then created.
+And like to men
+Dwarfs in the earth
+Were formed in numbers
+As Durin ordered.'"]==] },
+{ [==[
+Of the Ash Yggdrasill, Mimir's Well, and the Norns or Destinies]==], [==[
+16. "Where," asked Gangler, "is the chief or holiest seat of the gods?"
+
+"It is under the ash Yggdrasill," replied Har, "where the gods assemble every day in council."
+
+"What is there remarkable in regard to that place?" said Gangler.
+
+"That ash," answered Jafnhar, "is the greatest and best of all trees. Its branches spread over the whole world, and even reach above heaven. It has three roots very wide asunder. One of them extends to the Æsir, another to the Frost-giants in that very place where was formerly Ginnungagap, and the third stands over Nifelheim, and under this root, which is constantly gnawed by Nidhogg, is Hvergelmir. But under the root that stretches out towards the Frost-giants there is Mimir's well, in which wisdom and wit lie hidden. The owner of this well is called Mimir. He is full of wisdom, because he drinks the waters of the well from the horn Gjoll every morning. One day All-father came and begged a draught of this water, which he obtained, but was obliged to leave one of his eyes as a pledge for it.
+
+"The third root of the ash is in heaven, and under it is the holy Urdar-fount. 'Tis here that the gods sit in judgment. Every day they ride up hither on horseback over Bifrost, which is called the Æsir Bridge. These are the names of the horses of the Æsir. Sleipnir is the best of them; he has eight legs, and belongs to Odin. The others are Gladr, Gyllir, Glær, Skeidbrimir, Silfrintoppr, Synir, Gils, Falhofnir, Gulltoppr, and Lettfeti. Baldur's horse was burnt with his master's body. As for Thor, he goes on foot, and is obliged every day to wade the rivers called Kormt and OErmt, and two others called Kerlaung.
+
+"Through these shall Thor wade every day, as he fares to the doomstead under Yggdrasill's ash, else the Æsir Bridge would be in flames, and boiling hot would become the holy waters." "But tell me," said Gangler, "does fire burn over Bifrost?"
+
+"That," replied Har, "which thou seest red in the bow, is burning fire; for the Frost-giants and the Mountain-giants would go up to heaven by that bridge if it were easy for every one to walk over it. There are in heaven many goodly homesteads, and none without a celestial ward. Near the fountain, which is under the ash, stands a very beauteous dwelling, out of which go three maidens, named Urd, Verdandi, and Skuld. These maidens fix the lifetime of all men, and are called Norns. But there are, indeed, many other Norns, for, when a man is born, there is a Norn to determine his fate. Some are known to be of heavenly origin, but others belong to the races of the elves and dwarfs; as it is said—
+
+"'Methinks the Norns were born far asunder, for they are not of the same race. Some belong to the Æsir, some to the Elves, and some are Dvalin's daughters."
+
+"But if these Norns dispense the destinies of men," said Gangler, "they are, methinks, very unequal in their distribution; for some men are fortunate and wealthy, others acquire neither riches nor honours, some live to a good old age, while others are cut off in their prime."
+
+"The Norns," replied Har, "who are of a good origin, are good themselves, and dispense good destinies. But those men to whom misfortunes happen ought to ascribe them to the evil Norns."
+
+17. "What more wonders hast thou to tell me," said Gangler,
+"concerning the ash?"
+
+"What I have further to say respecting it," replied Har, "is, that there is an eagle perched upon its branches who knows many things: between his eyes sits the hawk called Vedurfolnir. The squirrel named Ratatosk runs up and down the ash, and seeks to cause strife between the eagle and Nidhogg. Four harts run across the branches of the tree, and bite the buds. They are called Dainn, Divalinn, Duneyr, and Durathror. But there are so many snakes with Nidhogg in Hvergelmir that no tongue can recount them."
+
+"It is also said that the Norns who dwell by the Urdar-fount draw every day water from the spring, and with it and the clay that lies around the fount sprinkle the ash, in order that its branches may not rot and wither away. This water is so holy that everything placed in the spring becomes as white as the film, within an eggshell. As it is said in the Voluspa—
+
+"'An Ash know I standing,
+Named Yggdrasill,
+A stately tree sprinkled
+With water the purest;
+
+Thence come the dewdrops
+That fall in the dales;
+Ever blooming, it stands
+O'er the Urdar-fountain."'
+
+"The dew that falls thence on the earth men call honey-dew, and it is the food of the bees. Two fowls are fed in the Urdar-fount; they are called swans, and from them are descended all the birds of this species."]==] },
+{ [==[
+Of the Various Celestial Regions]==], [==[
+18. "Thou tellest me many wonderful things of heaven," said Gangler, "but what other homesteads are to be seen there?"
+
+"There are many other fair homesteads there," replied Har; "one of them is named Elf-home (Alfheim), wherein dwell the beings called the Elves of Light; but the Elves of Darkness live under the earth, and differ from the others still more in their actions than in their appearance. The Elves of Light are fairer than the sun, but the Elves of Darkness blacker than pitch. There is also a mansion called Breidablik, which is not inferior to any other in beauty; and another named Glitnir, the wall, columns and beams of which are of ruddy gold, and the roof of silver. There is also the stead called Himinbjorg, that stands on the borders where Bifrost touches heaven, and the stately mansion belonging to Odin, called Valaskjalf, which was built by the gods, and roofed with pure silver, and in which is the throne called Hlidskjalf. When All-father is seated on this throne, he can see over the whole world. On the southern edge of heaven is the most beautiful homestead of all, brighter than the sun itself. It is called Gimli, and shall stand when both heaven and earth have passed away, and good and righteous men shall dwell therein for everlasting ages."
+
+"But what will preserve this abode when Surtur's fire consumes heaven and earth?" asked Gangler.
+
+"We are told," replied Har, "that towards the south there is another heaven above this called Andlang, and again above this a third heaven called Vidblain. In this last, we think Gimli must be seated, but we deem that the Elves of Light abide in it now."]==] },
+{ [==[
+Of the Wind and the Seasons]==], [==[
+19. "Tell me," said Gangler, "whence comes the wind, which is so strong that it moves the ocean and fans fire to flame, yet, strong though it be, no mortal eye can discern it? wonderfully, therefore, must it be shapen."
+
+"I can tell thee all about it," answered Har; "thou must know that at the northern extremity of the heavens sits a giant called Hræsvelgur, clad with eagles' plumes. When he spreads out his wings for flight, the winds arise from under them."
+
+20. "Tell me further," said Gangler, "why the summer should be hot, and the winter cold."
+
+"A wise man would not ask such a question, which every one could answer," replied Har; "but, if thou hast been so dull as not to have heard the reason, I will rather forgive thee for once asking a foolish question than suffer thee to remain any longer in ignorance of what ought to have been known to thee. The father of Summer is called Svasuth, who is such a gentle and delicate being that what is mild is from him called sweet. The father of Winter has two names, Vindloni and Vindsval. He is the son of Vasad, and, like all his race, has an icy breath, and is of a grim and gloomy aspect."]==] },
+{ [==[
+Of Odin]==], [==[
+21. "I must now ask thee," said Gangler, "who are the gods that men are bound to believe in?"
+
+"There are twelve gods," replied Har, "to whom divine honours ought to be rendered."
+
+"Nor are the goddesses," added Jafnhar, "less divine and mighty."
+
+"The first and eldest of the Æsir," continued Thridi, "is Odin. He governs all things, and, although the other deities are powerful, they all serve and obey him as children do their father. Frigga is his wife. She foresees the destinies of men, but never reveals what is to come. For thus it is said that Odin himself told Loki, 'Senseless Loki, why wilt thou pry into futurity, Frigga alone knoweth the destinies of all, though she telleth them never?'
+
+"Odin is named Alfadir (All-father), because he is the father of all the gods, and also Valfadir (Choosing Father), because he chooses for his sons all of those who fall in combat. For their abode he has prepared Valhalla and Vingolf, where they are called Einherjar (Heroes or Champions). Odin is also called Hangagud, Haptagud, and Farmagud, and, besides these, was named in many ways when he went to King Geirraudr," forty-nine names in all.
+
+"A great many names, indeed!" exclaimed Gangler; "surely that man must be very wise who knows them all distinctly, and can tell on what occasions they were given."
+
+"It requires, no doubt," replied Har, "a good memory to recollect readily all these names, but I will tell thee in a few words what principally contributed to confer them upon him. It was the great variety of languages; for the various nations were obliged to translate his name into their respective tongues, in order that they might supplicate and worship him. Some of his names, however, have been owing to adventures that happened to him on his journeys, and which are related in old stories. Nor canst thou ever pass for a wise man if thou are not able to give an account of these wonderful adventures."]==] },
+{ [==[
+Of Thor]==], [==[
+22. "I now ask thee," said Gangler, "what are the names of the other gods. What are their functions, and what have they brought to pass?"
+
+"The mightiest of them." replied Har, "is Thor. He is called Asa-Thor and Auku-Thor, and is the strongest of gods and men. His realm is named Thrudvang, and his mansion Bilskirnir, in which are five hundred and forty halls. It is the largest house ever built."
+
+"Thor has a car drawn by two goats called Tanngniost and Tanngrisnir. From his driving about in this car he is called Auku-Thor (Charioteer-Thor). He likewise possesses three very precious things. The first is a mallet called Mjolnir, which both the Frost and Mountain Giants know to their cost when they see it hurled against them in the air; and no wonder, for it has split many a skull of their fathers and kindred. The second rare thing he possesses is called the belt of strength or prowess (Megingjardir). When he girds it about him his divine might is doubly augmented; the third, also very precious, being his iron gauntlets, which he is obliged to put on whenever he would lay hold of the handle of his mallet. There is no one so wise as to be able to relate all Thor's marvellous exploits, yet I could tell thee so many myself that hours would be whiled away ere all that I know had been recounted."]==] },
+{ [==[
+Of Baldur]==], [==[
+23. "I would rather," said Gangler, "hear something about the other Æsir."
+
+"The second son of Odin," replied Har, "is Baldur, and it may be truly said of him that he is the best, and that all mankind are loud in his praise. So fair and dazzling is he in form and features, that rays of light seem to issue from him; and thou mayst have some idea of the beauty of his hair, when I tell thee that the whitest of all plants is called Baldur's brow. Baldur is the mildest, the wisest, and the most eloquent of all the Æsir, yet such is his nature that the judgment he has pronounced can never be altered. He dwells in the heavenly mansion called Breidablik, in which nothing unclean can enter."]==] },
+{ [==[
+Of Njord]==], [==[
+24. "The third god," continued Har, "is Njord, who dwells in the heavenly region called Noatun. He rules over the winds, and checks the fury of the sea and of fire, and is therefore invoked by sea-farers and fishermen. He is so wealthy that he can give possessions and treasures to those who call on him for them. Yet Njord is not of the lineage of the Æsir, for he was born and bred in Vanaheim. But the Vanir gave him as hostage to the Æsir, receiving from them in his stead Hoenir. By this means was peace re-established between the Æsir and Vanir. Njord took to wife Skadi, the daughter of the giant Thjassi. She preferred dwelling in the abode formerly belonging to her father, which is situated among rocky mountains, in the region called Thrymheim, but Njord loved to reside near the sea. They at last agreed that they should pass together nine nights in Thrymheim, and then three in Noatun. One day, when Njord came back from the mountains to Noatun, he thus sang—
+
+"'Of mountains I'm weary,
+Not long was I there,
+Not more than nine nights;
+
+But the howl of the wolf
+Methought sounded ill
+To the song of the swan-bird.'
+
+"To which Skadi sang in reply—
+
+"'Ne'er can I sleep
+In my couch on the strand,
+For the screams of the sea-fowl,
+The mew as he comes
+Every morn from the main
+Is sure to awake me.'
+
+"Skadi then returned to the rocky mountains, and abode in Thrymheim. There, fastening on her snow-skates and taking her bow, she passes her time in the chase of savage beasts, and is called the Ondur goddess, or Ondurdis. As it is said—
+
+"'Thrymheim's the land
+Where Thjassi abode
+That mightiest of giants.
+But snow-skating Skadi
+Now dwells there, I trow,
+In her father's old mansion.'"]==] },
+{ [==[
+Of the God Frey, and the Goddess Freyja]==], [==[
+25. "Njord had afterwards, at his residence at Noatun, two children, a son named Frey, and a daughter called Freyja, both of them beauteous and mighty. Frey is one of the most celebrated of the gods. He presides over rain and sunshine, and all the fruits of the earth, and should be invoked in order to obtain good harvests, and also for peace. He, moreover, dispenses wealth among men. Freyja is the most propitious of the goddesses; her abode in heaven is called Folkvang. To whatever field of battle she rides, she asserts her right to one half of the slain, the other half belonging to Odin. As it is said—
+
+"'Folkvang 'tis called
+Where Freyja hath right
+To dispose of the hall seats
+
+Every day of the slain,
+She chooseth the half,
+And half leaves to Odin.'
+
+"Her mansion, called Sessrumnir, is large and magnificent; thence she sallies forth in a car drawn by two cats. She lends a very favourable ear to those who sue to her for assistance. It is from her name that women of birth and fortune are called in our language Freyjor. She is very fond of love ditties, and all lovers would do well to invoke her."
+
+OF TYR.
+
+26. "All the gods appear to me," said Gangler, "to have great power, and I am not at all surprised that ye are able to perform so many great achievements, since ye are so well acquainted with the attributes and functions of each god, and know what is befitting to ask from each, in order to succeed. But are there any more of them besides those you have already mentioned?"
+
+"Ay," answered Har, "there is Tyr, who is the most daring and intrepid of all the gods. 'Tis he who dispenses valour in war, hence warriors do well to invoke him. It has become proverbial to say of a man who surpasses all others in valour that he is Tyr-strong, or valiant as Tyr. A man noted for his wisdom is also said to be 'wise as Tyr.' Let me give thee a proof of his intrepidity. When the Æsir were trying to persuade the wolf, Fenrir, to let himself be bound up with the chain, Gleipnir, he, fearing that they would never afterwards unloose him, only consented on the condition that while they were chaining him he should keep Tyr's right hand between his jaws. Tyr did not hesitate to put his hand in the monster's mouth, but when Fenrir perceived that the Æsir had no intention to unchain him, he bit the hand off at that point, which has ever since been called the wolf's joint. From that time Tyr has had but one hand. He is not regarded as a peacemaker among men."]==] },
+{ [==[
+Of the Other Gods]==], [==[
+27. "There is another god," continued Har, "named Bragi, who is celebrated for his wisdom, and more especially for his eloquence and correct forms of speech. He is not only eminently skilled in poetry, but the art itself is called from his name Bragr, which epithet is also applied to denote a distinguished poet or poetess. His wife is named Iduna. She keeps in a box the apples which the gods, when they feel old age approaching, have only to taste of to become young again. It is in this manner that they will be kept in renovated youth until Ragnarok."
+
+"Methinks," interrupted Gangler, "the gods have committed a great treasure to the guardianship and good faith of Iduna."
+
+"And hence it happened," replied Har, smiling, "that they once ran the greatest risk imaginable, as I shall have occasion to tell thee when thou hast heard the names of the other deities.
+
+28. "One of them is Heimdall, called also the White God. He is the son of nine virgins, who were sisters, and is a very sacred and powerful deity. He also bears the appellation of the Gold-toothed, on account of his teeth being of pure gold, and also that of Hallinskithi. His horse is called Gulltopp, and he dwells in Himinbjorg at the end of Bifrost. He is the warder of the gods, and is therefore placed on the borders of heaven, to prevent the giants from forcing their way over the bridge. He requires less sleep than a bird, and sees by night, as well as by day, a hundred miles around him. So acute is his ear that no sound escapes him, for he can even hear the grass growing on the earth, and the wool on a sheep's back. He has a horn called the Gjallar-horn, which is heard throughout the universe. His sword is called Hofud (Head).]==] },
+{ [==[
+Hodur the Blind, Assassin of Baldur]==], [==[
+29. "Among the Æsir," continued Har, "we also reckon Hodur, who is blind, but extremely strong. Both gods and men would be very glad if they never had occasion to pronounce his name, for they will long have cause to remember the deed perpetrated by his hand.
+
+30. "Another god is Vidar, surnamed the Silent, who wears very thick shoes. He is almost as strong as Thor himself, and the gods place great reliance on him in all critical conjunctures.
+
+31. "Vali, another god, is the son of Odin and Rinda, he is bold in war, and an excellent archer.
+
+32. "Another is called Ullur, who is the son of Sif, and stepson of Thor. He is so well skilled in the use of the bow, and can go so fast on his snow-skates, that in these arts no one can contend with him. He is also very handsome in his person, and possesses every quality of a warrior, wherefore it is befitting to invoke him in single combats.
+
+33. "The name of another god is Forseti, who is the son of Baldur and Nanna, the daughter of Nef. He possesses the heavenly mansion called Glitnir, and all disputants at law who bring their cases before him go away perfectly reconciled.
+
+"His tribunal is the best that is to be found among gods or men.]==] },
+{ [==[
+Of Loki and His Progeny]==], [==[
+34. "There is another deity," continued Har, "reckoned in the number of the Æsir, whom some call the calumniator of the gods, the contriver of all fraud and mischief, and the disgrace of gods and men. His name is Loki or Loptur. He is the son of the giant Farbauti. His mother is Laufey or Nal; his brothers are Byleist and Helblindi. Loki is handsome and well made, but of a very fickle mood, and most evil disposition. He surpasses all beings in those arts called Cunning and Perfidy. Many a time has he exposed the gods to very great perils, and often extricated them again by his artifices. His wife is called Siguna, and their son Nari.
+
+35. "Loki," continued Har, "has likewise had three children by Angurbodi, a giantess of Jotunheim. The first is the wolf Fenrir; the second Jormungand, the Midgard serpent; the third Hela (Death). The gods were not long ignorant that these monsters continued to be bred up in Jotunheim, and, having had recourse to divination, became aware of all the evils they would have to suffer from them; their being sprung from such a mother was a bad presage, and from such a sire was still worse. All-father therefore deemed it advisable to send one of the gods to bring them to him. When they came he threw the serpent into that deep ocean by which the earth is engirdled. But the monster has grown to such an enormous size that, holding his tail in his mouth, he encircles the whole earth. Hela he cast into Nifelheim, and gave her power over nine worlds (regions), into which she distributes those who are sent to her, that is to say, all who die through sickness or old age. Here she possesses a habitation protected by exceedingly high walls and strongly barred gates. Her hall is called Elvidnir; Hunger is her table; Starvation, her knife; Delay, her man; Slowness, her maid; Precipice, her threshold; Care, her bed; and Burning Anguish forms the hangings of her apartments. The one half of her body is livid, the other half the colour of human flesh. She may therefore easily be recognized; the more so, as she has a dreadfully stern and grim countenance.
+
+"The wolf Fenrir was bred up among the gods; but Tyr alone had the daring to go and feed him. Nevertheless, when the gods perceived that he every day increased prodigiously in size, and that the oracles warned them that he would one day become fatal to them, they determined to make a very strong iron fetter for him, which they called Læding. Taking this fetter to the wolf, they bade him try his strength on it. Fenrir, perceiving that the enterprise would not be very difficult for him, let them do what they pleased, and then, by great muscular exertion, burst the chain and set himself at liberty. The gods, having seen this, made another fetter, half as strong again as the former, which they called Dromi, and prevailed on the wolf to put it on, assuring him that, by breaking this, he would give an undeniable proof of his vigour.
+
+"The wolf saw well enough that it would not be so easy to break this fetter, but finding at the same time that his strength had increased since he broke Læding, and thinking that he could never become famous without running some risk, voluntarily submitted to be chained. When the gods told him that they had finished their task, Fenrir shook himself violently, stretched his limbs, rolled on the ground, and at last burst his chains, which flew in pieces all around him. He then freed himself from Dromi, which gave rise to the proverb, 'to get loose out of Læding, or to dash out of Dromi,' when anything is to be accomplished by strong efforts.]==] },
+{ [==[
+Binding the Wolf Fenir]==], [==[
+"After this, the gods despaired of ever being able to bind the wolf; wherefore All-father sent Skirnir, the messenger of Frey, into the country of the Dark Elves (Svartalfaheim) to engage certain dwarfs to make the fetter called Gleipnir. It was fashioned out of six things; to wit, the noise made by the footfall of a cat; the beards of women; the roots of stones; the sinews of bears; the breath of fish; and the spittle of birds. Though thou mayest not have heard of these things before, thou mayest easily convince thyself that we have not been telling thee lies. Thou must have seen that women have no beards, that cats make no noise when they run, and that there are no roots under stones. Now I know what has been told thee to be equally true, although there may be some things thou art not able to furnish a proof of."
+
+"I believe what thou hast told me to be true," replied Gangler, "for what thou hast adduced in corroboration of thy statement is conceivable. But how was the fetter smithied?"
+
+"This can I tell thee," replied Har, "that the fetter was as smooth and soft as a silken string, and yet, as thou wilt presently hear, of very great strength. When it was brought to the gods, they were profuse in their thanks to the messenger for the trouble he had given himself; and taking the wolf with them to the island called Lyngvi, in the Lake Amsvartnir, they showed him the cord, and expressed their wish that he would try to break it, assuring him at the same time that it was somewhat stronger than its thinness would warrant a person in supposing it to be. They took it themselves, one after another, in their hands, and after attempting in vain to break it, said, 'Thou alone, Fenrir, art able to accomplish such a feat.'
+
+"'Methinks,' replied the wolf, 'that I shall acquire no fame in breaking such a slender cord; but if any artifice has been employed in making it, slender though it seems, it shall never come on my feet.'
+
+"The gods assured him that he would easily break a limber silken cord, since he had already burst asunder iron fetters of the most solid construction. 'But if thou shouldst not succeed in breaking it,' they added, 'thou wilt show that thou art too weak to cause the gods any fear, and we will not hesitate to set thee at liberty without delay.'
+
+"'I fear me much,' replied he wolf, 'that if ye once bind me so fast that I shall be unable to free myself by my own efforts, ye will be in no haste to unloose me. Loath am I, therefore, to have this cord wound round me; but in order that ye may not doubt my courage, I will consent, provided one of you put his hand into my mouth as a pledge that ye intend me no deceit.'
+
+"The gods wistfully looked at each other, and found that they had only the choice of two evils, until Tyr stepped forward and intrepidly put his right hand between the monster's jaws. Hereupon the gods, having tied up the wolf, he forcibly stretched himself as he had formerly done, and used all his might to disengage himself, but the more efforts he made the tighter became the cord, until all the gods, except Tyr, who lost his hand, burst into laughter at the sight.
+
+"When the gods saw that the wolf was effectually bound, they took the chain called Gelgja, which was fixed to the fetter, and drew it through the middle of a large rock named Gjoll, which they sank very deep into the earth; afterwards, to make it still more secure, they fastened the end of the cord to a massive stone called Thviti, which they sank still deeper. The wolf made in vain the most violent efforts to break loose, and opening his tremendous jaws endeavoured to bite them. The gods seeing this, thrust a sword into his mouth, which pierced his under-jaw to the hilt, so that the point touched the palate. He then began to howl horribly, and since that time the foam flows continually from his mouth in such abundance that it forms the river called Von. There will he remain until Ragnarok."
+
+"Verily," said Gangler, "an evil progeny is that of Loki, yet most mighty and powerful; but since the gods have so much to fear from the wolf, why did they not slay him?"
+
+"The gods have so much respect for the sanctity of their peace-steads," replied Har, "that they would not stain them with the blood of the wolf, although prophecy had intimated to them that he must one day become the bane of Odin."]==] },
+{ [==[
+Of the Goddesses]==], [==[
+36. "Tell me now," said Gangler, "which are the goddesses?"
+
+"The first," replied Har, "is Frigga, who has a magnificent mansion called Fensalir. The second is Saga, who dwells at Sokkvabekk, a very large and stately abode. The third is Eir, the best of all in the healing art. The fourth, named Gefjon, is a maid, and all those who die maids become her hand-maidens. The fifth is Fulla, who is also a maid, and goes about with her hair flowing over her shoulders, and her head adorned with a gold ribbon. She is entrusted with the toilette and slippers of Frigga, and admitted into the most important secrets of that goddess. Freyja is ranked next to Frigga: she is wedded to a person called Odur, and their daughter, named Hnossa, is so very handsome that whatever is beautiful and precious is called by her name (hnosir.) But Odur left his wife in order to travel into very remote countries. Since that time Freyja continually weeps, and her tears are drops of pure gold. She has a great variety of names, for having gone over many countries in search of her husband, each people gave her a different name. She is thus called Mardoll, Horn, Gefn, and Syr, and also Vanadis. She possesses the necklace Brising. The seventh goddess is Sjofna, who delights in turning men's hearts and thoughts to love; hence a wooer is called, from her name, Sjafni. The eighth, called Lofna, is so mild and gracious to those who invoke her, that by a peculiar privilege which either All-Father himself or Frigga has given her, she can remove every obstacle that may prevent the union of lovers sincerely attached to each other. Hence her name is applied to denote love, and whatever is beloved by men. Vora, the ninth goddess, listens to the oaths that men take, and particularly to the troth plighted between man and woman, and punishes those who keep not their promises. She is wise and prudent, and so penetrating that nothing remains hidden from her. Syn, the tenth, keeps the door in the hall, and shuts it against those who ought not to enter. She presides at trials when any thing is to be denied on oath, whence the proverb, 'Syn (negation) is set against it,' when ought is denied. Hlina, the eleventh, has the care of those whom Frigga intends to deliver from peril. Snotra, the twelfth, is wise and courteous, and men and women who possess these qualities have her name applied to them. Gna, the thirteenth, is the messenger that Frigga sends into the various worlds on her errands. She has a horse that can run through air and water, called Hofvarpnir. Once, as she drove out, certain Vanir saw her car in the air, when one of them exclaimed,
+
+"'What flieth there?
+What goeth there?
+In the air aloft what glideth?'
+
+"She answered,
+
+"'I fly not though I go,
+And glide through the air
+On Hofvarpnir,
+Whose sire's Hamskerpir,
+And dam Gardrofa.'
+
+"Sol and Bil are also reckoned among the goddesses, but their nature has already been explained to thee.
+
+37. "There are besides these a great many other goddesses, whose duty it is to serve in Valhalla; to bear in the drink and take care of the drinking-horns and whatever belongs to the table. They are named in Grimnismal, and are called Valkyrjor. Odin sends them to every field of battle, to make choice of those who are to be slain, and to sway the victory. Gudur, Rota, and the youngest of the Norns, Skuld, also ride forth to choose the slain and turn the combat. Jord (earth), the mother of Thor, and Rinda, the mother of Vali, are also reckoned amongst the goddesses."]==] },
+{ [==[
+Of Frey and Gerda]==], [==[
+38. "There was a man," continued Har, "named Gymir, who had for wife Aurboda, of the race of the Mountain-giants. Their daughter is Gerda, who is the most beautiful of all women. One day Frey having placed himself in Hlidskjalf, to take a view of the whole universe, perceived, as he looked towards the north, a large and stately mansion which a woman was going to enter, and as she lifted up the latch of the door so great a radiancy was thrown from her hand that the air and waters, and all worlds were illuminated by it. At this sight, Frey, as a just punishment for his audacity in mounting on that sacred throne, was struck with sudden sadness, insomuch so, that on his return home he could neither speak, nor sleep, nor drink, nor did any one dare to inquire the cause of his affliction; but Njord, at last, sent for Skirnir, the messenger of Frey, and charged him to demand of his master why he thus refused to speak to any one. Skirnir promised to do this, though with great reluctance, fearing that all he had to expect was a severe reprimand. He, however, went to Frey, and asked him boldly why he was so sad and silent. Frey answered, that he had seen a maiden of such surpassing beauty that if he could not possess her he should not live much longer, and that this was what rendered him so melancholy. 'Go, therefore,' he added, 'and ask her hand for me, and bring her here whether her father be willing or not, and I will amply reward thee.' Skirnir undertook to perform the task, provided he might be previously put in possession of Frey's sword, which was of such excellent quality that it would of itself strew a field with carnage whenever the owner ordered it. Frey, impatient of delay, immediately made him a present of the sword, and Skirnir set out on his journey and obtained the maiden's promise, that within nine nights she would come to a place called Barey, and there wed Frey. Skirnir having reported the success of his message, Frey exclaimed,
+
+"'Long is one night,
+Long are two nights,
+But how shall I hold out three?
+Shorter hath seemed
+A month to me oft
+Than of this longing-time the half.'
+
+"Frey having thus given away his sword, found himself without arms when he fought with Beli, and hence it was that he slew him with a stag's antlers."
+
+"But it seems very astonishing," interrupted Gangler, "that such a brave hero as Frey should give away his sword without keeping another equally good for himself. He must have been in a very bad plight when he encountered Beli, and methinks must have mightily repented him of the gift."
+
+"That combat," replied Har, "was a trifling affair. Frey could have killed Beli with a blow of his fist had he felt inclined: but the time will come when the sons of Muspell shall issue forth to the fight, and then, indeed, will Frey truly regret having parted with his falchion."]==] },
 }

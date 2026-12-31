@@ -56,7 +56,7 @@ The Vala's Prophecy]==], [==[
 
 27. Then went the powers all to their judgment-seats, the all-holy gods, and thereon held council, whether the Æsir should avenge the crime, or all the gods receive atonement.
 
-28. Broken was the outer wall of the Æsir's burgh. The Vanir, foreseeing conflict, tramp o'er the plains. Odin cast [his spear], and mid the people hurled it: that was the first warfare in the world.
+28. Broken was the outer wall of the Æsir's burgh. The Vanir, foreseeing conflict, tramp o'er the plains. Odin cast his spear, and mid the people hurled it: that was the first warfare in the world.
 
 29. Then went the powers all to their judgment-seats, the all-holy gods, and thereon held council: who had all the air with evil mingled? or to the Jötun race Od's maid had given?
 
@@ -446,7 +446,7 @@ Odin and Frigg were sitting in Hlidskiâlf, looking over all the world. Odin sai
 
 43. Ivaldi's sons went in days of old Skidbladnir to form, of ships the best, for the bright Frey, Niörd's benign son.
 
-44. Yggdrasil's ash is of all trees most excellent, and of all ships, Skidbladnir, of the Æsir, Odin, and of horses, Sleipnir, Bifröst of bridges, and of skallds, Bragi, Hâbrôk of hawks, and of dogs, Garm, [Brimir of swords.]
+44. Yggdrasil's ash is of all trees most excellent, and of all ships, Skidbladnir, of the Æsir, Odin, and of horses, Sleipnir, Bifröst of bridges, and of skallds, Bragi, Hâbrôk of hawks, and of dogs, Garm, Brimir of swords.
 
 45. Now I my face have raised to the gods' triumphant sons, at that will welcome help awake; from all the Æsir, that shall penetrate, to Oegir's bench, to Oegir's compotation.
 
@@ -469,4 +469,386 @@ Odin and Frigg were sitting in Hlidskiâlf, looking over all the world. Odin sai
 54. Odin I now am named, Ygg I was called before, before that, Thund, Vakr and Skilfing, Vâfudr and Hrôptatyr, with the gods, Gaut and Jâlk, Ofnir and Svafnir, all which I believe to be names of me alone.
 
 King Geirröd was sitting with his sword lying across his knees, half drawn from the scabbard, but on finding that it was Odin, he rose for the purpose of removing him from the fires, when the sword slipt from his hand with the hilt downwards; and the king having stumbled, the sword pierced him through and killed him. Odin then vanished, and Agnar was king for a long time after.]==] },
+{ [==[
+The Lay of Vegtam, or Baldr's Dreams]==], [==[
+1. Together were the Æsir all in council, and the Asyniur all in conference, and they consulted, the mighty gods, why Baldr had oppressive dreams.
+
+2. To that god his slumber was most afflicting; his auspicious dreams seemed departed. They the Jötuns questioned, wise seers of the future, whether this might not forebode calamity?
+
+3. The responses said that to death destined was Ullr's kinsman, of all the dearest: that caused grief to Frigg and Svafnir, and to the other powers—On a course they resolved:
+
+4. That they would send to every being, assurance to solicit, Baldr not to harm. All species swore oaths to spare him; Frigg received all their vows and compacts.
+
+5. Valfather fears something defective; he thinks the Hamingiur may have departed; the Æsir he convenes, their counsel craves: at the deliberation much is devised.
+
+6. Uprose Odin lord of men and on Sleipnir he the saddle laid; rode thence down to Niflhel. A dog he met, from Hel coming.
+
+7. It was blood-stained on its breast, on its slaughter-craving throat, and nether jaw. It bayed and widely gaped at the sire of magic song:—long it howled.
+
+8. Forth rode Odin—the ground rattled—till to Hel's lofty house he came. Then rode Ygg to the eastern gate, where he knew there was a Vala's grave.
+
+9. To the prophetess, he began a magic song to chant, towards the north looked, potent runes applied, a spell pronounced, an answer demanded, until compelled she rose, and with deathlike voice she said:
+
+Vala.
+
+10. "What man is this, to me unknown, who has for me increased an irksome course? I have with snow been decked, by rain beaten, and with dew moistened: long have I been dead."
+
+Vegtam.
+
+11. "Vegtam is my name, I am Valtam's son. Tell thou me of Hel: from, earth I call on thee. For whom are those benches strewed o'er with rings, those costly couches o'erlaid with gold?"
+
+Vala.
+
+12. "Here stands mead, for Baldr brewed, over the bright potion a shield is laid; but the Æsir race are in despair. By compulsion I have spoken. I will now be silent."
+
+Vegtam.
+
+13. "Be not silent, Vala! I will question thee, until I know all. I will yet know who will Baldr's slayer be, and Odin's son of life bereave."
+
+Vala.
+
+14. "Hödr will hither his glorious brother send, he of Baldr will the slayer be, and Odin's son of life bereave. By compulsion I have spoken; I will now be silent."
+
+Vegtam.
+
+15. "Be not silent, Vala! I will question thee, until I know all. I will yet know who on Hödr vengeance will inflict, or Baldr's slayer raise on the pile."
+
+Vala.
+
+16. "Rind a son shall bear, in the western halls: he shall slay Odin's son, when one night old. He a hand will not wash, nor his head comb, ere he to the pile has borne Baldr's adversary. By compulsion I have spoken; I will now be silent."
+
+Vegtam.
+
+17. "Be not silent, Vala! I will question thee, until I know all. I will yet know who the maidens are, that weep at will, and heavenward cast their neck-veils? Tell me but that: till then thou sleepest not."
+
+Vala.
+
+18. "Not Vegtam art thou, as I before believed; rather art thou Odin, lord of men!"
+
+Odin.
+
+19. "Thou art no Vala, nor wise woman, rather art thou the mother of three Thursar."
+
+Vala.
+
+20. "Home ride thou, Odin! and exult. Thus shall never more man again visit me, until Loki free from his bonds escapes, and Ragnarök all-destroying comes."]==] },
+{ [==[
+The Lay of Hymir]==], [==[
+1. Once the celestial gods had been taking fish, and were in compotation, ere they the truth discovered. Rods they shook, and blood inspected, when they found at Oegir's a lack of kettles.
+
+2. Sat the rock-dweller glad as a child, much like the son of Miskorblindi. In his eyes looked Ygg's son steadfastly. "Thou to the Æsir shalt oft a compotation give."
+
+3. Caused trouble to the Jotun th' unwelcome-worded As: he forthwith meditated vengeance on the gods. Sif's husband he besought a kettle him to bring, "in which I beer for all of you may brew."
+
+4. The illustrious gods found that impossible, nor could the exalted powers it accomplish, till from true-heartedness, Ty to Hlorridi much friendly counsel gave.
+
+5. "There dwells eastward of Elivagar the all-wise Hymir, at heaven's end. My sire, fierce of mood, a kettle owns, a capacious cauldron, a rast in depth."
+
+Thor.
+
+6. "Knowest thou whether we can get the liquor-boiler?"
+
+Ty.
+
+"Yes, friend! if we stratagem' employ." Rapidly they drove forward that day from Asgard, till to the giant's home they came.
+
+7. Thor stalled his goats, splendid of horn, then turned him to the hall that Hymir owned. The son his granddam found to him most loathful; heads she had nine hundred.
+
+8. But another came all-golden forth, fair-browed, bearing the beer-cup to her son:
+
+9. "Ye Jotuns' kindred! I will you both, ye daring pair, under the kettles place. My husband is oftentimes niggard towards guests, to ill-humour prone."
+
+10. But the monster, the fierce-souled Hymir, late returned home from the chase. He the hall entered, the icebergs resounded, as the churl approached; the thicket on his cheeks was frozen.
+
+11. "Hail to thee, Hymir! be of good cheer: now thy son is come to thy hall, whom we expected from his long journey; him accompanies our famed adversary, the friend of man, who Veor hight.
+
+12. See where they sit under the hall's gable, as if to shun thee: the pillar stands before them." In shivers flew the pillar at the Jotun's glance; the beam was first broken in two.
+
+13. Eight kettles fell, but only one of them, a hard-hammered cauldron, whole from the column. The two came forth, but the old Jotun with eyes surveyed his adversary.
+
+14. Augured to him his mind no good, when he saw the giantess's sorrow on the floor coming. Then were three oxen taken, and the Jotun bade them forthwith be boiled.
+
+15. Each one they made by the head shorter, and to the fire afterwards bore them. Sif's consort ate, ere to sleep he went, completely, he alone, two of Hymir's beeves.
+
+16. Seemed to the hoary friend of Hrungnir Hlorridi's refection full well large: "We three to-morrow night shall be compelled on what we catch to live."
+
+17. Veor said he would on the sea row, if the bold Jotun him would with baits supply: "To the herd betake thee, (if thou in thy courage trustest, crusher of the rock-dwellers!) for baits to seek.
+
+18. I expect that thou wilt bait from an ox easily obtain." The guest in haste to the forest went, where stood an all-black ox before him.
+
+19. The Thursar's bane wrung from an ox the high fastness of his two horns. "To me thy work seems worse by far, ruler of keels! than if thou hadst sat quiet."
+
+20. The lord of goats the apes' kinsman besought the horse of plank farther out to move; but the Jotun declared his slight desire farther to row.
+
+21. The mighty Hymir drew, he alone, two whales up with his hook; but at the stern abaft Veor cunningly made him a line.
+
+22. Fixed on the hook the shield of men, the serpent's slayer, the ox's head. Gaped at the bait the foe of gods, the encircler beneath of every land.
+
+23. Drew up boldly the mighty Thor the worm with venom glistening, up to the side; with his hammer struck, on his foul head's summit, like a rock towering, the wolf's own brother.
+
+24. The icebergs resounded, the caverns howled, the old earth shrank together: at length the fish back into ocean sank.
+
+25. The Jotun was little glad, as they rowed back, so that the powerful Hymir nothing spake, but the oar moved in another course.
+
+26. "Wilt thou do half the work with me, either the whales home to the dwelling bear, or the boat fast bind?"
+
+27. Hlorridi went, grasped the prow, quickly, with its hold-water, lifted the water-steed, together with its oars and scoop; bore to the dwelling the Jotun's ocean-swine, the curved vessel, through the wooded hills.
+
+28. But the Jotun yet ever frowned, to strife accustomed, with Thor disputed, said that no one was strong, however vigorously he might row, unless he his cup could break.
+
+29. But Hlorridi, when to his hands it came, forthwith brake an upright stone in twain; sitting dashed the cup through the pillars: yet they brought it whole to Hymir back.
+
+30. Until the beauteous woman gave important, friendly counsel, which she only knew: "Strike at the head of Hymir, the Jotun with food oppressed, that is harder than any cup."
+
+31. Rose then on his knee the stern lord of goats, clad in all his godlike power. Unhurt remained the old man's helm-block, but the round wine-bearer was in shivers broken.
+
+32. "Much good, I know, has departed from me, now that my cup I see hurled from my knees." Thus the old man spake: "I can never say again, beer thou art too hot.
+
+33. "Now 'tis to be tried if ye can carry the beer-vessel out of our dwelling." Ty twice assayed to move the vessel, yet at each time stood the kettle fast.
+
+34. Then Modi's father by the brim grasped it, and trod through the dwelling's floor. Sif's consort lifted the kettle on his head, while about his heels its rings jingled.
+
+35. They had far journeyed before Odin's son cast one look backward: he from the caverns saw, with Hymir from the east, a troop of many-headed monsters coming.
+
+36. From his shoulders he lifted the kettle down; Miollnir hurled forth towards the savage crew, and slew all the mountain-giants, who with Hymir had him pursued.
+
+37. Long they had not journeyed when of Hlorridi's goats one lay down half-dead before the car. It from the pole had sprung across the trace; but the false Loki was of this the cause.
+
+38. Now ye have heard,—for what fabulist can more fully tell—what indemnity he from the giant got: he paid for it with his children both.
+
+39. In his strength exulting he to the gods' council came, and had the kettle, which Hymir had possessed, out of which every god shall beer with Oegir drink at every harvest-tide.]==] },
+{ [==[
+The Lay of Thrym, or the Hammer Recovered]==], [==[
+1. Wroth was Vingthor, when he awoke, and his hammer missed; his beard he shook, his forehead struck, the son of earth felt all around him;
+
+2. And first of all these words he uttered: "Hear now, Loki! what I now say, which no one knows anywhere on earth, nor in heaven above; the As's hammer is stolen!"
+
+3. They went to the fair Freyia's dwelling, and he these words first of all said: "Wilt thou me, Freyia, thy feather-garment lend, that perchance my hammer I may find?"
+
+Freyia.
+
+4. "That I would give thee, although of gold it were, and trust it to thee, though it were of silver."
+
+5. Flew then Loki—the plumage rattled—until he came beyond the Æsir's dwellings, and came within the Jotun's land.
+
+6. On a mound sat Thrym, the Thursar's lord, for his greyhounds plaiting gold bands and his horses' manes smoothing.
+
+7. "How goes it with the Æsir? How goes it with the Alfar? Why art thou come alone to Jotunheim?"
+
+Loki.
+
+8. "Ill it goes with the Æsir, Ill it goes with the Alfar. Hast thou Hlorridi's hammer hidden?"
+
+Thrym.
+
+9. "I have Hlorridi's hammer hidden eight rasts beneath the earth; it shall no man get again, unless he bring me Freyia to wife."
+
+10. Flew then Loki—the plumage rattled—until he came beyond the Jotun's dwellings, and came within the Æsir's courts; there he met Thor, in the middle court, who these words first of all uttered.
+
+11. "Hast thou had success as well as labour? Tell me from the air the long tidings. Oft of him who sits are the tales defective, and he who lies down utters falsehood."
+
+Loki.
+
+12. "I have had labour and success: Thrym has thy hammer, the Thursar's lord. It shall no man get again, unless he bring him Freyia to wife."
+
+13. They went the fair Freyia to find; and he those words first of all said: "Bind thee, Freyia, in bridal raiment, we two must drive to Jotunheim."
+
+14. Wroth then was Freyia, and with anger chafed, all the Æsir's hall beneath her trembled: in shivers flew the famed Brisinga necklace. "Know me to be of women lewdest, if with thee I drive to Jotunheim."
+
+15. Straightway went the Æsir all to council, and the Asyniur all to hold converse; and deliberated the mighty gods, how they Hlorridi's hammer might get back.
+
+16. Then said Heimdall, of Æsir brightest—he well foresaw, like other Vanir—"Let us clothe Thor with bridal raiment, let him have the famed Brisinga necklace.
+
+17. "Let by his side keys jingle, and woman's weeds fall round his knees, but on his breast place precious stones, and a neat coif set on his head."
+
+18. Then said Thor, the mighty As: "Me the Æsir will call womanish, if I let myself be clad in bridal raiment."
+
+19. Then spake Loki, Laufey's son: "Do thou, Thor! refrain from suchlike words: forthwith the Jotuns will Asgard inhabit, unless thy hammer thou gettest back."
+
+20. Then they clad Thor in bridal raiment, and with the noble Brisinga necklace, let by his side keys jingle, and woman's weeds fall round his knees; and on his breast placed precious stones, and a neat coif set on his head.
+
+21. Then said Loki, Laufey's son: "I will with thee as a servant go: we two will drive to Jotunheim."
+
+22. Straightway were the goats homeward driven, hurried to the traces; they had fast to run. The rocks were shivered, the earth was in a blaze; Odin's son drove to Jotunheim.
+
+23. Then said Thrym, the Thursar's lord: "Rise up, Jotuns! and the benches deck, now they bring me Freyia to wife, Niord's daughter, from Noatun.
+
+24. "Hither to our court let bring gold-horned cows, all-black oxen, for the Jotuns' joy. Treasures I have many, necklaces many, Freyia alone seemed to me wanting."
+
+25. In the evening they early came, and for the Jotuns beer was brought forth. Thor alone an ox devoured, salmons eight, and all the sweetmeats women should have. Sif's consort drank three salds of mead.
+
+26. Then said Thrym, the Thursar's prince: "Where hast thou seen brides eat more voraciously? I never saw brides feed more amply, nor a maiden drink more mead."
+
+27. Sat the all-crafty serving-maid close by, who words fitting found against the Jotun's speech: "Freyia has nothing eaten for eight nights, so eager was she for Jotunheim."
+
+28. Under her veil he stooped desirous to salute her, but sprang back along the hall. "Why are so piercing Freyia's looks? Methinks that fire burns from her eyes."
+
+29. Sat the all-crafty serving-maid close by, who words fitting found against the Jotun's speech: "Freyia for eight nights has not slept, so eager was she for Jotunheim."
+
+30. In came the Jotun's luckless sister, for a bride-gift she dared to ask: "Give me from thy hands the ruddy rings, if thou wouldst gain my love, my love and favour all."
+
+31. Then said Thrym, the Thursar's lord: "Bring the hammer in, the bride to consecrate; lay Miollnir on the maiden's knee; unite us each with other by the hand of Vor."
+
+32. Laughed Hlorridi's soul in his breast, when the fierce-hearted his hammer recognized. He first slew Thrym, the Thursar's lord, and the Jotun's race all crushed;
+
+33. He slew the Jotun's aged sister, her who a bride-gift had demanded; she a blow got instead of skillings, a hammer's stroke for many rings. So got Odin's son his hammer back.]==] },
+{ [==[
+The Lay of the Dwarf Alvis]==], [==[
+Alvis.
+
+1. The benches they are decking, now shall the bride with me bend her way home. That beyond my strength I have hurried will to every one appear: at home naught shall disturb my quiet.
+
+Vingthor.
+
+2. What man is this? Why about the nose art thou so pale? Hast thou last night with corpses lain? To me thou seemst to bear resemblance to the Thursar. Thou art not born to carry off a bride.
+
+Alvis.
+
+3. Alvis I am named, beneath the earth I dwell, under the rock I own a place. The lord of chariots I am come to visit. A promise once confirmed let no one break.
+
+Vingthor.
+
+4. I will break it; for o'er the maid I have, as father, greatest power. I was from home when the promise was given thee. Among the gods I the sole giver am.
+
+Alvis.
+
+5. What man is this, who lays claim to power over that fair, bright maiden? For far-reaching shafts few will know thee. Who has decked thee with bracelets?
+
+Vingthor.
+
+6. Vingthor I am named, wide I have wandered; I am Sidgrani's son: with my dissent thou shalt not that young maiden have, nor that union obtain.
+
+Alvis.
+
+7. Thy consent I fain would have, and that union obtain. Rather would I possess than be without that snow-white maiden.
+
+Vingthor.
+
+8. The maiden's love shall not, wise guest! be unto thee denied, if thou of every world canst tell all I desire to know.
+
+Alvis.
+
+9. Vingthor! thou canst try, as thou art desirous the knowledge of the dwarf to prove. All the nine worlds I have travelled over, and every being known.
+
+Vingthor.
+
+10. Tell me, Alvis!—for all men's concerns I presume thee, dwarf, to know—how the earth is called, which lies before the sons of men, in every world.
+
+Alvis.
+
+11. Jord among men 'tis called, but with the Æsir fold; the Vanir call it vega, the Jotuns igroen, the Alfar groandi, the powers supreme aur.
+
+Vingthor.
+
+12. Tell me, Alvis, etc. how the heaven is called, which is
+perceptible in every world.
+
+Alvis.
+
+13. Himinn 'tis called by men; but hlyrnir with the gods; vindofni the Vanir call it, uppheimr the Jotuns, the Alfar fagraræfr, the dwarfs driupansal.
+
+Vingthor.
+
+14. Tell me, Alvis! etc., how the moon is called, which men see in every world.
+
+Alvis.
+
+15. Mani 'tis called by men, but mylinn with the gods, hverfanda hvel in Hel they call it, skyndi the Jotuns, but the dwarfs skin; the Alfar name it artali.
+
+Vingthor.
+
+16. Tell me, Alvis! etc., how the sun is called, which men's sons see in every world.
+
+Alvis.
+
+17. Sol among men 'tis called, but with the gods sunna, the dwarfs call it Dvalinn's leika, the Jotuns eyglo, the Alfar fagrahvel, the Æsir's sons alskir.
+
+Vingthor.
+
+18. Tell me, Alvis, etc., how the clouds are called, which with showers are mingled in every world.
+
+Alvis.
+
+19. Sky they are called by men, but skurvan by the gods; the Vanir call them vindflot, the Jotuns urvan, the Alfar vedrmegin; in Hel they are called hialm hulids.
+
+Vingthor.
+
+20. Tell me, Alvis! etc., how the wind is called, which widely passes over every world.
+
+Alvis.
+
+21. Windr 'tis called by men, but vavudr by the gods, the wide-ruling powers call it gneggiud, the Jotuns oepir, the Alfar dynfari, in Hel they call it hvidudr.
+
+Vingthor.
+
+22. Tell me, Alvis! etc., how the calm is called, which has to rest in every world.
+
+Alvis.
+
+23. Logn 'tis called by men, but lægi by the gods, the Vanir call it vindslot, the Jotuns ofhly, the Alfar dagsevi, the Dwarfs call it dags vera.
+
+Vingthor.
+
+24. Tell me, Alvis! etc., what the sea is called, which men row over in every world.
+
+Alvis.
+
+25. Sær 'tis called by men, but silægia with the gods; the vanir call it vagr, the Jotuns alheimr, the Alfar lagastafr, the Dwarfs call it diupan mar.
+
+Vingthor.
+
+26. Tell me, Alvis! etc., how the fire is called, which burns before men's sons in every world.
+
+Alvis.
+
+27. Eldr 'tis called by men, but by the Æsir funi; the Vanir call it vagr, the Jotuns frekr, but the Dwarfs forbrennir; in Hel they call it hrodudr.
+
+Vingthor.
+
+28. Tell me, Alvis! etc., how the forest is called, which grows for the sons of men in every world.
+
+Alvis.
+
+29. Vidr 'tis called by men, but vallarfax by the gods, Hel's inmates call it hlidthangr, the Jotuns eldi, the Alfar fagrlimi; the Vanir call it vondr.
+
+Vingthor.
+
+30. Tell me, Alvis! etc., how the night is called, that Norvi's daughter hight, in every world.
+
+Alvis.
+
+31. Nott it is called by men, but by the gods niol; the wide-ruling powers call it grima, the Jotuns olios, the Alfar svefngaman; the Dwarfs call it draumniorunn.
+
+Vingthor.
+
+32. Tell me, Alvis! etc., how the seed is called, which the sons of men sow in every world.
+
+Alvis.
+
+33. Bygg it is called by men, but by the gods barr, the Vanir call it vaxtr, the Jotuns æti, the Alfar lagastafr; in Hel 'tis hnipinn called.
+
+Vingthor.
+
+34. Tell me, Alvis! etc., how the beer is called, which the sons of men drink in every world.
+
+Alvis.
+
+35. Ol it is called by men, but by the Æsir biorr, the Vanir call it veig, hreina logr the Jotuns, but in Hel 'tis called miodr: Suttung's sons call it sumbl.
+
+Vingthor.
+
+36. In one breast I have never found more ancient lore. By great wiles thou hast, I tell thee, been deluded. Thou art above ground, dwarf! at dawn; already in the hall the sun is shining!]==] },
+{ [==[
+The Deluding of Gylfi]==], [==[
+GEFJON'S PLOUGHING.
+
+1. King Gylfi ruled over the land which is now called Svithiod (Sweden). It is related of him that he once gave a wayfaring woman, as a recompense for her having diverted him, as much land in his realm as she could plough with four oxen in a day and a night. This woman was, however, of the race of the Æsir, and was called Gefjon. She took four oxen from the north, out of Jotunheim (but they were the sons she had had with a giant), and set them before a plough. Now the plough made such deep furrows that it tore up the land, which the oxen drew westward out to sea until they came to a sound. There Gefjon fixed the land, and called it Sælund. And the place where the land had stood became water, and formed a lake which is now called "The Water" (Laugur), and the inlets of this lake correspond exactly with the headlands of Sealund. As Skald Bragi the Old saith:—
+
+"Gefjon drew from Gylfi,
+Rich in stored up treasure,
+The land she joined to Denmark.
+Four heads and eight eyes bearing,
+While hot sweat trickled down them,
+The oxen dragged the reft mass
+That formed this winsome island."]==] },
 }

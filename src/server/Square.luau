@@ -621,7 +621,7 @@ function Square.build(parent: Instance, base: Vector3)
 			Rooms.bulbs(edge, lamp * V(0, 12.8, 0), spot(a + side * 9, Plan.girth(ring.y + 20) - 1) * V(0, 19, 0), 4, 15)
 			planter(edge, spot(a + side * 7.4, 50) * CFrame.Angles(0, math.rad(90), 0), 5, random)
 		end
-		Build.sign(edge, spot(a, 58.6) * CFrame.new(0, 10.4, 0), V(7, 1.9, 0.3), ({ Hearth = "The hearth", Tea = "Tea room", Books = "Library", Dream = "Dream room", Lookout = "Lookout" })[h.name] or h.name, "over the bridge")
+		Build.sign(edge, spot(a, 58.6) * CFrame.new(0, 10.4, 0), V(7, 1.9, 0.3), ({ Hearth = "The hearth", Tea = "Tea room", Books = "Story room", Dream = "Dream room", Lookout = "Lookout" })[h.name] or h.name, "over the bridge")
 		for _, x in { -2.9, 2.9 } do
 			rod(edge, "Post", spot(a, 58.6) * V(x * 1.25, 0, 0), spot(a, 58.6) * V(x * 1.25, 11.6, 0), 0.42, WALNUT, wood)
 		end

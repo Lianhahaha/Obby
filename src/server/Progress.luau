@@ -12,6 +12,7 @@ local Progress = {}
 export type Record = {
 	lit: { [number]: boolean }, gifts: number, loaded: boolean, lastReturn: number,
 	acorns: number, owned: { [string]: boolean }, stamps: { [string]: boolean }, wear: string, streak: number, lastDay: number,
+	marks: { [string]: { number } }, -- by book: chapter, and the letter the page begins with
 }
 local records: { [Player]: Record } = {}
 
@@ -82,7 +83,7 @@ local function save(player: Player, record: Record)
 		open:UpdateAsync(tostring(player.UserId), function()
 			return {
 				lit = ids, gifts = record.gifts, acorns = record.acorns, owned = owned, stamps = stamps,
-				wear = record.wear, streak = record.streak, lastDay = record.lastDay,
+				wear = record.wear, streak = record.streak, lastDay = record.lastDay, marks = record.marks,
 			}
 		end)
 	end)
@@ -144,7 +145,7 @@ local function join(player: Player)
 	if records[player] then
 		return
 	end
-	local record: Record = { lit = {}, gifts = 0, loaded = false, lastReturn = 0, acorns = 0, owned = {}, stamps = {}, wear = "", streak = 0, lastDay = 0 }
+	local record: Record = { lit = {}, gifts = 0, loaded = false, lastReturn = 0, acorns = 0, owned = {}, stamps = {}, wear = "", streak = 0, lastDay = 0, marks = {} }
 	records[player] = record
 	publish(player, record)
 	local pocket = Market.Start
@@ -170,6 +171,11 @@ local function join(player: Player)
 			end
 			record.wear = if type(saved.wear) == "string" then saved.wear else ""
 			record.streak = if type(saved.streak) == "number" then saved.streak else 0
+			for id, mark in saved.marks or {} do
+				if type(mark) == "table" and type(mark[1]) == "number" and type(mark[2]) == "number" then
+					record.marks[id] = { mark[1], mark[2] }
+				end
+			end
 			record.lastDay = if type(saved.lastDay) == "number" then saved.lastDay else 0
 		end
 	end

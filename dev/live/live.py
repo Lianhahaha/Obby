@@ -73,6 +73,14 @@ end\n'''
         f"do local home = game:GetService('{h.split('.')[0]}'){'.' + h.split('.')[1] if '.' in h else ''} local old = home:FindFirstChild('{r}') if old then old:Destroy() end new['{r}'].Parent = home end\n" for h, r in roots.values()) + "new:Destroy() game:GetService('ChangeHistoryService'):ResetWaypoints() return 'synced'"))
 
 
+def library():
+    """The words of the old books, about a megabyte and a half. Only needed when dev/books.py has made them anew."""
+    run("local s = game:GetService('ServerStorage') local o = s:FindFirstChild('Library') if o then o:Destroy() end local n = Instance.new('Folder') n.Name = 'Library' n.Parent = s")
+    for f in sorted((ROOT / "src/library").rglob("*.luau")):
+        run(f"local h = game:GetService('ServerStorage').Library local b = h:FindFirstChild('{f.parent.name}') or Instance.new('Folder', h) b.Name = '{f.parent.name}' local m = Instance.new('ModuleScript') m.Name = '{f.stem}' m.Source = {quote(f.read_text())} m.Parent = b")
+    print(run("game:GetService('ChangeHistoryService'):ResetWaypoints() local n = 0 for _, m in game:GetService('ServerStorage').Library:GetDescendants() do if m:IsA('ModuleScript') then n += #m.Source end end return n .. ' letters'"))
+
+
 def play(on):
     """Through Studio's test service: the play tool of the MCP server stays stuck for good after one failed start."""
     if on:
@@ -92,6 +100,7 @@ def shot(out, eye, at, where="Edit"):
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
     if what == "sync": sync()
+    elif what == "library": library()
     elif what == "run": print(run(rest[0], *(rest[1:2] or ["Edit"]), int(rest[2]) if len(rest) > 2 else 60))
     elif what in ("play", "stop"): print(play(what == "play"))
     elif what == "shot": shot(*rest)

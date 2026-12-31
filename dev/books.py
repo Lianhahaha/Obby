@@ -19,6 +19,8 @@ def flow(t, verse=False):
     """Paragraphs on one line each. Verse keeps its lines."""
     t = re.sub(r"\[(?:Footnote[^\]]*|Illustration[^\]]*|\d+|[a-z])\]", "", t)
     t = t.replace("_", "").replace("--", "—")
+    t = re.sub(r"(?<=[A-Za-zé,;.:!?”’)])\d{1,3}(?!\d)", "", t) # numbers of footnotes, stuck to a word
+    t = t.replace("[", "").replace("]", "") # words the translators put in
     out = []
     for p in re.split(r"\n\s*\n", t):
         lines = [re.sub(r"\s+", " ", l).strip() for l in p.split("\n") if l.strip()]
@@ -130,7 +132,9 @@ def edda():
     def piece(name, start_after=0):
         for i, m in enumerate(heads):
             if m.group(1).strip(" .") == name and m.start() > start_after and i + 1 < len(heads) and heads[i + 1].start() - m.end() > 600:
-                return t[m.end() : heads[i + 1].start()]
+                body = t[m.end() : heads[i + 1].start()]
+                high = re.search(r"HIGH ONE'S\[\d+\] LAY", body) # another poem, not for children
+                return body[: body.rindex("\n", 0, high.start())] if high else body
         raise KeyError(name)
     out = []
     v = t.index("THE VALA'S PROPHECY")
@@ -142,8 +146,10 @@ def edda():
     for i, m in enumerate(heads):
         if m.start() >= prose and i + 1 < len(heads):
             text = t[m.end() : heads[i + 1].start()]
+            if m.group(1).startswith("GLOSSARY"): break
             if len(text) > 400 and "mythological" not in text: # that word is the editor speaking
-                out.append((nice(m.group(1)), text))
+                name = {"UNIVERSE": "Of Ragnarok, or the Twilight of the Gods, and the Conflagration of the Universe"}.get(m.group(1).strip(" ."), nice(m.group(1)).replace(".,", ","))
+                out.append((name, text))
     clean = []
     for a, b in out:
         cut = re.search(r"^\s*FOOTNOTES", b, re.M)

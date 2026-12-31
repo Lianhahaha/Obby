@@ -209,6 +209,9 @@
 			},
 			"Keepers": {
 				"$path": "assets/Keepers.rbxm"
+			},
+			"Library": {
+				"$path": "src/library"
 			}
 		},
 		"MaterialService": {

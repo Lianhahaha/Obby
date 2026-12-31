@@ -4,6 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local Build = require(script.Parent.Build)
 local Cabin = require(script.Parent.Cabin)
 local Forest = require(script.Parent.Forest)
+local Heart = require(script.Parent.Heart)
 local Rooms = require(script.Parent.Rooms)
 local Square = require(script.Parent.Square)
 local Plan = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").TreePlan)
@@ -22,12 +23,12 @@ end
 -- ── Wood and leaves ─────────────────────────────────────────────────────────
 local function timber(tree: Instance, base: Vector3, random: Random)
 	local R, H = Plan.Radius, Plan.Split
-	local function bark(parent: Instance, a: Vector3, b: Vector3, width: number, solid: boolean, name: string?): Part
+	local function bark(parent: Instance, a: Vector3, b: Vector3, width: number, solid: boolean, name: string?, flat: boolean?): Part
 		local shade = Color3.fromRGB(186, 172, 160):Lerp(Color3.fromRGB(140, 130, 128), random:NextNumber())
 		local limb = rod(parent, name or "Wood", a, b, width, shade, wood)
 		limb.MaterialVariant = "Bark"
 		limb.CanCollide = solid
-		if width > 1.3 then
+		if width > 1.3 and not flat then
 			local knot = ball(parent, name or "Wood", b, width * 0.95, shade, wood)
 			knot.MaterialVariant = "Bark"
 			knot.CanCollide, knot.CastShadow = solid, false
@@ -44,7 +45,12 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 			return base + V(math.cos(angle) * r, t * H, math.sin(angle) * r)
 		end
 		for i = 1, 10 do
-			bark(tree, twist((i - 1) / 10), twist(i / 10), R * (0.98 - 0.42 * i / 10), true)
+			-- The library stands where the seventh and eighth pieces would be (Heart.luau builds a wall round it).
+			if i <= 4 or i > 7 then
+				bark(tree, twist((i - 1) / 10), twist(i / 10), R * (0.98 - 0.42 * i / 10), true)
+			elseif i == 5 then
+				bark(tree, twist(0.4), twist((Plan.Heart.low - 6.4) / H), R * 0.77, true, nil, true)
+			end
 			-- Thinner stems run up between the trunks, so the outline is never smooth.
 			local a, b = (i - 1) / 10, i / 10
 			local turn = 0.42
@@ -52,6 +58,9 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 				local angle = start + turn + t * 2.6 + math.sin(t * 9 + s) * 0.08
 				local r = R * (1 - 0.62 * t ^ 0.6) + R * (0.98 - 0.42 * t) * 0.36
 				return base + V(math.cos(angle) * r, t * H, math.sin(angle) * r)
+			end
+			if i >= 5 and i <= 6 and math.abs((start + turn + (a + b) / 2 * 2.6 - Plan.Heart.angle + math.pi) % (math.pi * 2) - math.pi) < 0.42 then
+				continue -- not across the door
 			end
 			bark(tree, vine(a), vine(b), 3.3 - i * 0.14 + random:NextNumber(-0.2, 0.2), false)
 		end
@@ -83,6 +92,8 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 			last = here
 		end
 	end
+
+	Heart.build(tree, base, bark)
 
 	-- Limbs under the houses.
 	for _, h in Plan.Houses do

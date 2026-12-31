@@ -39,6 +39,13 @@ A bear makes coffee, a fox bakes and an owl sells lights. They turn to look at y
 
 Prices and rewards are in `src/shared/Market.luau`.
 
+## The Heartwood Library
+
+A door in the trunk, between the café and the wishing pool, opens to a round library on two floors. On eight stands lie
+whole books that are centuries old: the Eddas, the Odyssey, the Tao Te Ching, Aesop's Fables, Meditations, the Enchiridion,
+the Analects and The Art of War. Take one, carry it wherever you like under the crown, and read it page by page. It keeps
+your place. Carried out of the shade of the tree, a book flies home.
+
 ## The old gate
 
 A stone arch with runes cut into it stands at the end of a side path. Walk through the violet light to reach
@@ -51,7 +58,7 @@ the only obstacle course in the game, "The Way Out". The gate on its last deck b
 
 The land is built by code when the game starts, so the file looks empty in Studio until you press Play.
 
-To work inside one open Studio window, turn on its MCP server and start `python3 dev/live/bridge.py`. Then
+To work inside one open Studio window, turn on its MCP server and start `python3 dev/live/bridge.py`. Run `dev/live/live.py library` once for the books. Then
 `dev/live/live.py` puts the scripts on disk into the place, plays, stops and takes pictures (its first lines list the commands).
 
 ## Controls
@@ -78,6 +85,9 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/server/Square.luau` | Everything that stands on the market square |
 | `src/server/Keeping.luau`, `Four.luau` | Buying, acorns, wishes, stamps, and the game tables |
 | `src/client/Square.luau`, `Pocket.luau` | Keepers, bells, lanterns and lines that move; the shop and the stamp book on the screen |
+| `src/server/Heart.luau` | The library: its wall of living wood, shelves, stair, gallery and stands |
+| `src/server/Library.luau`, `src/client/Reader.luau` | Lending, bookmarks, the way back; the book on the screen |
+| `src/shared/Books.luau`, `src/library/` | The eight books and their words, made by `dev/books.py` |
 | `assets/Keepers.rbxm` | The bear, the fox and the owl |
 | `src/server/Cabin.luau`, `Rooms.luau` | Log cabins, and what stands inside them |
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
@@ -96,6 +106,8 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 
 - `lune run tests/courses.luau` checks that every jump on the course can be made and that the land is clear.
 - `lune run tests/market.luau` checks the game rules, the wishes, the lines down and the places where acorns lie.
+- `lune run tests/books.luau` checks that every book is whole and that its pages lose no word.
+- `dev/bot/Library.luau` climbs the library, borrows and reads every book, and carries one too far.
 - `dev/bot/Market.luau` uses every stall, line, bell and table on the square in the running game.
 - `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops in the open Studio window, then removes the robot again.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
@@ -105,4 +117,6 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 Trees, bushes, flowers, rocks and bark: the free [Forest Pack](https://create.roblox.com/store/asset/6432306802) by Roblox, packed in `assets/Nature.rbxm`.
 The reindeer, the sleigh body and the three keepers were made with Roblox's own mesh generator in Studio (`dev/live/pack_sleigh.py`, `pack_keepers.py`).
 The branches grow by the space colonization method of Runions, Lane and Prusinkiewicz (2007).
+The old books are public domain translations taken from [Project Gutenberg](https://www.gutenberg.org), without its headers. One lay with
+adult verses (Hávamál) and the notes of modern editors are left out.
 The sky is a free skybox from the Roblox Creator Store (images 2673270998 to 2673271813).

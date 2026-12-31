@@ -16,6 +16,8 @@ TreePlan.Split = 0.42 * 305 -- where the trunks part
 TreePlan.Ring = { y = 60, inner = 22.5, outer = 60, bands = { 22.5, 31.5, 40.5, 50, 60 } }
 TreePlan.Stair = { r = 36, wide = 7, hole = math.rad(27) } -- the winding flight comes up through the second band
 TreePlan.Deck = { side = 17, front = -14, back = 17 } -- of a house: x from -side to side, the front looks at the trunk
+-- The library in the heart of the trunk, with its door on the side of the reading room. low and high are its floor and ceiling.
+TreePlan.Heart = { angle = math.rad(47.7), low = 60, high = 86, gallery = 73, r = 15.6, upper = 13.8, open = 9.6 }
 TreePlan.Walk = -8.6 -- how far out on the porch the bridges between houses begin
 
 local TAU = math.pi * 2

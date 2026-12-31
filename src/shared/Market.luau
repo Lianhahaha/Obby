@@ -58,7 +58,7 @@ Market.Places = {
 	{ id = "square", name = "The square", x = Land.Tree.x + 44, z = Land.Tree.z, y = TreePlan.Ring.y, reach = 24 },
 } :: { Place }
 do
-	local names: { [string]: string } = { Hearth = "The hearth room", Tea = "The tea room", Books = "The library", Dream = "The dream room", Lookout = "The lookout" }
+	local names: { [string]: string } = { Hearth = "The hearth room", Tea = "The tea room", Books = "The story room", Dream = "The dream room", Lookout = "The lookout" }
 	for _, h in TreePlan.Houses do
 		local p = TreePlan.beside(h, 0, 0, 5)
 		table.insert(Market.Places, { id = h.name, name = names[h.name], x = Land.Tree.x + p[1], z = Land.Tree.z + p[3], y = h.y, reach = 11 })
