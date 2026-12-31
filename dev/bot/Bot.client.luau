@@ -11,6 +11,7 @@ local humanoid = character:WaitForChild("Humanoid")
 local root = character:WaitForChild("HumanoidRootPart")
 local Courses = require(ReplicatedStorage.Shared.Courses)
 local Land = require(ReplicatedStorage.Shared.Land)
+local Config = require(ReplicatedStorage.Shared.Config)
 require(player.PlayerScripts:WaitForChild("PlayerModule")):GetControls():Disable()
 task.wait(3)
 
@@ -321,7 +322,7 @@ for _, c in tags:GetTagged("Updraft") do if not column or c:GetAttribute("Top") 
 character:PivotTo(CFrame.new(column.Position.X, Land.height(column.Position.X, column.Position.Z) + 5, column.Position.Z))
 shot = nil
 local high = -math.huge
-local stop = os.clock() + 7
+local stop = os.clock() + (column:GetAttribute("Top") - root.Position.Y) / Config.LiftSpeed + 2
 while os.clock() < stop do high = math.max(high, root.Position.Y) RunService.Heartbeat:Wait() end
 check(high > column:GetAttribute("Top") - 8, string.format("the draught lifts to %.0f of %.0f", high, column:GetAttribute("Top")))
 

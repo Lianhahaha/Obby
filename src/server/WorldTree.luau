@@ -47,7 +47,12 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 		for i = 1, 10 do
 			-- The library stands where the seventh and eighth pieces would be (Heart.luau builds a wall round it).
 			if i <= 4 or i > 7 then
-				bark(tree, twist((i - 1) / 10), twist(i / 10), R * (0.98 - 0.42 * i / 10), true)
+				bark(tree, twist((i - 1) / 10), twist(i / 10), R * (0.98 - 0.42 * i / 10), true, nil, i == 4)
+				if i == 4 then
+					-- A smaller joint here: a full one would come up through the floor of the library.
+					local knot = ball(tree, "Wood", twist(0.4), R * 0.715, Color3.fromRGB(160, 148, 142), wood)
+					knot.MaterialVariant, knot.CastShadow = "Bark", false
+				end
 			elseif i == 5 then
 				bark(tree, twist(0.4), twist((Plan.Heart.low - 6.4) / H), R * 0.77, true, nil, true)
 			end

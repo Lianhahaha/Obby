@@ -52,7 +52,7 @@ local function step(delta: number)
 		if away.Magnitude < Config.LiftRadius and root.Position.Y > bottom and root.Position.Y < top + 6 then
 			-- Fast at the bottom, easing to a hover at the top.
 			local want = math.clamp((top - root.Position.Y) * 3, -6, Config.LiftSpeed)
-			local y = velocity.Y + (want - velocity.Y) * math.min(1, delta * 9)
+			local y = velocity.Y + (want - velocity.Y) * math.min(1, delta * 9) + workspace.Gravity * delta -- (gravity is held off, or it would eat half the lift)
 			root.AssemblyLinearVelocity = Vector3.new(velocity.X, y, velocity.Z)
 			if humanoid:GetState() ~= Enum.HumanoidStateType.Freefall then
 				humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
