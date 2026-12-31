@@ -18,6 +18,14 @@ sits down, flies round the tree and stops at three of these places, in a new ord
 If you lose a stop you are put back in the sleigh and ride on. Each stop you survive is one gift, and each
 gift lights another lamp in the tree for everyone. The design is in [PLAN.md](PLAN.md).
 
+You board from a wooden platform under the string lights. Beside it stand Santa's workshop, which you can walk into, with its
+shelves of toys and a stove, a fire with log seats by the pool, and two nutcrackers that guard the arch.
+
+## The old forest
+
+Two leaning stems make the gate. The path goes on under a giant that fell long ago, past mushrooms, ferns and foxgloves, to a
+glade with a fire, a teller's chair, bulbs on posts and a ring of stones with runes that glow.
+
 ## The tree village
 
 Stairs wind up between the roots of the great tree to the market square, a round deck 164 studs across with cherry trees in tubs, swings under wisteria,
@@ -73,6 +81,10 @@ Solid wood shuts the library in, so from inside the land is not drawn, and from 
 stands on take turns to swing, and trees move less when a device is late.
 `src/server/Near.luau` asks for the ground at the other end before anybody is carried there.
 
+In a crowd, `src/client/Crowd.luau` lists everybody once per frame for all that needs to know where people are. Only the
+nearest eight bodies bend the grass, and people far away lose their shadows, trails and small accessories. Players walk through
+each other (`src/server/People.luau`), so nobody is ever stuck in a doorway or on a bridge.
+
 To try a level out while playing, set the attribute `EaseWish` on Workspace to 1, 2 or 3.
 
 ## Open it
@@ -119,6 +131,9 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/client/Ease.luau`, `src/server/Near.luau` | What a phone draws, and what is sent to it |
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
+| `src/server/Workshop.luau` | The boarding platform, Santa's workshop, the nutcrackers and the fire |
+| `src/server/Woodland.luau` | The forest gate, the fallen giant, the wayside and the glade |
+| `src/client/Crowd.luau`, `src/server/People.luau` | Many players in one place |
 | `src/server/SleighModel.luau` | Harness, sleigh, sledges |
 | `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
 | `src/server/Stops/` | One file for each mini game |
@@ -140,6 +155,8 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops in the open Studio window, then removes the robot again.
 - `dev/bot/Garden.luau` walks the path up the hill, the bridges over the brook and the way behind the falls.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
+- `dev/bot/Woods.luau` walks the forest path, the glade, the clearing and the workshop.
+- `dev/bot/Crowd.luau` puts 30 moving avatars in one place to measure how smooth a full server is. It checks nothing by itself.
 
 ## Outside code
 

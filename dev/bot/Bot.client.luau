@@ -263,6 +263,12 @@ do
 	print(string.format("[LastLight] memory %.0f MB (of %.0f in all): %s", sum, stats:GetTotalMemoryUsageMb(), table.concat(words, ", ")))
 end
 local tags = game:GetService("CollectionService")
+do -- only what is near is on this side, so go and look
+	local body = game:GetService("Players").LocalPlayer.Character
+	if body then body:PivotTo(CFrame.new(-60, Land.height(-60, -34) + 6, -34)) end
+	for _ = 1, 40 do if #tags:GetTagged("Swing") == 2 then break end task.wait(0.2) end
+	task.wait(1)
+end
 local steady = #tags:GetTagged("Swing") == 2
 for _, s in tags:GetTagged("Swing") do
 	local up = s.Position.Y - Land.height(s.Position.X, s.Position.Z)
