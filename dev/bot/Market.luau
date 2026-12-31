@@ -95,4 +95,5 @@ local g = CS:GetTagged("Four")[1]
 put(g.Player1.Position + Vector3.new(0, 3, 0)) g.Player1:Sit(human) task.wait(0.8)
 check(human.SeatPart == g.Player1 and g.Words.TextLabel.Text:find("red") ~= nil, "sitting down starts a game: " .. g.Words.TextLabel.Text)
 check(has("Stamps") >= 1, "the square is stamped: " .. tostring(has("Stamps")))
+human.Sit = false task.wait(0.5) -- or the next bot is still tied to the chair
 workspace:SetAttribute("Market", string.format("%d ok, %d failed\n%s", good, bad, table.concat(out, "\n")))

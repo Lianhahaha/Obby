@@ -20,9 +20,16 @@ gift lights another lamp in the tree for everyone. The design is in [PLAN.md](PL
 
 ## The tree village
 
-Stairs wind up between the roots of the great tree to the market square, a round deck 120 studs across. Five log houses
+Stairs wind up between the roots of the great tree to the market square, a round deck 164 studs across with cherry trees in tubs, swings under wisteria,
+hammocks, a flower cart and a telescope. Five log houses
 hang in the branches round it: a hearth, a tea room, a library, a dream room and a lookout. Rope bridges join them to the
 square and to each other. They dip under your feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
+
+## The garden, the hill and the falls
+
+More than 3,000 flowers of fourteen kinds grow in drifts under the tree, with rose arches over the paths and cherry trees in
+bloom. Behind them stands the one big hill of this land. A path with rope and lamps climbs it to a bench over the valley. Water falls
+from the top into a pool and runs away as a brook with steps and two arched bridges. Go through the falling water and see what is behind it.
 
 ## The market square
 
@@ -81,6 +88,7 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `assets/Sleigh.rbxm` | The reindeer and the body of Santa's sleigh |
 | `src/server/World.luau`, `Forest.luau` | The field and the one forest of about 1,400 trees |
 | `src/shared/TreePlan.luau`, `src/server/WorldTree.luau` | The great tree: where its limbs grow, the stairs, bridges and houses |
+| `src/server/Garden.luau` | Flowers, falls, brook, bridges, the path up the hill and the hollow |
 | `src/shared/Market.luau`, `src/shared/FourRules.luau` | Goods, prices, stamps, where acorns lie, and the rules of four in a row |
 | `src/server/Square.luau` | Everything that stands on the market square |
 | `src/server/Keeping.luau`, `Four.luau` | Buying, acorns, wishes, stamps, and the game tables |
@@ -110,12 +118,14 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `dev/bot/Library.luau` climbs the library, borrows and reads every book, and carries one too far.
 - `dev/bot/Market.luau` uses every stall, line, bell and table on the square in the running game.
 - `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops in the open Studio window, then removes the robot again.
+- `dev/bot/Garden.luau` walks the path up the hill, the bridges over the brook and the way behind the falls.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
 
 ## Outside code
 
 Trees, bushes, flowers, rocks and bark: the free [Forest Pack](https://create.roblox.com/store/asset/6432306802) by Roblox, packed in `assets/Nature.rbxm`.
-The reindeer, the sleigh body and the three keepers were made with Roblox's own mesh generator in Studio (`dev/live/pack_sleigh.py`, `pack_keepers.py`).
+The cherry in bloom is a free [Creator Store model](https://create.roblox.com/store/asset/11481663483) (`dev/live/pack_cherries.py`).
+Ten garden flowers, the reindeer, the sleigh body and the three keepers were made with Roblox's own mesh generator in Studio (`dev/live/pack_flowers.py`, `pack_sleigh.py`, `pack_keepers.py`).
 The branches grow by the space colonization method of Runions, Lane and Prusinkiewicz (2007).
 The old books are public domain translations taken from [Project Gutenberg](https://www.gutenberg.org), without its headers. One lay with
 adult verses (Hávamál) and the notes of modern editors are left out.

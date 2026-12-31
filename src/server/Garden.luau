@@ -7,6 +7,7 @@ local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 local TreePlan = require(ReplicatedStorage:WaitForChild("Shared").TreePlan)
 local Build = require(script.Parent.Build)
 local Forest = require(script.Parent.Forest)
+local Rooms = require(script.Parent.Rooms)
 local part, rod, ball, egg, ground, group = Build.part, Build.rod, Build.ball, Build.egg, Build.ground, Build.group
 
 local Garden = {}
@@ -31,7 +32,7 @@ local STREAM = "rbxassetid://1190623231"
 local SPRAY = "rbxassetid://534953301"
 
 -- One strand: over the edge at "from", down to "to". Many of them side by side make the falls.
-local function strand(holder: BasePart, from: Vector3, to: Vector3, out: Vector3, wide: number, thin: number, speed: number, bow: number)
+local function strand(holder: BasePart, from: Vector3, to: Vector3, out: Vector3, wide: number, thin: number, speed: number, bow: number, flat: boolean?)
 	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 	a.Parent, b.Parent = holder, holder
 	a.WorldCFrame = CFrame.lookAlong(from, out) * CFrame.Angles(0, math.rad(90), 0) -- X points outward
@@ -40,7 +41,7 @@ local function strand(holder: BasePart, from: Vector3, to: Vector3, out: Vector3
 	beam.Attachment0, beam.Attachment1 = a, b
 	beam.CurveSize0, beam.CurveSize1 = bow, (from.Y - to.Y) * 0.45
 	beam.Width0, beam.Width1 = wide, wide * 1.35
-	beam.Segments, beam.FaceCamera = 18, true
+	beam.Segments, beam.FaceCamera = 18, not flat
 	beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = STREAM, Enum.TextureMode.Static, 17, speed
 	beam.Color = ColorSequence.new(C(150, 176, 190), C(196, 210, 218))
 	beam.LightInfluence, beam.LightEmission, beam.Brightness = 1, 0, 0.8
@@ -80,23 +81,85 @@ local function sound(parent: Instance, id: number, volume: number, near: number,
 	s.Parent = parent
 end
 
+-- White water that lies on the pool, spreads and is gone.
+local function foam(parent: Instance, at: Vector3, size: Vector3, rate: number, big: number)
+	local source = small(part(parent, "Foam", size, CFrame.new(at) * CFrame.lookAlong(Vector3.zero, OUT), C(255, 255, 255), Enum.Material.SmoothPlastic))
+	source.Transparency = 1
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Orientation = SPRAY, Enum.ParticleOrientation.VelocityPerpendicular
+	e.Rate, e.Lifetime, e.Speed = rate, NumberRange.new(2.4, 4), NumberRange.new(0.03, 0.05)
+	e.Acceleration = OUT * 0.01 -- just enough to lie level and still drift
+	e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-10, 10)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, big * 0.4), NumberSequenceKeypoint.new(1, big) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.45), NumberSequenceKeypoint.new(1, 1) })
+	e.Color, e.LightInfluence, e.EmissionDirection = ColorSequence.new(C(236, 232, 236)), 1, Enum.NormalId.Top
+	e.Parent = source
+end
+
+local LEDGE = { u = F.cliff + 8, y = 35 } -- the water breaks here on its way down
 local function falls(parent: Instance, random: Random)
 	local m = group(parent, "Falls")
 	local top, low = Land.Spring.level + 0.4, Land.Pool.level
 	local holder = small(part(m, "Edge", V(1, 1, 1), CFrame.new(by(F.cliff, 0, top)), C(255, 255, 255), slate))
 	holder.Transparency = 1
-	for i = 0, 10 do -- a thick curtain at the back
-		local v = -4.6 + i * 0.92
-		strand(holder, by(F.cliff - 1, v, top + random:NextNumber(-0.2, 0.2)), by(F.cliff + 10.5 + random:NextNumber(-0.6, 0.6), v * 1.35, low - 0.6), OUT, 2.5, 0.3, random:NextNumber(1.5, 1.9), 11)
+	-- Over the edge and onto the ledge: narrow and close.
+	for i = 0, 7 do
+		local v = -3.9 + i * 1.11 + random:NextNumber(-0.2, 0.2)
+		strand(holder, by(F.cliff - 1, v, top + random:NextNumber(-0.2, 0.2)), by(LEDGE.u + random:NextNumber(-0.8, 0.8), v * 1.3, LEDGE.y + random:NextNumber(-1, 0.8)), OUT, random:NextNumber(1.5, 2.8), random:NextNumber(0.2, 0.5), random:NextNumber(1.4, 1.9), 7)
 	end
-	for i = 0, 6 do -- looser threads in front, a little faster
-		local v = -5 + i * 1.7
-		strand(holder, by(F.cliff, v, top + 0.3), by(F.cliff + 12.5 + random:NextNumber(-0.8, 0.8), v * 1.55, low - 0.6), OUT, random:NextNumber(1, 1.9), 0.5, random:NextNumber(2, 2.6), 13)
+	-- From the ledge into the pool: wider, thinner, and no strand like the next.
+	for i = 0, 12 do
+		local v = -6.2 + i * 1.03 + random:NextNumber(-0.35, 0.35)
+		local far = random:NextNumber(-1, 1.6)
+		strand(holder, by(LEDGE.u + 0.6 + far * 0.5, v, LEDGE.y + random:NextNumber(-1.8, 1)), by(F.cliff + 11.6 + far, v * 1.24, low - 0.6), OUT, random:NextNumber(0.9, 2.7), random:NextNumber(0.25, 0.66), random:NextNumber(1.5, 2.4), random:NextNumber(2, 5))
 	end
-	local foam = mist(by(F.cliff + 11.5, 0, low + 0.4), V(15, 0.4, 5), 26, 13, 7, m)
-	sound(foam, 9118187543, 0.9, 16, 190)
-	mist(by(F.cliff + 6, 0, low + 26), V(9, 18, 1), 5, 9, 1.5, m)
+	-- Thin streams that find their own way down the rock.
+	for _, w in { { 10.6, 50, 0.9 }, { 12.4, 43, 0.7 }, { -11.2, 47, 1.1 }, { -13.6, 38, 0.6 } } do
+		strand(holder, by(F.cliff + 6.6, w[1], w[2]), by(F.cliff + 11.4, w[1] * 1.03, low - 0.4), OUT, w[3], 0.4, random:NextNumber(1.6, 2.2), 2)
+		mist(by(F.cliff + 11.6, w[1] * 1.03, low + 0.3), V(1.6, 0.2, 1.6), 3, 2.4, 2, m)
+	end
+	for i, v in { -5.4, -2, 1.8, 5.2 } do
+		Forest.rock(m, if i % 2 == 0 then "BoulderMoss" else "BoulderWide", by(LEDGE.u - 2.8, v, LEDGE.y - 4.6), 5 + i % 2, random)
+	end
+	mist(by(LEDGE.u + 1, 0, LEDGE.y + 0.5), V(11, 0.4, 2), 9, 5, 4, m)
+	local spray = mist(by(F.cliff + 12, 0, low + 0.4), V(17, 0.4, 5), 24, 12, 7, m)
+	sound(spray, 9118187543, 0.9, 16, 190)
+	foam(m, by(F.cliff + 14.5, 0, low + 0.12), V(20, 0.1, 8), 16, 6)
+	foam(m, by(F.cliff + 22, 0, low + 0.12), V(20, 0.1, 9), 5, 4)
 	return m
+end
+
+-- Ferns on every ledge of the cliff, and long blossoms where it hangs over. Called when the rocks stand.
+local function cliff(parent: Instance, random: Random)
+	local m = group(parent, "Cliff green")
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain, parent:FindFirstChild("Stones") :: Instance, parent:FindFirstChild("Falls") :: Instance }
+	local count = 0
+	for i = 1, 260 do
+		local v, y = random:NextNumber(-40, 40), random:NextNumber(13, 60)
+		if math.abs(v) < 8.4 or count >= 95 then
+			continue
+		end
+		local from = by(70, v, y)
+		local hit = workspace:Raycast(from, -OUT * 90, params)
+		if not hit or hit.Position.Y < Land.Pool.level + 3 or (hit.Position - from).Magnitude < 20 then
+			continue
+		end
+		count += 1
+		local at, n = hit.Position - hit.Normal * 0.3, hit.Normal
+		if n.Y > 0.3 then
+			Forest.put(m, ({ "Fern", "FernTall", "Laurel" })[i % 3 + 1], CFrame.new(at - V(0, 0.4, 0)) * CFrame.Angles(0, i, 0), random:NextNumber(2.6, 5))
+		elseif i % 3 == 0 then
+			Forest.wisteria(m, at + n * 0.7, random:NextNumber(3, 6), random)
+		else
+			-- Rooted in a crack: it leans out of the wall.
+			local side = V(-n.Z, 0, n.X)
+			local up = (Vector3.yAxis + n * 1.1).Unit
+			Forest.put(m, if i % 2 == 0 then "Fern" else "Laurel", CFrame.fromMatrix(at, side.Unit, up), random:NextNumber(2.4, 4.4))
+		end
+	end
+	m:SetAttribute("Count", count)
 end
 
 -- ── Stones ──────────────────────────────────────────────────────────────────
@@ -112,6 +175,9 @@ local function stones(parent: Instance, random: Random)
 			local v = side * random:NextNumber(14, 34)
 			local y = 9 + (i % 7) / 7 * 44
 			local u = F.cliff + 6.4 - (y - 9) / 50 * 5 + math.noise(v / 8, 3, 7) * 5
+			if y < 27 and math.abs(v) < 27 then
+				v = side * random:NextNumber(28, 36) -- the way behind the water stays open
+			end
 			put(by(u, v, y - 3), random:NextNumber(8, 14))
 		end
 		put(by(F.cliff + 1, side * 7.6, Land.Spring.level - 2.5), 5.5) -- the lips
@@ -154,9 +220,10 @@ local function stones(parent: Instance, random: Random)
 			for s = -3, 3 do
 				local p = V(a.x, 0, a.z) + side * s * 1.75
 				Forest.rock(m, if s % 2 == 0 then "StoneFlat" else "Stone", p - out * 0.8 + V(0, high - 1.7, 0), 2.2, random)
-				strand(holder, p - out * 0.6 + V(0, high + 0.35, 0), p + out * 2.6 + V(0, a.level - 0.3, 0), out, 2.4, 0.25, 0.9, 2)
+				strand(holder, p - out * 0.6 + V(0, high + 0.35, 0), p + out * (2.2 + (s % 3) * 0.5) + V(0, a.level - 0.3, 0), out, if s % 2 == 0 then 2.3 else 1.5, if s % 2 == 0 then 0.5 else 0.35, 0.8 + (s % 3) * 0.2, 1.4, true)
 			end
 			mist(V(a.x, a.level + 0.3, a.z) + out * 2.8, V(9, 0.3, 2), 8, 3.4, 3, m)
+			foam(m, V(a.x, a.level + 0.1, a.z) + out * 3.6, V(9, 0.1, 4), 7, 3)
 		end
 	end
 end
@@ -192,12 +259,7 @@ local function bridge(parent: Instance, cf: CFrame, long: number, rise: number)
 	end
 	for _, t in { 0, 1 } do
 		for _, x in { -3.1, 3.1 } do
-			local p = on(t, x, 3.5)
-			small(egg(m, "Glow", V(0.7, 0.9, 0.7), CFrame.new(p), Build.Flame, Enum.Material.Neon))
-			if x > 0 then
-				local light = small(ball(m, "Glow", p, 0.3, Build.Flame, Enum.Material.Neon))
-				Build.glow(light, 18, 0.5, Build.Warm)
-			end
+			Build.lamp(m, CFrame.new(on(t, x, 2.9)) * cf.Rotation, 0.5, Build.Warm, if x > 0 then 20 else 10)
 		end
 	end
 end
@@ -271,6 +333,108 @@ local function arch(parent: Instance, cf: CFrame, random: Random)
 	end
 end
 
+-- A round pavilion under an open dome that roses climb. One side is the door; seven have a seat.
+Garden.Rotunda = { x = -180, z = 112 }
+local CREAM = C(214, 200, 184)
+local function rotunda(parent: Instance, random: Random)
+	local m = group(parent, "Rotunda")
+	local at = ground(Garden.Rotunda.x, Garden.Rotunda.z)
+	local high = at.Y
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		high = math.max(high, ground(at.X + math.cos(a) * 9, at.Z + math.sin(a) * 9).Y)
+	end
+	local cf = CFrame.lookAt(V(at.X, high + 0.5, at.Z), V(-190, high + 0.5, 138))
+	rod(m, "Floor", cf * V(0, -3, 0), cf.Position, 21, C(140, 130, 122), slate)
+	rod(m, "Floor", cf.Position, cf * V(0, 0.12, 0), 18.4, C(176, 164, 150), slate)
+	rod(m, "Floor", cf * V(0, 0.12, 0), cf * V(0, 0.18, 0), 9, C(120, 96, 90), slate)
+	rod(m, "Floor", cf * V(0, 0.18, 0), cf * V(0, 0.22, 0), 7.6, C(186, 174, 160), slate)
+	rod(m, "Stair", cf * V(0, -3.4, -9.6), cf * V(0, -0.5, -9.6), 6.5, C(140, 130, 122), slate)
+	local function round(k: number, r: number, y: number): Vector3 -- k = 0.5 is the middle of the door
+		local a = (k - 0.5) / 8 * math.pi * 2
+		return cf * V(math.sin(a) * r, y, -math.cos(a) * r)
+	end
+	for k = 0, 7 do
+		local foot = round(k, 8.6, 0)
+		rod(m, "Column", foot, round(k, 8.6, 0.7), 1.3, CREAM, slate)
+		rod(m, "Column", foot, round(k, 8.6, 9.4), 0.74, CREAM, Enum.Material.Plaster)
+		rod(m, "Column", round(k, 8.6, 8.9), round(k, 8.6, 9.6), 1.15, CREAM, slate)
+		small(rod(m, "Beam", round(k, 8.6, 9.8), round(k + 1, 8.6, 9.8), 0.7, CREAM, Enum.Material.Plaster))
+		small(rod(m, "Beam", round(k, 8.6, 10.5), round(k + 1, 8.6, 10.5), 0.35, CREAM, Enum.Material.Plaster))
+		-- The ribs of the dome, and three hoops that hold them.
+		for i = 0, 5 do
+			local a, b = i / 6 * math.pi / 2, (i + 1) / 6 * math.pi / 2
+			small(rod(m, "Rib", round(k, 8.6 * math.cos(a), 10.4 + math.sin(a) * 6.4), round(k, 8.6 * math.cos(b), 10.4 + math.sin(b) * 6.4), 0.3, CREAM, Enum.Material.Metal))
+			if i > 0 and i % 2 == 1 or i == 4 then
+				small(rod(m, "Hoop", round(k, 8.6 * math.cos(a), 10.4 + math.sin(a) * 6.4), round(k + 1, 8.6 * math.cos(a), 10.4 + math.sin(a) * 6.4), 0.2, CREAM, Enum.Material.Metal))
+			end
+		end
+		-- Roses go up the columns and over the shoulder of the dome.
+		for i = 0, 2 do
+			Forest.put(m, "Rose", CFrame.new(round(k, 9.3, -0.4 + i * 1.5)) * CFrame.Angles(0, k * 2 + i, 0), 2.5 - i * 0.4)
+		end
+		if k % 2 == 0 then
+			Forest.put(m, "Laurel", CFrame.new(round(k, 8.5, 10.2)) * CFrame.Angles(0.3, k, 0), 2.6)
+			Forest.put(m, "Rose", CFrame.new(round(k, 7.8, 12.2)) * CFrame.Angles(0, k, 0), 2.2)
+		end
+		Forest.wisteria(m, round(k + 0.3, 8.5, 9.7), random:NextNumber(1.8, 2.8), random)
+		Forest.wisteria(m, round(k + 0.7, 8.5, 9.7), random:NextNumber(1.4, 2.4), random)
+		if k > 0 then
+			local mid = round(k + 0.5, 7.2, 1.7)
+			local face = CFrame.lookAt(mid, V(cf.X, mid.Y, cf.Z))
+			part(m, "Bench", V(5.4, 0.3, 1.7), face, OAK, wood)
+			small(part(m, "Back", V(5.2, 1.5, 0.2), face * CFrame.new(0, 1.5, 0.95) * CFrame.Angles(-0.12, 0, 0), OAK, wood))
+			for _, x in { -2.2, 2.2 } do
+				small(part(m, "Leg", V(0.35, 1.5, 1.4), face * CFrame.new(x, -0.85, 0), CREAM, slate))
+				Build.seat(m, "Sit", face * CFrame.new(x * 0.6, 0.22, 0), V(1.9, 0.2, 1.4))
+			end
+		end
+	end
+	small(egg(m, "Top", V(1.3, 1.6, 1.3), cf * CFrame.new(0, 17.2, 0), C(196, 160, 96), Enum.Material.Metal))
+	Rooms.hanging(m, cf * V(0, 16.6, 0), 6.4, 30, 0.6)
+	-- A bowl of flowers in the middle.
+	rod(m, "Bowl", cf * V(0, 0.2, 0), cf * V(0, 1.5, 0), 1.1, CREAM, slate)
+	small(egg(m, "Bowl", V(3.6, 1.5, 3.6), cf * CFrame.new(0, 1.8, 0), CREAM, slate))
+	for i = 0, 3 do
+		Forest.put(m, ({ "Lily", "Hydrangea", "Rose", "Tulip" })[i + 1], cf * CFrame.new(math.cos(i * 1.6) * 0.8, 1.9, math.sin(i * 1.6) * 0.8) * CFrame.Angles(0, i, 0), 1.7)
+	end
+end
+
+-- Low stones and a line of small flowers on both sides of the paths through the garden.
+local function borders(parent: Instance, random: Random)
+	local m = group(parent, "Borders")
+	local NAMES = { "Lavender", "Daisy", "Tulip", "Lavender", "Poppy", "Daisy" }
+	local run = 0
+	for n, path in Land.Paths do
+		for i = 1, #path - 1 do
+			local a, b = V(path[i][1], 0, path[i][2]), V(path[i + 1][1], 0, path[i + 1][2])
+			local along = b - a
+			local side = V(-along.Z, 0, along.X).Unit
+			for d = 0, along.Magnitude, 2.5 do
+				run += 1
+				for _, s in { -1, 1 } do
+					local p = a + along.Unit * d + side * s * (5.2 + math.noise(d / 9, n, s) * 0.8)
+					local tx, tz = p.X - Land.Tree.x, p.Z - Land.Tree.z
+					local far = math.sqrt(tx * tx + tz * tz)
+					local _, bank = Land.water(p.X, p.Z)
+					-- Not across another path, not in the way to the stairs, only in the garden.
+					if far < 60 or far > Land.Garden.far + 6 or Land.pathDistance(p.X, p.Z) < 4.3 or Land.trail(p.X, p.Z) < 4.5 or bank < 2.5 or not Garden.free(p.X, p.Z) then
+						continue
+					end
+					if random:NextNumber() < 0.8 then
+						Forest.rock(m, "Stone", ground(p.X, p.Z) - V(0, 0.35, 0), random:NextNumber(0.9, 1.5), random)
+					end
+					if run % 2 == 0 then
+						local q = p + side * s * 1.5
+						Forest.put(m, NAMES[(run // 14 + n) % #NAMES + 1], CFrame.new(ground(q.X, q.Z) - V(0, 0.15, 0)) * CFrame.Angles(0, run, 0), random:NextNumber(1.5, 2.1))
+					end
+				end
+			end
+		end
+	end
+	m:SetAttribute("Count", #m:GetChildren())
+end
+
 -- ── Flowers ─────────────────────────────────────────────────────────────────
 -- Every kind grows in its own drift. Tints are laid over the picture of the flower.
 type Kind = { name: string, low: number, high: number, room: number, tints: { Color3 } }
@@ -297,14 +461,21 @@ local lines: { { number } } = {}
 for _, l in TreePlan.Lines do
 	table.insert(lines, { Land.Tree.x + l.x, Land.Tree.z + l.z, 11 })
 end
-local FREE = { { Land.Fire.x, Land.Fire.z, 17 }, { -72, -34, 14 }, { Land.Draught.x, Land.Draught.z, 12 }, { Land.Gate.x, Land.Gate.z, 16 }, { -78, 132, 11 }, { -262, -62, 12 }, { -24, -64, 9 } }
-local function open(x: number, z: number): boolean
+local FREE = { { Land.Fire.x, Land.Fire.z, 17 }, { -72, -34, 14 }, { Land.Draught.x, Land.Draught.z, 12 }, { Land.Gate.x, Land.Gate.z, 16 }, { -78, 132, 11 }, { -262, -62, 12 }, { -24, -64, 9 }, { Garden.Rotunda.x, Garden.Rotunda.z, 13 } }
+-- Clear of everything that people walk to.
+function Garden.free(x: number, z: number): boolean
 	for _, list in { FREE, lines } do
 		for _, f in list do
 			if (x - f[1]) ^ 2 + (z - f[2]) ^ 2 < f[3] ^ 2 then
 				return false
 			end
 		end
+	end
+	return true
+end
+local function open(x: number, z: number): boolean
+	if not Garden.free(x, z) then
+		return false
 	end
 	local tx, tz = x - Land.Tree.x, z - Land.Tree.z
 	-- The way to the stairs.
@@ -396,6 +567,7 @@ function Garden.carve()
 	t:FillBall(by(CAVE.u, 0, CAVE.y), 10, air)
 	t:FillBall(by(CAVE.u - 6, 4, CAVE.y - 1), 8, air)
 	t:FillBall(by(CAVE.u + 6, 0, CAVE.y - 1), 7, air)
+	t:FillBlock(CFrame.lookAlong(by(F.cliff + 8.5, 0, Land.Pool.level + 5), OUT), V(42, 11, 6), air)
 	-- A level floor of rock, and a ledge that leads out on both sides of the water.
 	local floor = CFrame.lookAlong(by(CAVE.u - 1, 0, Land.Pool.level - 3.4), OUT)
 	t:FillBlock(floor, V(20, 6, 22), Enum.Material.Rock)
@@ -488,7 +660,7 @@ local function places(parent: Instance, random: Random)
 		arch(m, CFrame.lookAlong(ground(w[3], w[4]), dir), random)
 	end
 	-- Bird baths among the flowers.
-	for _, p in { { -104, 112 }, { -196, 118 }, { -48, 8 } } do
+	for _, p in { { -104, 112 }, { -152, 122 }, { -48, 8 } } do
 		local at = ground(p[1], p[2])
 		rod(m, "Bath", at - V(0, 0.6, 0), at + V(0, 0.5, 0), 2.4, C(150, 142, 134), slate)
 		rod(m, "Bath", at, at + V(0, 3, 0), 0.9, C(150, 142, 134), slate)
@@ -535,9 +707,12 @@ function Garden.build(parent: Instance)
 	local random = Random.new(77)
 	falls(folder, random)
 	stones(folder, random)
+	cliff(folder, random)
 	trail(folder, random)
 	hollow(folder, random)
 	places(folder, random)
+	rotunda(folder, random)
+	borders(folder, random)
 	flowers(folder)
 	CollectionService:AddTag(folder, "Garden")
 end
