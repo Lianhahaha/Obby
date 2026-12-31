@@ -354,7 +354,7 @@ function Playground.build(parent: Instance, swing: (Instance, CFrame) -> ())
 	-- A few trees for shade, behind and beside, so the great tree stays in sight.
 	for i, t in { { 54, 24 }, { 56, -10 }, { -46, -30 } } do
 		local foot = at(t[1], t[2])
-		Forest.tree(m, if i % 2 == 0 then "Maple" else "Broadleaf", ground(foot.X, foot.Z), 25 + i * 2, random, 13)
+		Forest.tree(m, if i % 2 == 0 then "Maple" else "Broadleaf", ground(foot.X, foot.Z), 27 + i * 2, random, 16)
 	end
 	local sign = at(5, -52)
 	local face = CFrame.lookAt(ground(sign.X, sign.Z), ground(sign.X, sign.Z) - V(0, 0, 1))

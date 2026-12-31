@@ -637,7 +637,7 @@ end
 
 -- ── Things to sit on and look at ────────────────────────────────────────────
 local function maple(parent: Instance, x: number, z: number, tall: number, random: Random)
-	Forest.tree(parent, "Maple", ground(x, z), tall * 1.35, random)
+	Forest.tree(parent, "Maple", ground(x, z), tall * 1.35, random, 14)
 end
 
 local function places(parent: Instance, random: Random)
