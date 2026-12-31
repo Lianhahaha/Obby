@@ -402,7 +402,7 @@ end
 -- Low stones and a line of small flowers on both sides of the paths through the garden.
 local function borders(parent: Instance, random: Random)
 	local m = group(parent, "Borders")
-	local NAMES = { "Lavender", "Daisy", "Tulip", "Lavender", "Poppy", "Daisy" }
+	local NAMES = { "Lavender", "Cosmos", "Tulip", "Lavender", "BluePoppy", "Cosmos" }
 	local run = 0
 	for n, path in Land.Paths do
 		for i = 1, #path - 1 do
@@ -439,18 +439,18 @@ end
 type Kind = { name: string, low: number, high: number, room: number, tints: { Color3 } }
 local WHITE = C(255, 255, 255)
 local KINDS: { Kind } = {
-	{ name = "Tulip", low = 2.5, high = 3.3, room = 2.8, tints = { WHITE, C(255, 214, 232), C(214, 170, 255) } },
+	{ name = "Tulip", low = 2.5, high = 3.3, room = 2.8, tints = { WHITE, C(255, 206, 164), C(232, 220, 255) } },
 	{ name = "Lavender", low = 2.6, high = 3.6, room = 3.2, tints = { WHITE, C(226, 214, 255) } },
-	{ name = "Poppy", low = 2.3, high = 3.1, room = 2.6, tints = { WHITE, C(255, 226, 190) } },
+	{ name = "BluePoppy", low = 2.3, high = 3.1, room = 2.6, tints = { WHITE, C(226, 220, 255) } },
 	{ name = "Iris", low = 2.7, high = 3.7, room = 2.9, tints = { WHITE, C(210, 226, 255) } },
-	{ name = "Hydrangea", low = 3, high = 4.2, room = 4.4, tints = { WHITE, C(255, 206, 236) } },
-	{ name = "Rose", low = 2.8, high = 4, room = 4.2, tints = { WHITE, C(255, 180, 190), C(255, 226, 170) } },
-	{ name = "Daisy", low = 1.8, high = 2.6, room = 2.5, tints = { WHITE } },
-	{ name = "Sunflower", low = 5, high = 7, room = 3.8, tints = { WHITE } },
-	{ name = "Foxglove", low = 3.8, high = 5.4, room = 3.2, tints = { WHITE, C(222, 190, 255) } },
-	{ name = "Lily", low = 2.8, high = 3.8, room = 3, tints = { WHITE, C(255, 230, 196) } },
+	{ name = "Hydrangea", low = 3, high = 4.2, room = 4.4, tints = { WHITE, C(226, 236, 255) } },
+	{ name = "Rose", low = 2.8, high = 4, room = 4.2, tints = { WHITE, C(255, 232, 196), C(255, 214, 196) } },
+	{ name = "Cosmos", low = 1.8, high = 2.6, room = 2.5, tints = { WHITE } },
+	{ name = "Delphinium", low = 5, high = 7, room = 3.8, tints = { WHITE } },
+	{ name = "Bellflower", low = 3.8, high = 5.4, room = 3.2, tints = { WHITE, C(214, 224, 255) } },
+	{ name = "Lily", low = 2.8, high = 3.8, room = 3, tints = { WHITE, C(255, 240, 214) } },
 	{ name = "FlowerA", low = 1.8, high = 2.6, room = 2.8, tints = { WHITE } },
-	{ name = "FlowerB", low = 1.8, high = 2.6, room = 2.6, tints = { WHITE, C(255, 190, 220) } },
+	{ name = "FlowerB", low = 1.8, high = 2.6, room = 2.6, tints = { WHITE, C(220, 226, 255) } },
 	{ name = "FlowerC", low = 2.2, high = 3, room = 1.9, tints = { WHITE, C(255, 200, 150) } },
 	{ name = "FlowerD", low = 2.2, high = 3, room = 1.9, tints = { WHITE, C(200, 190, 255) } },
 }

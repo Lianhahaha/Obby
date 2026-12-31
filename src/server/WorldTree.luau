@@ -4,6 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local Build = require(script.Parent.Build)
 local Canopy = require(script.Parent.Canopy)
 local Court = require(script.Parent.Court)
+local Fairy = require(script.Parent.Fairy)
 local Cabin = require(script.Parent.Cabin)
 local Forest = require(script.Parent.Forest)
 local Heart = require(script.Parent.Heart)
@@ -17,7 +18,7 @@ local V = Vector3.new
 local part, rod, ball, egg = Build.part, Build.rod, Build.ball, Build.egg
 local TIMBER, PALE, ROPE = Color3.fromRGB(90, 74, 62), Color3.fromRGB(130, 112, 94), Color3.fromRGB(158, 130, 92)
 local HONEY = Color3.fromRGB(176, 146, 112)
-local wood, planks = Enum.Material.Wood, Enum.Material.WoodPlanks
+local wood = Enum.Material.Wood
 
 local function still(p: BasePart): any
 	p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
@@ -600,10 +601,7 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 		Forest.put(g, "Fern", cf * CFrame.new(-8, 0, -5.4), 2.6)
 	end
 	for _, x in { -18, 18 } do
-		still(part(g, "Box", V(1.2, 0.9, 4.4), cf * CFrame.new(x, 0.45, 3.4), TIMBER, planks))
-		for i = -1, 1 do
-			Forest.put(g, ({ "FlowerA", "FlowerC", "FlowerD" })[i + 2], cf * CFrame.new(x, 0.8, 3.4 + i * 1.3), 1.6)
-		end
+		Fairy.trough(g, cf * CFrame.new(x, 0, 3.4) * CFrame.Angles(0, math.rad(x * 5), 0), 4.4, 1.5, 1.9, index + (if x > 0 then 2 else 0), 1.8)
 	end
 end
 

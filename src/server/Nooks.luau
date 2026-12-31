@@ -9,6 +9,7 @@ local Fairy = require(script.Parent.Fairy)
 local Forest = require(script.Parent.Forest)
 local Rooms = require(script.Parent.Rooms)
 local Square = require(script.Parent.Square)
+local Woodland = require(script.Parent.Woodland)
 local Workshop = require(script.Parent.Workshop)
 
 local Nooks = {}
@@ -35,7 +36,7 @@ local function drift(m: Instance, at: Vector3, name: string, count: number, wide
 	end
 end
 
-local FLOWERS = { "Daisy", "Lavender", "Poppy", "Iris", "Foxglove", "Tulip", "Sunflower" }
+local FLOWERS = { "Cosmos", "Lavender", "BluePoppy", "Iris", "Bellflower", "Tulip", "Delphinium" }
 -- A wreath of flowers and ferns round the edge, open toward the path.
 local function edge(m: Instance, cf: CFrame, r: number, random: Random)
 	for i = 0, 13 do
@@ -47,7 +48,7 @@ local function edge(m: Instance, cf: CFrame, r: number, random: Random)
 		if i % 3 == 0 then
 			Forest.put(m, "Fern", CFrame.new(ground(p.X, p.Z) - V(0, 0.2, 0)) * CFrame.Angles(0, i, 0), random:NextNumber(2.4, 3.2))
 		else
-			drift(m, p, FLOWERS[i % #FLOWERS + 1], 6, 2.2, if FLOWERS[i % #FLOWERS + 1] == "Sunflower" then 4 else 2.2, random)
+			drift(m, p, FLOWERS[i % #FLOWERS + 1], 6, 2.2, if FLOWERS[i % #FLOWERS + 1] == "Delphinium" then 4 else 2.2, random)
 		end
 	end
 end
@@ -83,6 +84,17 @@ List.hammocks = function(m: Instance, cf: CFrame, random: Random)
 	small(part(m, "Book", V(0.9, 0.2, 1.2), t * CFrame.new(-0.3, 1.68, -0.6) * CFrame.Angles(0, 0.5, 0), C(66, 84, 72), Enum.Material.Leather))
 	crook(m, on(cf, -5, -7, 30))
 	crook(m, on(cf, 11, 9, 150))
+	Rooms.rug(m, on(cf, 0, 0.6) * CFrame.new(0, 0.06, 0), 9, 7, SEA, LINEN)
+	for k, s in { -1, 1 } do
+		local c = on(cf, s * 2.9, 0.4) * CFrame.new(0, 0.5, 0) * CFrame.Angles(0, math.rad(s * 90), 0)
+		Rooms.cushion(m, c, V(1.9, 0.5, 1.9), if k == 1 then OCHRE else MOSS)
+		Build.seat(m, "Sit", c * CFrame.new(0, 0.34, 0), V(1.7, 0.2, 1.7))
+	end
+end
+
+-- A line of small lights from crook to crook.
+local function lights(m: Instance, a: CFrame, b: CFrame, count: number)
+	Rooms.bulbs(m, a * V(0, 8.6, 0), b * V(0, 8.6, 0), 1.1, count)
 end
 
 List.picnic = function(m: Instance, cf: CFrame, random: Random)
@@ -109,6 +121,7 @@ List.picnic = function(m: Instance, cf: CFrame, random: Random)
 	Square.four(m, on(cf, 7.6, 4.5, -60), 3)
 	crook(m, on(cf, -11, 4, -90))
 	crook(m, on(cf, 12, -3, 60))
+	lights(m, on(cf, -11, 4), on(cf, 12, -3), 20)
 end
 
 -- A tent of canvas over a ridge pole, open at the front (-Z). Cushions and a lamp inside; room for two.
@@ -144,6 +157,16 @@ List.camp = function(m: Instance, cf: CFrame, random: Random)
 	Workshop.fire(m, fire.X, fire.Z, 4, 6.4)
 	tent(group(m, "Tent"), on(cf, -8.2, 10.4, 28), SEA)
 	tent(group(m, "Tent"), on(cf, 7.6, 11, -26), RUST)
+	-- A kettle on three legs beside the fire, and mugs on a stump.
+	local pot = on(cf, 3.8, -1.2)
+	for k = 0, 2 do
+		small(rod(m, "Leg", pot * V(math.cos(k * 2.09) * 1.3, 0, math.sin(k * 2.09) * 1.3), pot * V(0, 3.4, 0), 0.12, Build.Iron, Enum.Material.Metal))
+	end
+	small(rod(m, "Chain", pot * V(0, 3.3, 0), pot * V(0, 2.1, 0), 0.05, Build.Iron, Enum.Material.Metal))
+	Rooms.kettle(m, pot * V(0, 1.2, 0), C(120, 128, 134))
+	local stump = on(cf, 0.6, 7.4)
+	Forest.rock(m, "Stump", stump.Position, 2, random)
+	Rooms.mug(m, stump * V(0.3, 1.7, 0), RUST)
 	-- Wood for the evening, and a line of lights from tent to tent.
 	local pile = on(cf, 12.4, 0, 80)
 	for r = 0, 2 do
@@ -178,8 +201,8 @@ List.pond = function(m: Instance, cf: CFrame, random: Random)
 	local mid = at.Position
 	local bed = small(rod(m, "Bed", mid - V(0, 0.6, 0), mid + V(0, 0.22, 0), 17.4, C(34, 92, 98), smooth))
 	bed.Material = Enum.Material.Slate
-	local water = small(rod(m, "Water", mid + V(0, 0.22, 0), mid + V(0, 0.42, 0), 17.6, C(96, 178, 182), Enum.Material.Glass))
-	water.Transparency, water.Reflectance = 0.35, 0.22
+	local water = small(rod(m, "Water", mid + V(0, 0.22, 0), mid + V(0, 0.42, 0), 17.6, C(48, 112, 116), smooth))
+	water.Transparency, water.Reflectance = 0.12, 0.24
 	for i = 0, 26 do
 		local a = i / 27 * TAU
 		local p = mid + V(math.cos(a), 0, math.sin(a)) * (9 + math.sin(i * 2.6) * 0.35)
@@ -244,6 +267,12 @@ function Nooks.build(parent: Instance)
 		List[n.name](m, cf, random)
 		edge(m, cf, n.r - 1.5, random)
 		board(m, cf, n.r, WORDS[n.name][1], WORDS[n.name][2])
+		-- Two urns at the way in, light through the leaves, and fireflies.
+		for k, x in { -3.9, 3.9 } do
+			Fairy.urn(m, on(cf, x, -n.r + (if k == 1 then 2.6 else 4.4), k * 40), 2.1, i, 1.9)
+		end
+		Woodland.shaft(m, on(cf, -3, 3).Position, 8, 0.16)
+		Woodland.fireflies(m, mid + V(0, 4, 0), V(n.r * 1.7, 6, n.r * 1.7), 4)
 		-- Somebody small lives behind every one of them.
 		local home = on(cf, -n.r + 3, 8, -60)
 		for k = 0, 2 do

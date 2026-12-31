@@ -54,12 +54,6 @@ local function based(name: string): Model
 	elseif name == "Birch" then
 		local m = (Models:FindFirstChild("BeechSlim") :: Model):Clone()
 		m.Name = name
-		local trunk = m:FindFirstChild("Trunk") :: MeshPart
-		local skin = trunk:FindFirstChildOfClass("SurfaceAppearance")
-		if skin then
-			skin:Destroy()
-		end
-		trunk.Material, trunk.Color = Enum.Material.Plaster, Color3.fromRGB(236, 228, 214)
 		bases[name] = m
 	elseif name == "Beech" or name == "BeechGiant" then
 		-- The scan stands on the tips of its roots, with the stem in the air. Here the roots go into the ground.
@@ -203,7 +197,7 @@ end
 
 -- Blossoms that hang like wisteria: a tuft of lavender upside down, its leaves at the top.
 function Forest.wisteria(parent: Instance, at: Vector3, long: number, random: Random): Model
-	local m = Forest.put(parent, "Lavender", CFrame.new(at) * CFrame.Angles(math.pi, random:NextNumber(0, 6), 0), long)
+	local m = Forest.put(parent, if random:NextNumber() < 0.6 then "Bellflower" else "Delphinium", CFrame.new(at) * CFrame.Angles(math.pi, random:NextNumber(0, 6), 0), long) -- turned over, its bells hang from the leaves
 	Forest.tint(m, Color3.fromRGB(196, 206, 255):Lerp(Color3.fromRGB(228, 206, 255), random:NextNumber()))
 	m:SetAttribute("Kind", "hang")
 	m:SetAttribute("Tall", long)

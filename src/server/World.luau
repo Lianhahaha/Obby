@@ -337,7 +337,7 @@ local function pathLamps(parent: Instance)
 				end
 				local lamp = Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, if dim then 58 else 34)
 				if dim then
-					((lamp:FindFirstChild("Flame") :: Instance):FindFirstChildOfClass("PointLight") :: PointLight).Brightness = 0.17
+					((lamp:FindFirstChild("Flame") :: Instance):FindFirstChildOfClass("PointLight") :: PointLight).Brightness = 0.09
 				end
 			end
 		end

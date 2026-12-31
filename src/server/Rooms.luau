@@ -142,8 +142,7 @@ local function candles(m: Instance, cf: CFrame, count: number)
 end
 
 local function plant(m: Instance, cf: CFrame, name: string, tall: number, pot: Color3)
-	soft(rod(m, "Pot", cf * V(0, 0, 0), cf * V(0, tall * 0.3, 0), tall * 0.36, pot, Enum.Material.Sandstone))
-	soft(rod(m, "Pot", cf * V(0, tall * 0.27, 0), cf * V(0, tall * 0.33, 0), tall * 0.42, pot, Enum.Material.Sandstone))
+	Forest.put(m, "Urn", cf, tall * 0.4)
 	Forest.put(m, name, cf * CFrame.new(0, tall * 0.3, 0), tall * 0.75)
 end
 

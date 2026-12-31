@@ -53,7 +53,7 @@ local BUMPS: { Bump } = {
 -- All the woods stand in one place, north of the wires. Everything else is open grass.
 Land.Wood = { x = -20, z = -392, rx = 340, rz = 184 }
 Land.Glade = { x = -30, z = -385, r = 30 }
-Land.Fallen = { -18, -254, 22, -287.5 } -- a giant that lies over the path (Woodland.luau)
+Land.Fallen = { -27, -247, 27, -292 } -- a giant that lies over the path (Woodland.luau)
 -- Small places to rest beside the forest path (Nooks.luau). "from" is where one comes from.
 Land.Nooks = {
 	{ name = "picnic", x = -9, z = -222, r = 16, bare = 12.5, from = { 19, -235 } },

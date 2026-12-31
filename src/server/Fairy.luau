@@ -30,6 +30,38 @@ local function swinging(parent: Instance, name: string, at: Vector3, long: numbe
 	return m
 end
 
+-- Flowers put together by somebody with taste: one tall kind behind, one full kind in the middle, one light kind at the rim.
+local BUNCHES = {
+	{ "Delphinium", "Rose", "Cosmos" }, { "Bellflower", "Hydrangea", "Lavender" }, { "Lily", "Rose", "Lavender" }, { "Iris", "Hydrangea", "Cosmos" }, { "Tulip", "Cosmos", "Lavender" },
+}
+local function bunch(parent: Instance, at: CFrame, long: number, deep: number, tall: number, n: number)
+	local b = BUNCHES[(n - 1) % #BUNCHES + 1]
+	local count = math.max(1, math.floor(long / (tall * 0.62)))
+	for i = 1, count do
+		local x = (i - (count + 1) / 2) * long / count
+		Forest.put(parent, b[1], at * CFrame.new(x, 0, deep * 0.18) * CFrame.Angles(0, i * 2.3 + n, 0), tall * (1.25 + (i % 2) * 0.15))
+		Forest.put(parent, b[2], at * CFrame.new(x + long / count * 0.3, -0.05, -deep * 0.05) * CFrame.Angles(0, i * 1.7, 0), tall * 0.85)
+	end
+	for i = 0, count do
+		Forest.put(parent, b[3], at * CFrame.new((i / count - 0.5) * long * 0.92, -0.1, -deep * 0.24) * CFrame.Angles(0, i * 2.9, 0), tall * 0.62)
+	end
+end
+
+-- An ivory urn with a gold rim, and an oval trough of the same make. n picks the flowers.
+function Fairy.urn(parent: Instance, at: CFrame, tall: number, n: number, bloom: number?)
+	Forest.put(parent, "Urn", at, tall)
+	small(rod(parent, "Soil", at * V(0, tall * 0.86, 0), at * V(0, tall * 0.9, 0), tall * 0.62, C(58, 44, 36), Enum.Material.Ground))
+	bunch(parent, at * CFrame.new(0, tall * 0.88, 0), tall * 0.5, tall * 0.5, bloom or tall * 0.9, n)
+end
+function Fairy.trough(parent: Instance, at: CFrame, long: number, tall: number, deep: number, n: number, bloom: number?)
+	local m = Forest.put(parent, "Trough", at, tall)
+	local pot = m:FindFirstChildWhichIsA("MeshPart") :: MeshPart
+	pot.Size = V(long, tall, deep)
+	pot.CFrame = at * CFrame.new(0, tall * 0.34, 0) -- its little feet are let into the ground
+	small(egg(parent, "Soil", V(long * 0.86, 0.3, deep * 0.76), at * CFrame.new(0, tall * 0.72, 0), C(58, 44, 36), Enum.Material.Ground))
+	bunch(parent, at * CFrame.new(0, tall * 0.74, 0), long * 0.72, deep, bloom or tall * 1.2, n)
+end
+
 -- Where fairies like to be.
 local function home(p: BasePart)
 	CollectionService:AddTag(p, "FairyHome")

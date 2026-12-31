@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Plan = require(Shared.TreePlan)
 local Market = require(Shared.Market)
 local Build = require(script.Parent.Build)
+local Fairy = require(script.Parent.Fairy)
 local Forest = require(script.Parent.Forest)
 local Rooms = require(script.Parent.Rooms)
 
@@ -152,16 +153,10 @@ local function table4(m: Instance, cf: CFrame, chairs: number, color: Color3, sh
 	end
 end
 
-local function planter(m: Instance, cf: CFrame, long: number, random: Random)
-	part(m, "Planter", V(long, 1.5, 1.7), cf * CFrame.new(0, 0.75, 0), WALNUT, planks)
-	small(part(m, "Rim", V(long + 0.2, 0.16, 1.9), cf * CFrame.new(0, 1.5, 0), OAK, wood))
-	small(part(m, "Soil", V(long - 0.3, 0.1, 1.4), cf * CFrame.new(0, 1.55, 0), C(58, 44, 36), Enum.Material.Ground))
-	for i = 1, math.floor(long / 1.1) do
-		Forest.put(m, ({ "Tulip", "Lavender", "Rose", "Daisy", "Iris", "Hydrangea" })[random:NextInteger(1, 6)], cf * CFrame.new(-long / 2 + i * 1.1 - 0.3, 1.4, random:NextNumber(-0.3, 0.3)) * CFrame.Angles(0, i * 1.7, 0), random:NextNumber(1.7, 2.4))
-	end
-	for _, x in { -long / 2 + 0.5, long / 2 - 0.5 } do
-		Forest.wisteria(m, cf * V(x, 1.7, -0.95), 1.2, random)
-	end
+local planted = 0
+local function planter(m: Instance, cf: CFrame, long: number)
+	planted += 1
+	Fairy.trough(m, cf, long, 1.8, 2.4, planted, 2.1)
 end
 
 -- The bones of every stall: counter in front, shelves at its back, a striped roof. Faces -Z; the keeper stands in the middle.
@@ -603,7 +598,7 @@ local function grove(m: Instance, cf: CFrame, name: string, random: Random)
 	Forest.tint(tree, if name == "BeechSlim" then C(170, 236, 120) else C(255, 232, 240))
 	for i = 0, 6 do
 		local a = i * 0.9
-		Forest.put(m, ({ "Tulip", "Lavender", "Daisy", "Iris" })[i % 4 + 1], cf * CFrame.new(math.cos(a) * 2.1, 1.6, math.sin(a) * 2.1) * CFrame.Angles(0, a * 3, 0), random:NextNumber(1.5, 2.1))
+		Forest.put(m, ({ "Tulip", "Lavender", "Cosmos", "Iris" })[i % 4 + 1], cf * CFrame.new(math.cos(a) * 2.1, 1.6, math.sin(a) * 2.1) * CFrame.Angles(0, a * 3, 0), random:NextNumber(1.5, 2.1))
 	end
 	Rooms.hanging(m, cf * V(1.6, 9, 1.2), 2, 20, 0.2)
 	Rooms.hanging(m, cf * V(-1.8, 9.6, -0.8), 3, 20, 0.2)
@@ -680,10 +675,10 @@ local function flowerCart(m: Instance, cf: CFrame, random: Random)
 		small(rod(m, "Shaft", cf * V(4, 2.4, z * 0.7), cf * V(7, 1.9, z * 0.7), 0.3, WALNUT, wood))
 		rod(m, "Leg", cf * V(3.4, 0, z * 0.7), cf * V(3.4, 2.4, z * 0.7), 0.34, WALNUT, wood)
 	end
-	for i, name in { "Tulip", "Rose", "Lavender", "Iris", "Sunflower", "Lily", "Poppy", "Daisy", "Hydrangea", "Foxglove" } do
+	for i, name in { "Tulip", "Rose", "Lavender", "Iris", "Delphinium", "Lily", "BluePoppy", "Cosmos", "Hydrangea", "Bellflower" } do
 		local at = cf * CFrame.new(-3.3 + (i - 1) % 5 * 1.65, 2.55, if i <= 5 then -1 else 1)
 		small(rod(m, "Bucket", at.Position, at * V(0, 1.1, 0), 1.3, ({ C(150, 156, 158), SEA, LINEN })[i % 3 + 1], metal))
-		Forest.put(m, name, at * CFrame.new(0, 0.6, 0) * CFrame.Angles(0, i, 0), if name == "Sunflower" then 3.2 else random:NextNumber(1.9, 2.4))
+		Forest.put(m, name, at * CFrame.new(0, 0.6, 0) * CFrame.Angles(0, i, 0), if name == "Delphinium" then 3.2 else random:NextNumber(1.9, 2.4))
 	end
 	Build.sign(m, cf * CFrame.new(0, 7.6, 0), V(6.4, 1.8, 0.3), "Fresh from the garden", "Smell as many as you like")
 	for _, x in { -3, 3 } do
@@ -762,7 +757,7 @@ function Square.build(parent: Instance, base: Vector3)
 			Rooms.hanging(edge, lamp * V(0, 12.4, 2.3), 1.3, 24, 0.16)
 			Rooms.bulbs(edge, lamp * V(0, 12.8, 0), spot(a + side * 9, Plan.girth(ring.y + 20) - 1) * V(0, 21, 0), 6, 22)
 			for _, r in { 54, 68 } do
-				planter(edge, spot(a + side * 330 / r, r) * CFrame.Angles(0, math.rad(90), 0), 6, random)
+				planter(edge, spot(a + side * 330 / r, r) * CFrame.Angles(0, math.rad(90), 0), 5.4)
 			end
 		end
 		Build.sign(edge, spot(a, 80.6) * CFrame.new(0, 10.4, 0), V(7, 1.9, 0.3), ({ Hearth = "The hearth", Tea = "Tea room", Books = "Story room", Dream = "Dream room", Lookout = "Fairy court" })[h.name] or h.name, "over the bridge")

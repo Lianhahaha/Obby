@@ -118,7 +118,7 @@ local function wayside(parent: Instance, random: Random)
 			else
 				for _ = 1, 4 do
 					local q = ground(p.X + random:NextNumber(-2, 2), p.Z + random:NextNumber(-2, 2))
-					Forest.put(m, "Foxglove", CFrame.new(q) * CFrame.Angles(0, random:NextNumber(0, 6), 0), random:NextNumber(2.4, 3.8))
+					Forest.put(m, "Bellflower", CFrame.new(q) * CFrame.Angles(0, random:NextNumber(0, 6), 0), random:NextNumber(2.4, 3.8))
 				end
 			end
 			if turn % 4 == 0 then
@@ -159,33 +159,83 @@ local function doorway(parent: Instance, random: Random)
 	end
 end
 
--- One of the old giants fell long ago. The path goes on under it.
+-- One of the old giants fell long ago and leans on its neighbour. The path goes on under it. Trunk and torn roots are
+-- scans; on its back grows what grows on a real one: moss, ferns, saplings and shelves of fungus.
 local function fallen(parent: Instance, random: Random)
 	local m = group(parent, "Fallen")
+	local Models = game:GetService("ServerStorage"):WaitForChild("Nature")
 	local x, z = 1, -270
 	local at = ground(x, z)
-	local along = V(-36, 0, -72).Unit
-	local cf = CFrame.lookAt(at, at + along) * CFrame.Angles(0, 0.24, 0)
-	local from, to = cf * V(-25, 2.4, 0), cf * V(27, 17.5, 0)
-	for i = 0, 4 do
-		bark(m, from:Lerp(to, i / 5), from:Lerp(to, (i + 1) / 5 + 0.01), 6.6 - i * 0.55, true)
+	local cf = CFrame.lookAt(at, at + V(-36, 0, -72)) * CFrame.Angles(0, 0.24, 0) -- along the path; the trunk lies across it
+	local low, high = cf * V(-28, 3.2, 0), cf * V(33, 29, 0)
+	local dir = (high - low).Unit
+	local function scan(name: string, size: Vector3, frame: CFrame): MeshPart
+		local p = ((Models:FindFirstChild(name) :: Model):FindFirstChild("Rock") :: MeshPart):Clone()
+		p.Name, p.Size, p.CFrame = name, size, frame
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, true
+		p.Parent = m
+		return p
 	end
-	small(rod(m, "Heart", from + (from - to).Unit * 0.05, from, 6, C(150, 112, 80), wood))
-	for i = 1, 9 do -- its torn roots
-		local a = i / 9 * math.pi * 2
-		local out = cf * CFrame.new(-25, 2.4, 0) * V(-2.6 - (i % 3), math.cos(a) * 5.2, math.sin(a) * 5.2)
-		bark(m, from + (from - to).Unit * -1, out, 1.2, false)
+	local up = V(0, 1, 0)
+	local side = dir:Cross(up).Unit
+	local lying = CFrame.fromMatrix(low:Lerp(high, 0.5), dir, side:Cross(dir))
+	scan("LogMossy", V(66, 8.8, 9.2), lying)
+	local function weathered(p: MeshPart) -- grey like the trunk, not freshly cut red
+		local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+		if skin then
+			skin.Color = C(176, 190, 184)
+		end
+		p.Color = C(176, 190, 184)
 	end
-	bark(m, cf * V(25, -1.5, 1.5), cf * V(24, 16, 0.4), 3.4, true) -- the tree that caught it
-	for i = 1, 9 do
-		local t = i / 10
-		local top = from:Lerp(to, t) + V(0, 3.1 - t * 1.1, 0)
-		small(egg(m, "Moss", V(6.4, 0.9, 4.6 - t * 1.2), CFrame.new(top) * CFrame.lookAlong(Vector3.zero, along) * CFrame.Angles(0, 0.24, math.atan2(15.1, 52)), C(74, 98, 48), Enum.Material.Grass))
-		if i % 2 == 1 then
-			Forest.put(m, "Fern", CFrame.new(top + V(0, 0.1, 0)) * CFrame.Angles(0, i * 2, 0), random:NextNumber(2.2, 3.4))
+	-- The root plate stands up out of the ground it tore open.
+	local plate = CFrame.fromMatrix(low - dir * 0.6, side:Cross(dir), dir)
+	weathered(scan("Stump", V(19, 11, 18.5), plate * CFrame.Angles(0, 0.7, 0)))
+	weathered(scan("Stump", V(16, 9, 15), plate * CFrame.new(0, -0.6, 0) * CFrame.Angles(0, 2.6, 0)))
+	for i = 1, 5 do -- ferns root in the seam
+		local p = low + dir * (2.6 + i * 0.7) + side * (i - 3) * 1.1 + up * (3.4 - math.abs(i - 3) * 0.5)
+		Forest.put(m, "Fern", CFrame.new(p) * CFrame.Angles(0, i * 1.9, 0), 2 + (i % 2) * 0.7)
+	end
+	-- What people bump into and walk on.
+	for i = 0, 5 do
+		rod(m, "Body", low:Lerp(high, i / 6), low:Lerp(high, (i + 1) / 6), 7.4, BARK, wood).Transparency = 1
+	end
+	ball(m, "Body", low - dir * 3, 10, BARK, wood).Transparency = 1
+	-- The hollow it left, with stones that came up with the roots.
+	local pit = low - V(dir.X, 0, dir.Z).Unit * 7
+	small(egg(m, "Earth", V(17, 1.6, 15), CFrame.new(ground(pit.X, pit.Z)), C(74, 56, 44), Enum.Material.Ground))
+	for i = 1, 8 do
+		local a = i * 2.4
+		local p = ground(pit.X + math.cos(a) * (3 + i * 0.7), pit.Z + math.sin(a) * (3 + i * 0.7))
+		Forest.rock(m, if i % 3 == 0 then "BoulderMoss" else "Stone", p + V(0, 0.5, 0), if i % 3 == 0 then 2.6 else random:NextNumber(0.8, 1.5), random)
+		if i % 2 == 0 then
+			Forest.put(m, if i % 4 == 0 then "FernTall" else "Fern", CFrame.new(ground(p.X + 2, p.Z + 1)) * CFrame.Angles(0, i, 0), if i % 4 == 0 then 4.4 else 3)
 		end
 	end
-	Rooms.hanging(m, from:Lerp(to, 0.52) - V(0, 2.2, 0), 1.4, 28, 0.2)
+	local function on(t: number, turn: number, out: number): CFrame -- a spot on the bark, turned round the trunk; 0 is its back
+		local normal = side:Cross(dir) * math.cos(turn) + side * math.sin(turn)
+		return CFrame.fromMatrix(low:Lerp(high, t) + normal * out, dir, normal)
+	end
+	for i = 1, 15 do
+		local spot = on(i / 16 + random:NextNumber(-0.02, 0.02), random:NextNumber(-0.6, 0.6), 3.5)
+		local name = ({ "Fern", "Clover", "Fern", "FlowerA", "Clover" })[i % 5 + 1]
+		Forest.put(m, name, CFrame.new(spot.Position) * CFrame.Angles(random:NextNumber(-0.2, 0.2), i * 2, random:NextNumber(-0.2, 0.2)), if name == "Fern" then random:NextNumber(1.8, 3.2) else 1.4)
+	end
+	for _, s in { { 0.3, 9 }, { 0.62, 7 }, { 0.8, 11 } } do -- young trees that found light up here
+		Forest.put(m, "BeechSlim", CFrame.new(on(s[1], 0.1, 3.4).Position) * CFrame.Angles(0, s[2], 0), s[2])
+	end
+	for i = 1, 7 do -- shelves of fungus, in families on both flanks
+		local t, s = 0.1 + i * 0.105, if i % 2 == 0 then 1 else -1
+		for k = 0, 3 do
+			local big = random:NextNumber(0.9, 1.9)
+			local spot = on(t + k * 0.011, s * (1.05 + k * 0.17), 3)
+			small(egg(m, "Shelf", V(big, big * 0.24, big * 0.9), CFrame.new(spot.Position), C(150, 104, 66):Lerp(C(206, 176, 132), k / 3), wood))
+			small(egg(m, "Shelf", V(big * 1.05, big * 0.1, big * 0.95), CFrame.new(spot.Position - V(0, big * 0.07, 0)), C(224, 208, 176), smooth))
+		end
+	end
+	-- The neighbour that caught it.
+	local foot = high + side * 5.6
+	Forest.tree(m, "Redwood", ground(foot.X, foot.Z), 104, random, Forest.Clear)
+	Rooms.hanging(m, low:Lerp(high, 0.64) - V(0, 3.8, 0), 2.4, 26, 0.08)
 end
 
 -- The glade: a fire, eight carved posts with lights between them, a ring of standing stones, a teller's chair.
@@ -226,7 +276,7 @@ local function glade(parent: Instance, random: Random)
 			small(part(m, "Rune", V(0.14, 0.9, 0.06), cf * CFrame.new(0, tall * 0.62 - k * 1.2, -0.76) * CFrame.Angles(0, 0, (i + k) % 3 * 0.5 - 0.5), rune, Enum.Material.Neon))
 			small(part(m, "Rune", V(0.12, 0.6, 0.06), cf * CFrame.new(0.22, tall * 0.62 - k * 1.2 + 0.2, -0.76) * CFrame.Angles(0, 0, 0.9 - (i * k) % 3 * 0.8), rune, Enum.Material.Neon))
 		end
-		Forest.put(m, if i % 2 == 0 then "Fern" else "Foxglove", CFrame.new(ground(x + math.cos(a + 1.5) * 2.6, z + math.sin(a + 1.5) * 2.6)), random:NextNumber(2.6, 3.8))
+		Forest.put(m, if i % 2 == 0 then "Fern" else "Bellflower", CFrame.new(ground(x + math.cos(a + 1.5) * 2.6, z + math.sin(a + 1.5) * 2.6)), random:NextNumber(2.6, 3.8))
 	end
 	-- A chair cut out of a stump, for whoever has a story.
 	local at = ground(G.x, G.z - 14.4)
@@ -259,5 +309,8 @@ function Woodland.build(parent: Instance)
 	wayside(m, random)
 	glade(m, random)
 end
+
+-- Also for the nooks.
+Woodland.fireflies, Woodland.shaft = fireflies, shaft
 
 return Woodland

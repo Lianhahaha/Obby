@@ -47,6 +47,7 @@ function Sky.run()
 	local air = Lighting:WaitForChild("Atmosphere") :: Atmosphere
 	local heaven = Lighting:WaitForChild("Sky") :: Sky
 	local grade = Lighting:WaitForChild("Grade") :: ColorCorrectionEffect
+	local bloom = Lighting:WaitForChild("Bloom") :: BloomEffect
 	local clouds = workspace.Terrain:WaitForChild("Clouds") :: Clouds
 	-- The burning sky is a photograph all the way round. Beyond the gate the plain Roblox sky takes over.
 	local GLOW, AMBIENT = Lighting.ColorShift_Top, Lighting.Ambient
@@ -199,11 +200,12 @@ function Sky.run()
 		end
 		-- A golden haze between the stems: it lights the wood from behind and takes the wall of dark trunks away.
 		local mist = math.clamp((shade - 0.2) / 0.8, 0, 1)
+		bloom.Intensity, bloom.Threshold = 0.55 - mist * 0.35, 1.5 + mist -- or a white shirt glows in the lifted light
 		air.Density = number("density") + mist * 0.09
 		air.Haze = number("haze") + mist * 0.25
 		air.Color = color("air"):Lerp(LEAFY, mist * 0.8)
 		air.Decay = color("decay"):Lerp(LEAFY, mist * 0.6)
-		Lighting.ExposureCompensation = number("exposure") + shade * (if Lighting.GlobalShadows then 0.88 else 0.2) -- without shadows the sun shines through the leaves
+		Lighting.ExposureCompensation = number("exposure") + math.min(shade, 0.17) * 1.2 + mist * (if Lighting.GlobalShadows then 0.32 else 0) -- without shadows the sun shines through the leaves
 		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.95)
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.7)
 		grade.TintColor = color("tint")

@@ -2,6 +2,7 @@
 -- What makes the houses in the tree look lived in: panelled walls, stone, shelves, pictures and lamps inside, flower boxes
 -- and a bench outside. The furniture itself is in Rooms.luau. A room's CFrame stands on its floor, the door is at -Z.
 local Build = require(script.Parent.Build)
+local Fairy = require(script.Parent.Fairy)
 local Forest = require(script.Parent.Forest)
 local Rooms = require(script.Parent.Rooms)
 
@@ -84,7 +85,7 @@ local function ledge(m: Instance, at: CFrame, long: number, random: Random)
 		local spot = at * CFrame.new(x, 0.09, -0.5)
 		if kind == 1 then
 			small(egg(m, "Vase", V(0.6, 0.8, 0.6), spot * CFrame.new(0, 0.38, 0), ({ SEA, RUST, LINEN })[random:NextInteger(1, 3)], Enum.Material.CeramicTiles))
-			Forest.put(m, ({ "FlowerC", "FlowerB", "Daisy" })[random:NextInteger(1, 3)], spot * CFrame.new(0, 0.6, 0), 0.9)
+			Forest.put(m, ({ "FlowerC", "FlowerB", "Cosmos" })[random:NextInteger(1, 3)], spot * CFrame.new(0, 0.6, 0), 0.9)
 		elseif kind == 2 then
 			for i = 0, 2 do
 				small(part(m, "Book", V(0.26, 1.05 - i * 0.1, 0.75), spot * CFrame.new(i * 0.28 - 0.2, 0.5 - i * 0.05, 0), ({ C(112, 44, 40), C(48, 74, 78), C(142, 108, 62) })[i + 1], Enum.Material.Leather))
@@ -217,10 +218,7 @@ function Dress.outside(m: Instance, room: CFrame, w: number, d: number, holes: {
 				elseif h.wall == "left" then room * CFrame.new(-w / 2 - 1.1, 0, h.at) * CFrame.Angles(0, math.rad(90), 0)
 				else room * CFrame.new(w / 2 + 1.1, 0, h.at) * CFrame.Angles(0, math.rad(-90), 0)
 			local at = face * CFrame.new(0, h.low - 0.95, -0.5)
-			small(part(m, "Box", V(h.wide + 0.6, 0.8, 1), at, C(98, 70, 50), planks))
-			for i = 1, math.floor(h.wide / 1.05) do
-				Forest.put(m, ({ "Tulip", "Daisy", "Rose", "Lavender" })[(i + math.floor(h.at)) % 4 + 1], at * CFrame.new(-h.wide / 2 + i * 1.05 - 0.4, 0.3, 0) * CFrame.Angles(0, i, 0), random:NextNumber(1.2, 1.6))
-			end
+			Fairy.trough(m, at * CFrame.new(0, -0.45, 0), h.wide + 0.8, 0.95, 1.2, math.floor(h.at) + 3, 1.25)
 		end
 	end
 	small(part(m, "Mat", V(4.4, 0.08, 2.6), front * CFrame.new(0, 0.05, -1.4), C(150, 112, 74), Enum.Material.Carpet))
