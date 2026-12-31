@@ -317,6 +317,9 @@ local function root(t: Tuft)
 		local _, bank = Land.water(x, z)
 		t.there = bank > 1.2 and Land.trail(x, z) > 3.6 and Land.steep(x, z) < 1.2
 	end
+	if Land.play(x, z) < 1 or (x - Land.Spawn.x) ^ 2 + (z - Land.Spawn.z) ^ 2 < 12.5 ^ 2 then
+		t.there = false
+	end
 	-- The sleigh's lane is trodden flat.
 	if math.abs(z - Land.Station.z) < 13 and math.abs(x - Land.Station.x) < 78 then
 		t.there = false

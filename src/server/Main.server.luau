@@ -8,6 +8,7 @@ local Keeping = require(script.Parent.Keeping)
 local Library = require(script.Parent.Library)
 local Four = require(script.Parent.Four)
 local People = require(script.Parent.People)
+local Playground = require(script.Parent.Playground)
 
 if not workspace:FindFirstChild("World") then
 	local started = os.clock()
@@ -22,6 +23,7 @@ Trip.run()
 Keeping.run()
 Four.run()
 Library.run()
+Playground.run()
 workspace:SetAttribute("Ready", true)
 
 -- Characters wait for the ground (CharacterAutoLoads is off in the project file).

@@ -307,7 +307,7 @@ function Workshop.build(parent: Instance, kit: Kit)
 			end
 		end
 	end
-	-- Red roses and white hydrangeas grow along the way in and round the pool.
+	-- Red roses and white hydrangeas grow along the way in.
 	for i = 1, 26 do
 		local s = if i % 2 == 0 then 1 else -1
 		local p = to - along * (6 + i * 1.5) + across * s * (8.4 + (i % 3) * 0.8)

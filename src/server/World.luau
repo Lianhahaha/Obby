@@ -19,6 +19,9 @@ local Nooks = require(script.Parent.Nooks)
 local Portals = require(script.Parent.Portals)
 local Garden = require(script.Parent.Garden)
 local Near = require(script.Parent.Near)
+local Paving = require(script.Parent.Paving)
+local Playground = require(script.Parent.Playground)
+local Grove = require(script.Parent.Grove)
 local part, rod, ground, group = Build.part, Build.rod, Build.ground, Build.group
 
 local World = {}
@@ -41,6 +44,7 @@ local function terrain()
 	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(80, 112, 84))
 	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(72, 104, 62))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
+	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(104, 82, 64))
 	t:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(62, 56, 48))
 	t:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(104, 95, 86))
 
@@ -78,11 +82,13 @@ local function terrain()
 						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
 					elseif (x - Land.Glade.x) ^ 2 + (z - Land.Glade.z) ^ 2 < (10.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 or (x - Land.SantaFire.x) ^ 2 + (z - Land.SantaFire.z) ^ 2 < (9.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 then
 						skin = Enum.Material.Ground
-					elseif nook(x, z) then
+					elseif (x - Land.Play.x) ^ 2 + (z - Land.Play.z) ^ 2 < 36.5 ^ 2 then
+						skin = Enum.Material.Sand -- bark chips: soft to fall on
+					elseif nook(x, z) or Land.play(x, z) < 1 then
 						skin = Enum.Material.LeafyGrass -- short, so blankets and tents lie on top of it
 					elseif (x - Land.Rotunda.x) ^ 2 + (z - Land.Rotunda.z) ^ 2 < 12.5 ^ 2 then
 						skin = Enum.Material.Ground
-					elseif Land.pathDistance(x, z) < 4 + math.noise(x / 13, z / 13) * 2 or Land.trail(x, z) < 3.4 then
+					elseif Land.pathDistance(x, z) < 5.4 or (x - Land.Spawn.x) ^ 2 + (z - Land.Spawn.z) ^ 2 < 12 ^ 2 or Land.trail(x, z) < 3.4 then
 						skin = Enum.Material.Ground
 					elseif (x - Land.Station.x) ^ 2 + (z - Land.Station.z) ^ 2 < (68 + math.noise(x / 11, z / 11, 4) * 8) ^ 2 or (x - Land.Workshop.x) ^ 2 + (z - Land.Workshop.z) ^ 2 < 24 ^ 2 then
 						skin = Enum.Material.LeafyGrass -- short grass: the long kind would grow through the platform and the floors
@@ -104,7 +110,7 @@ local function terrain()
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Water, wet
 						elseif solid > 0 then
 							-- Grass is only a skin: where a cliff cuts into the hill, the inside is stone.
-							local inside = (skin == Enum.Material.Grass or skin == Enum.Material.LeafyGrass) and h - RISE - y > 7
+							local inside = (skin == Enum.Material.Grass or skin == Enum.Material.LeafyGrass) and h - RISE - y > 7 and (x - Land.Falls.x) ^ 2 + (z - Land.Falls.z) ^ 2 < 105 ^ 2
 							materials[i][j][k], fill[i][j][k] = if inside then Enum.Material.Rock else skin, solid
 						else
 							materials[i][j][k], fill[i][j][k] = Enum.Material.Air, 0
@@ -328,7 +334,7 @@ local function pathLamps(parent: Instance)
 				local p = a:Lerp(b, (j - 0.4) / steps) + across * side * 7
 				side = -side
 				local _, bank = Land.water(p.X, p.Z)
-				if bank < 2 then
+				if bank < 2 or Land.play(p.X, p.Z) < 14 then -- the playground has its own
 					continue
 				end
 				local dim = Land.wood(p.X, p.Z) > 0
@@ -603,6 +609,8 @@ function World.build(): Folder
 		Build.bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))
 	end
 	campfire(props)
+	Paving.build(world)
+	Playground.build(props, swing)
 	pathLamps(props)
 	Christmas.build(props)
 	Woodland.build(props)
@@ -619,6 +627,7 @@ function World.build(): Folder
 	sign(props, ground(44, -58), Vector3.new(56, 0, -34), "The old gate", "Something is still on the other side.")
 	realm(world, start, last, CFrame.lookAt(gate + Vector3.new(3.4, 4, 9), gate + Vector3.new(12, 4, 32)))
 	woods(world)
+	Grove.build(world)
 	litter(world)
 	plain()
 	poles(props)
