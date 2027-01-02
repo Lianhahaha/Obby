@@ -37,9 +37,9 @@ function Paving.build(parent: Instance)
 			task.wait()
 		end
 	end
-	local function round(x: number, z: number): boolean
+	local function round(x: number, z: number, edge: number): boolean
 		for _, r in Land.Rounds do
-			if (x - r.x) ^ 2 + (z - r.z) ^ 2 < (r.rings * ROW + 0.9) ^ 2 then
+			if (x - r.x) ^ 2 + (z - r.z) ^ 2 < (r.rings * ROW + edge) ^ 2 then
 				return true
 			end
 		end
@@ -54,7 +54,7 @@ function Paving.build(parent: Instance)
 			for i = 1, n do
 				local a = (i + ring * 0.5) / n * math.pi * 2
 				local out = V(math.cos(a), 0, math.sin(a))
-				lay(r.x + out.X * far, r.z + out.Z * far, out, math.pi * 2 * (far - 0.4) / n - 0.1, ROW - 0.12, STONES[random:NextInteger(1, #STONES)], Enum.Material.Slate, 0.19)
+				lay(r.x + out.X * far, r.z + out.Z * far, out, math.pi * 2 * (far + ROW / 2) / n - 0.06, ROW - 0.08, STONES[random:NextInteger(1, #STONES)], Enum.Material.Slate, 0.16 + (i % 2) * 0.04) -- as wide as the outer edge needs, so no soil shows between them
 			end
 		end
 		local far = (r.rings + 0.5) * ROW + 0.45
@@ -62,7 +62,7 @@ function Paving.build(parent: Instance)
 		for i = 1, n do
 			local a = i / n * math.pi * 2
 			local out = V(math.cos(a), 0, math.sin(a))
-			if Land.pathDistance(r.x + out.X * (far + 2), r.z + out.Z * (far + 2)) > HALF then
+			if Land.pathDistance(r.x + out.X * far, r.z + out.Z * far, 0) > HALF + 0.5 then -- 0: from the paths alone
 				lay(r.x + out.X * far, r.z + out.Z * far, out, 1.8, 0.8, BRICKS[i % 3 + 1], Enum.Material.Brick, 0.24)
 			end
 		end
@@ -92,7 +92,7 @@ function Paving.build(parent: Instance)
 				for _, wide in { first, second, HALF * 2 - first - second } do
 					local p = mid + right * (x + wide / 2)
 					x += wide
-					local taken, over = round(p.X, p.Z), false
+					local taken, over = round(p.X, p.Z, 0), round(p.X, p.Z, 2.4)
 					for other = 1, n - 1 do -- where two paths meet, the one that was there first keeps its stones
 						if taken then
 							break
@@ -109,7 +109,7 @@ function Paving.build(parent: Instance)
 				end
 				for _, s in { -1, 1 } do
 					local p = mid + right * s * (HALF + 0.42)
-					if not round(p.X, p.Z) and Land.pathDistance(p.X, p.Z, n) > HALF + 0.3 then
+					if not round(p.X, p.Z, 1.75) and Land.pathDistance(p.X, p.Z, n) > HALF + 0.3 then
 						lay(p.X, p.Z, look, 0.8, ROW - 0.08, BRICKS[(row + s) % 3 + 1], Enum.Material.Brick, 0.24)
 					end
 				end

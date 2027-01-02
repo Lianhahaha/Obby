@@ -456,11 +456,11 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 		local g = Build.ground(p.X, p.Z)
 		Build.lamp(m, CFrame.lookAt(g, g + out), 6.4, Build.Warm, 26)
 	end
-	local board = CFrame.lookAt(foot, foot + out) * CFrame.new(-wide / 2 - 7, low + 4, 0)
-	for _, x in { -2.5, 2.5 } do
+	local board = CFrame.lookAt(foot, foot + out) * CFrame.new(-wide / 2 - 8, low + 4, 0)
+	for _, x in { -3.5, 3.5 } do
 		rod(m, "Post", board * V(x, -5, 0.3), board * V(x, 1.6, 0.3), 0.36, TIMBER, wood)
 	end
-	Build.sign(m, board, V(5.4, 2.1, 0.3), "Tree village", "Up the stairs")
+	Build.sign(m, board, V(7.6, 2.1, 0.3), "Tree village", "Up the stairs")
 	return on
 end
 

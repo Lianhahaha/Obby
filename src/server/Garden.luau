@@ -652,8 +652,8 @@ local function places(parent: Instance, random: Random)
 	end
 	local pool = V(Land.Pool.x, mid.Y, Land.Pool.z)
 	local look = CFrame.lookAt(mid, pool)
-	Build.bench(m, look * CFrame.new(-7.4, 0, 1) * CFrame.Angles(0, -0.2, 0))
-	Build.bench(m, look * CFrame.new(7.4, 0, 1) * CFrame.Angles(0, 0.2, 0))
+	Build.bench(m, look * CFrame.new(-8, 0, 0.6) * CFrame.Angles(0, -0.2, 0))
+	Build.bench(m, look * CFrame.new(8, 0, 0.6) * CFrame.Angles(0, 0.2, 0))
 	-- On the top: one bench over the valley, under a maple.
 	local top = by(-2, 17, 0)
 	local seat = ground(top.X, top.Z)

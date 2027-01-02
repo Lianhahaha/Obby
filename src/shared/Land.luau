@@ -110,7 +110,7 @@ Land.Paths = {
 	{ { -62, 62 }, { -70, 104 }, { -112, 141 }, { -172, 147 }, { -230, 119 }, { -266, 66 }, { -270, 8 }, { -262, -40 } }, -- through the garden
 	{ { -190, 138 }, { -185, 125 } }, -- and to the rotunda in it
 	{ { 6, 42 }, { -8, 4 }, { -19, -37 } },
-	{ { -19, -37 }, { 0, -78 }, { 2, -104 } }, { { -9.6, -57.5 }, { -17.5, -60.2 } }, -- to the foot of the hill, and to the pool under the falls
+	{ { -19, -37 }, { 0, -78 }, { 2, -104 } }, { { -9.6, -57.5 }, { -20.5, -61.2 } }, -- to the foot of the hill, and to the pool under the falls
 	{ { -262, -40 }, { -230, -62 }, { -211, -76 } }, { { -209, -100 }, { -172, -110 }, { -142, -92 } }, -- over the brook and back
 	{ { -134, -66 }, { -98, -47 }, { -60, -34 }, { -19, -37 } },
 	{ { -236, -34 }, { -252, -42 }, { -268, -50 } },
@@ -364,7 +364,16 @@ do
 			for i, s in spots do
 				local at_end = i == 1 or i == #spots
 				if s[3] < (if at_end then 4.5 else 2.5) and (i == 1 or spots[i - 1][3] >= s[3]) and (i == #spots or spots[i + 1][3] >= s[3]) then
-					add(s[1], s[2], 2)
+					-- The circle sits on the middle of the earlier path.
+					local c = Land.Curves[other].points
+					local best, x, z = math.huge, s[1], s[2]
+					for j = 1, #c - 1 do
+						local d, t = toLine(s[1], s[2], c[j][1], c[j][2], c[j + 1][1], c[j + 1][2])
+						if d < best then
+							best, x, z = d, c[j][1] + (c[j + 1][1] - c[j][1]) * t, c[j][2] + (c[j + 1][2] - c[j][2]) * t
+						end
+					end
+					add(x, z, 2)
 				end
 			end
 		end
