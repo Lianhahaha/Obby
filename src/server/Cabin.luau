@@ -190,7 +190,7 @@ function Cabin.build(m: Instance, cf: CFrame, plan: Plan): number
 	local random = Random.new(plan.seed)
 	local log = plan.log or LOG
 	local w, d = plan.wide / 2, plan.deep / 2
-	local doorTop = math.min(plan.tall - 0.9, 7.6)
+	local doorTop = math.min(plan.tall - 0.9, 10) -- tall enough for the biggest avatars
 	local sides: { [string]: { at: CFrame, long: number, flip: number } } = {
 		front = { at = cf * CFrame.new(0, 0, -d), long = plan.wide, flip = 1 },
 		back = { at = cf * CFrame.new(0, 0, d) * CFrame.Angles(0, math.pi, 0), long = plan.wide, flip = -1 },

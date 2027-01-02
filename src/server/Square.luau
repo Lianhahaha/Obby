@@ -679,8 +679,8 @@ function Square.build(parent: Instance, base: Vector3)
 	arbour(group(m, "Arbour"), spot(156, 55), random)
 	stage(group(m, "Stage"), spot(228, 64) * CFrame.Angles(0, math.pi, 0))
 	pool(group(m, "Pool"), spot(12, 50))
-	four(m, spot(-46, 54) * CFrame.Angles(0, math.rad(90), 0), 1)
-	four(m, spot(-72, 58) * CFrame.Angles(0, math.rad(90), 0), 2)
+	four(m, spot(-46, 58) * CFrame.Angles(0, math.rad(90), 0), 1)
+	four(m, spot(-72, 61) * CFrame.Angles(0, math.rad(90), 0), 2)
 
 	-- Trees in round tubs, each with a bench all the way round it.
 	for i, t in { { 131, 72, "Gold" }, { 141, 47, "BeechSlim" }, { 30, 64, "Gold" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "BeechSlim" }, { 165, 74, "BeechSlim" } } :: { any } do

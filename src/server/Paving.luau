@@ -11,9 +11,6 @@ local STONES = { C(142, 134, 126), C(128, 122, 117), C(154, 144, 132), C(118, 11
 local BRICKS = { C(120, 78, 62), C(108, 70, 58), C(132, 88, 68) }
 local MOSS = C(92, 100, 70)
 
--- The middle of every place where a circle is laid, and how many rings it has.
-local ROUNDS = { { Land.Spawn.x, Land.Spawn.z, 4 }, { -128, 245, 2 }, { -67, 104, 2 }, { -146, 146, 2 }, { 45, -35, 2 } }
-
 function Paving.build(parent: Instance)
 	local folder = Instance.new("Folder")
 	folder.Name = "Paving"
@@ -41,32 +38,32 @@ function Paving.build(parent: Instance)
 		end
 	end
 	local function round(x: number, z: number): boolean
-		for _, r in ROUNDS do
-			if (x - r[1]) ^ 2 + (z - r[2]) ^ 2 < (r[3] * ROW + 1.5) ^ 2 then
+		for _, r in Land.Rounds do
+			if (x - r.x) ^ 2 + (z - r.z) ^ 2 < (r.rings * ROW + 0.9) ^ 2 then
 				return true
 			end
 		end
 		return false
 	end
 
-	for _, r in ROUNDS do
-		lay(r[1], r[2], V(0, 0, -1), 2.4, 2.4, STONES[4], Enum.Material.Slate, 0.16)
-		for ring = 1, r[3] do
+	for _, r in Land.Rounds do
+		lay(r.x, r.z, V(0, 0, -1), 2.4, 2.4, STONES[4], Enum.Material.Slate, 0.16)
+		for ring = 1, r.rings do
 			local far = ring * ROW
 			local n = math.floor(far * math.pi * 2 / 2.5)
 			for i = 1, n do
 				local a = (i + ring * 0.5) / n * math.pi * 2
 				local out = V(math.cos(a), 0, math.sin(a))
-				lay(r[1] + out.X * far, r[2] + out.Z * far, out, math.pi * 2 * (far - 0.4) / n - 0.1, ROW - 0.12, STONES[random:NextInteger(1, #STONES)], Enum.Material.Slate, 0.19)
+				lay(r.x + out.X * far, r.z + out.Z * far, out, math.pi * 2 * (far - 0.4) / n - 0.1, ROW - 0.12, STONES[random:NextInteger(1, #STONES)], Enum.Material.Slate, 0.19)
 			end
 		end
-		local far = (r[3] + 0.5) * ROW + 0.45
+		local far = (r.rings + 0.5) * ROW + 0.45
 		local n = math.floor(far * math.pi * 2 / 1.9)
 		for i = 1, n do
 			local a = i / n * math.pi * 2
 			local out = V(math.cos(a), 0, math.sin(a))
-			if Land.pathDistance(r[1] + out.X * (far + 2), r[2] + out.Z * (far + 2)) > HALF then
-				lay(r[1] + out.X * far, r[2] + out.Z * far, out, 1.8, 0.8, BRICKS[i % 3 + 1], Enum.Material.Brick, 0.24)
+			if Land.pathDistance(r.x + out.X * (far + 2), r.z + out.Z * (far + 2)) > HALF then
+				lay(r.x + out.X * far, r.z + out.Z * far, out, 1.8, 0.8, BRICKS[i % 3 + 1], Enum.Material.Brick, 0.24)
 			end
 		end
 	end
@@ -95,18 +92,19 @@ function Paving.build(parent: Instance)
 				for _, wide in { first, second, HALF * 2 - first - second } do
 					local p = mid + right * (x + wide / 2)
 					x += wide
-					local taken = round(p.X, p.Z)
+					local taken, over = round(p.X, p.Z), false
 					for other = 1, n - 1 do -- where two paths meet, the one that was there first keeps its stones
 						if taken then
 							break
 						end
 						local c = Land.Curves[other]
 						if p.X > c.low[1] - 4 and p.X < c.high[1] + 4 and p.Z > c.low[2] - 4 and p.Z < c.high[2] + 4 then
-							taken = Land.near(c, p.X, p.Z) < HALF
-						end
+							local gap = Land.near(c, p.X, p.Z)
+							taken = gap < HALF - 0.9 -- a little over the edge, so no soil shows; those stones lie lower
+							over = over or gap < HALF + 1.3						end
 					end
 					if not taken then
-						lay(p.X, p.Z, look, wide - 0.1, ROW - 0.1, STONES[random:NextInteger(1, #STONES)], Enum.Material.Slate, 0.12 + random:NextNumber(0, 0.05))
+						lay(p.X, p.Z, look, wide - 0.1, ROW - 0.1, STONES[random:NextInteger(1, #STONES)], Enum.Material.Slate, if over then 0.07 else 0.12 + random:NextNumber(0, 0.05))
 					end
 				end
 				for _, s in { -1, 1 } do

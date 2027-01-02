@@ -119,7 +119,7 @@ local function cabin(parent: Instance, kit: Kit, random: Random)
 	part(m, "Porch", V(w + 0.6, 1.4, 5), cf * CFrame.new(0, -0.74, -d / 2 - 2.6), OAK, planks)
 	part(m, "Step", V(8, 0.5, 1.8), cf * CFrame.new(0, -0.42, -d / 2 - 5.9), WALNUT, planks)
 	local plan: Cabin.Plan = {
-		wide = w, deep = d, tall = tall, door = 5.6, roof = C(112, 44, 40), pitch = 44, seed = 512, chimney = 2,
+		wide = w, deep = d, tall = tall, door = 7.4, roof = C(112, 44, 40), pitch = 44, seed = 512, chimney = 2,
 		holes = {
 			{ wall = "front", at = -8.4, wide = 5, low = 3, high = 7 }, { wall = "front", at = 8.4, wide = 5, low = 3, high = 7 },
 			{ wall = "right", at = 0, wide = 5, low = 3, high = 7 },

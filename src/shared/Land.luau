@@ -106,13 +106,13 @@ Land.Paths = {
 	{ { 70, 0 }, { 45, -35 }, { 32, -60 } },
 	{ { 70, 0 }, { 98, 48 }, { 122, 96 } },
 	{ { 70, 0 }, { 20, 36 }, { -16, 59 } },
-	{ { -40, 68 }, { -66, 60 }, { -93, 47 } },
+	{ { -40, 68 }, { -66, 60 }, { -90, 48.5 } },
 	{ { -62, 62 }, { -70, 104 }, { -112, 141 }, { -172, 147 }, { -230, 119 }, { -266, 66 }, { -270, 8 }, { -262, -40 } }, -- through the garden
 	{ { -190, 138 }, { -185, 125 } }, -- and to the rotunda in it
-	{ { 6, 42 }, { -8, 4 }, { -18, -34 }, { -28, -56 } }, -- to the pool under the falls
-	{ { -20, -40 }, { 0, -78 }, { 2, -104 } }, -- and to the foot of the hill
+	{ { 6, 42 }, { -8, 4 }, { -19, -37 } },
+	{ { -19, -37 }, { 0, -78 }, { 2, -104 } }, { { -9.6, -57.5 }, { -17.5, -60.2 } }, -- to the foot of the hill, and to the pool under the falls
 	{ { -262, -40 }, { -230, -62 }, { -211, -76 } }, { { -209, -100 }, { -172, -110 }, { -142, -92 } }, -- over the brook and back
-	{ { -134, -66 }, { -98, -47 }, { -60, -34 }, { -18, -34 } },
+	{ { -134, -66 }, { -98, -47 }, { -60, -34 }, { -19, -37 } },
 	{ { -236, -34 }, { -252, -42 }, { -268, -50 } },
 	{ { -70, 104 }, { -72, 166 }, { -98, 216 }, { -128, 245 } }, -- to the playground
 	{ { -146, 146 }, { -152, 200 }, { -128, 245 } }, { { -166, 270 }, { -184, 269 } }, -- and from the garden, and on to the pitch
@@ -330,13 +330,59 @@ function Land.near(curve: Curve, x: number, z: number): number
 	return best
 end
 
--- "but" leaves one path out.
+-- Stone circles lie wherever paths meet or cross (Paving.luau): the middle, and how many rings of stone. A few are set by hand.
+export type Round = { x: number, z: number, rings: number, r: number }
+Land.Rounds = {} :: { Round }
+do
+	local function add(x: number, z: number, rings: number)
+		for _, o in Land.Rounds do
+			if (o.x - x) ^ 2 + (o.z - z) ^ 2 < 9 ^ 2 then
+				return
+			end
+		end
+		local _, bank = Land.water(x, z)
+		if bank > 7 then
+			table.insert(Land.Rounds, { x = x, z = z, rings = rings, r = rings * 2.2 + 1.95 })
+		end
+	end
+	add(Land.Spawn.x, Land.Spawn.z, 4)
+	for _, p in { { -19, -37, 3 }, { -128, 245, 2 }, { -67, 104, 2 }, { -146, 146, 2 }, { 45, -35, 2 } } do
+		add(p[1], p[2], p[3])
+	end
+	for n, curve in Land.Curves do
+		for other = 1, n - 1 do
+			-- Walk along the later path, and note where it comes nearest to the earlier one.
+			local spots: { { number } } = {}
+			for i = 1, #curve.points - 1 do
+				local a, b = curve.points[i], curve.points[i + 1]
+				local count = math.max(1, math.round(math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)))
+				for k = if i == 1 then 0 else 1, count do
+					local x, z = a[1] + (b[1] - a[1]) * k / count, a[2] + (b[2] - a[2]) * k / count
+					table.insert(spots, { x, z, Land.near(Land.Curves[other], x, z) })
+				end
+			end
+			for i, s in spots do
+				local at_end = i == 1 or i == #spots
+				if s[3] < (if at_end then 4.5 else 2.5) and (i == 1 or spots[i - 1][3] >= s[3]) and (i == #spots or spots[i + 1][3] >= s[3]) then
+					add(s[1], s[2], 2)
+				end
+			end
+		end
+	end
+end
+
+-- From the middle of the nearest path, or as far from a stone circle as if its edge were the edge of a path. "but" leaves one path out, and the circles.
 function Land.pathDistance(x: number, z: number, but: number?): number
 	local best = math.huge
 	for n, curve in Land.Curves do
 		local bx, bz = math.max(curve.low[1] - x, 0, x - curve.high[1]), math.max(curve.low[2] - z, 0, z - curve.high[2])
 		if n ~= but and bx * bx + bz * bz < best * best then
 			best = math.min(best, Land.near(curve, x, z))
+		end
+	end
+	if not but then
+		for _, o in Land.Rounds do
+			best = math.min(best, math.max(0, math.sqrt((x - o.x) ^ 2 + (z - o.z) ^ 2) - o.r + 4.1))
 		end
 	end
 	return best

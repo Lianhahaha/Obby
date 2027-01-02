@@ -487,7 +487,7 @@ local lines: { { number } } = {}
 for _, l in TreePlan.Lines do
 	table.insert(lines, { Land.Tree.x + l.x, Land.Tree.z + l.z, 11 })
 end
-local FREE = { { Land.Fire.x, Land.Fire.z, 17 }, { -72, -34, 14 }, { Land.Draught.x, Land.Draught.z, 12 }, { Land.Gate.x, Land.Gate.z, 16 }, { -78, 132, 11 }, { -262, -62, 12 }, { -24, -64, 9 }, { Land.Rotunda.x, Land.Rotunda.z, 13 } }
+local FREE = { { Land.Fire.x, Land.Fire.z, 17 }, { -72, -34, 14 }, { Land.Draught.x, Land.Draught.z, 12 }, { Land.Gate.x, Land.Gate.z, 16 }, { -84, 134, 10 }, { 44, 36, 10 }, { -262, -62, 12 }, { -24, -64, 13 }, { Land.Rotunda.x, Land.Rotunda.z, 13 } }
 -- Clear of everything that people walk to.
 function Garden.free(x: number, z: number): boolean
 	for _, list in { FREE, lines } do
@@ -507,7 +507,7 @@ local function open(x: number, z: number): boolean
 	-- The way to the stairs.
 	local along = tx * math.cos(TreePlan.Foot) + tz * math.sin(TreePlan.Foot)
 	local across = math.abs(tx * math.sin(TreePlan.Foot) - tz * math.cos(TreePlan.Foot))
-	if along > 0 and along < 76 and across < 8 then
+	if along > 0 and along < 80 and across < 11 then
 		return false
 	end
 	if Land.height(x, z) < 1.5 or Land.pathDistance(x, z) < 5.4 or Land.trail(x, z) < 5 or Land.steep(x, z) > 0.95 then
@@ -646,14 +646,14 @@ local function places(parent: Instance, random: Random)
 	local x, z = -25, -63
 	local mid = ground(x, z)
 	for i = 0, 18 do
-		local a, r = i * 2.4, math.sqrt(i / 18) * 6.4
+		local a, r = i * 2.4, math.sqrt(i / 18) * 3.7
 		local p = ground(mid.X + math.cos(a) * r, mid.Z + math.sin(a) * r)
 		small(rod(m, "Flag", p - V(0, 0.5, 0), p + V(0, 0.1, 0), random:NextNumber(2.6, 3.4), C(134, 126, 120):Lerp(MOSSY, random:NextNumber(0, 0.6)), slate))
 	end
 	local pool = V(Land.Pool.x, mid.Y, Land.Pool.z)
 	local look = CFrame.lookAt(mid, pool)
-	Build.bench(m, look * CFrame.new(-4.6, 0, 2.4) * CFrame.Angles(0, -0.2, 0))
-	Build.bench(m, look * CFrame.new(4.6, 0, 2.4) * CFrame.Angles(0, 0.2, 0))
+	Build.bench(m, look * CFrame.new(-7.4, 0, 1) * CFrame.Angles(0, -0.2, 0))
+	Build.bench(m, look * CFrame.new(7.4, 0, 1) * CFrame.Angles(0, 0.2, 0))
 	-- On the top: one bench over the valley, under a maple.
 	local top = by(-2, 17, 0)
 	local seat = ground(top.X, top.Z)

@@ -14,8 +14,9 @@ TreePlan.Height, TreePlan.Radius, TreePlan.Strands = 372, 24, 7
 TreePlan.Crown = { r = 228, y = 236, tall = 136 } -- the dome of leaves: how far it reaches, its middle, how far up and down from there
 TreePlan.Split = 128.1 -- where the trunks part
 -- The market square: a round deck with the trunk in its middle. Its boards lie in bands from ring to ring.
-TreePlan.Ring = { y = 60, inner = 22.5, outer = 82, bands = { 22.5, 31.5, 40.5, 53, 67, 82 } }
-TreePlan.Stair = { r = 36, wide = 7, hole = math.rad(27) } -- the winding flight comes up through the second band
+TreePlan.Ring = { y = 60, inner = 22.5, outer = 82, bands = { 22.5, 31.5, 44.5, 55, 68, 82 } }
+-- Some avatars are twice as wide and tall as others, so the whole way up is eleven wide with fourteen free overhead.
+TreePlan.Stair = { r = 38, wide = 11, hole = math.rad(40), land = 13.8 } -- the winding flight comes up through the second band
 TreePlan.Deck = { side = 20, front = -15, back = 20 } -- of a house: x from -side to side, the front looks at the trunk
 -- The library in the heart of the trunk, with its door on the side of the reading room. low and high are its floor and ceiling.
 TreePlan.Heart = { angle = math.rad(47.7), low = 60, high = 86, gallery = 73, r = 15.6, upper = 13.8, open = 9.6 }
@@ -57,10 +58,15 @@ function TreePlan.beside(house: House, x: number, y: number, z: number): P
 end
 
 -- The limb every house rests on.
+-- One crosses over the stairs: it lies close under the boards there, and is thinner, so nobody's head comes near it.
+function TreePlan.overStairs(house: House): boolean
+	return (house.angle - TreePlan.Open) % (math.pi * 2) < TreePlan.Foot - TreePlan.Open
+end
 function TreePlan.limb(house: House): { P }
 	local out: { P } = {}
+	local up = if TreePlan.overStairs(house) then 1 else 0
 	for _, p in {
-		{ 11, 40 }, { 26, 48 }, { 46, 51 }, { 66, 52.4 }, { 86, 53.5 }, { house.far - 12, house.y - 6.2 }, -- under the square, then up to the house
+		{ 11, 40 + up * 6 }, { 26, 48 + up * 5.4 }, { 46, 51 + up * 2.9 }, { 66, 52.4 + up * 1.5 }, { 86, 53.5 }, { house.far - 12, house.y - 6.2 }, -- under the square, then up to the house
 		{ house.far + 20, house.y - (if house.back then 6.6 else 5) }, { house.far + 42, house.y + (if house.back then -6 else 1) }, { house.far + 62, house.y + (if house.back then 6 else 10) }, -- it stays under a long deck
 	} do
 		table.insert(out, { math.cos(house.angle) * p[1], p[2], math.sin(house.angle) * p[1] })

@@ -124,9 +124,10 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 	-- Limbs under the houses.
 	for _, h in Plan.Houses do
 		local limb = Plan.limb(h)
+		local thin = if Plan.overStairs(h) then 0.8 else 1
 		for i = 2, #limb do
 			local a, b = limb[i - 1], limb[i]
-			bark(tree, base + V(a[1], a[2], a[3]), base + V(b[1], b[2], b[3]), ({ 0, 12, 11, 10, 9, 7.8, 6.6, 5.4, 4.4 })[i], true)
+			bark(tree, base + V(a[1], a[2], a[3]), base + V(b[1], b[2], b[3]), ({ 0, 12, 11, 10, 9, 7.8, 6.6, 5.4, 4.4 })[i] * (if i < 5 then thin else 1), true)
 		end
 	end
 
@@ -335,10 +336,10 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 		still(rod(m, "Joist", on(a, ring.outer - 2.5, ring.y - 1), on(b, ring.outer - 2.5, ring.y - 1), 1.2, TIMBER, wood))
 		still(rod(m, "Joist", on(a, 61, ring.y - 0.95), on(b, 61, ring.y - 0.95), 1.1, TIMBER, wood))
 		if not inHole((a + b) / 2) then
-			still(rod(m, "Joist", on(a, 42.5, ring.y - 0.9), on(b, 42.5, ring.y - 0.9), 1, TIMBER, wood))
+			still(rod(m, "Joist", on(a, 46, ring.y - 0.9), on(b, 46, ring.y - 0.9), 1, TIMBER, wood))
 		end
 		if i % 2 == 0 then
-			still(rod(m, "Beam", on(a, if inHole(a) then 41 else 24, ring.y - 0.8), on(a, ring.outer - 1, ring.y - 0.8), 0.9, TIMBER, wood))
+			still(rod(m, "Beam", on(a, if inHole(a) then 45 else 24, ring.y - 0.8), on(a, ring.outer - 1, ring.y - 0.8), 0.9, TIMBER, wood))
 			local along = ((a - Plan.Open) % TAU) / (Plan.Foot - Plan.Open)
 			if along > 1.04 or along < 0.36 and along > 0.02 then
 				still(rod(m, "Strut", on(a, ring.outer - 9, ring.y - 1.2), on(a, Plan.girth(ring.y - 30) - 1, ring.y - 30), 1.9, TIMBER, wood))
@@ -380,8 +381,8 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 	end
 	for i = 0, 5 do
 		local a = Plan.Open + (i + 0.8) * (Plan.Foot - Plan.Open) / 6
-		local y = ring.y - (ring.y - Plan.Landing) * (i + 0.8) / 6 + 8
-		local tip = on(a, stair.r - 2.6, y + 0.5)
+		local y = ring.y - (ring.y - Plan.Landing) * (i + 0.8) / 6 + 16.5 -- high over the tallest head
+		local tip = on(a, stair.r - stair.wide / 2 + 0.4, y + 0.5)
 		if y < ring.y - 3 then
 			still(rod(m, "Arm", on(a, Plan.girth(y) - 1, y), tip, 0.34, TIMBER, wood))
 			Rooms.hanging(m, tip, 1, 22, 0.16)
@@ -391,7 +392,7 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 	-- Winding flight, from the landing up to the square.
 	local r, wide = stair.r, stair.wide
 	local steps = math.ceil((ring.y - Plan.Landing) / 0.88)
-	local span = Plan.Foot - Plan.Open - 4.4 / r
+	local span = Plan.Foot - Plan.Open - (stair.land / 2 - 0.3) / r
 	local sides: { { Vector3 } } = { {}, {} }
 	for i = 0, steps - 1 do
 		local t = (i + 0.5) / steps
@@ -415,46 +416,47 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 			end
 		end
 	end
-	table.insert(sides[2], on(Plan.Foot - 4 / r, r + wide / 2 - 0.2, Plan.Landing))
+	table.insert(sides[2], on(Plan.Foot - (stair.land / 2 - 0.7) / r, r + wide / 2 - 0.2, Plan.Landing))
 	rail(m, sides[1])
 	rail(m, sides[2])
 
 	-- The landing, and the straight flight down between two roots.
 	local out = V(math.cos(Plan.Foot), 0, math.sin(Plan.Foot))
 	local land = CFrame.lookAt(on(Plan.Foot, r, Plan.Landing), on(Plan.Foot, r + 1, Plan.Landing)) -- looks away from the trunk
-	boards(m, land, 9, 7.8, random)
-	for _, x in { -4, 4 } do
-		for _, z in { -3.4, 3.2 } do
+	local deep = wide / 2 + 0.4
+	boards(m, land, stair.land, deep * 2, random)
+	for _, x in { -stair.land / 2 + 0.6, stair.land / 2 - 0.6 } do
+		for _, z in { -deep + 0.5, deep - 0.6 } do
 			local top = land * V(x, -0.4, z)
 			rod(m, "Leg", top, V(top.X, Build.ground(top.X, top.Z).Y - 1, top.Z), 0.8, TIMBER, wood)
 		end
 	end
-	local foot = on(Plan.Foot, r + 3.9 + 22, 0)
+	local foot = on(Plan.Foot, r + deep + 22, 0)
 	local low = Build.ground(foot.X, foot.Z).Y - base.Y
 	local count = math.ceil((Plan.Landing - low) / 0.88)
 	local flight: { { Vector3 } } = { {}, {} }
 	for i = 0, count - 1 do
-		local far = 4 + (i + 0.5) * 22 / count
+		local far = deep + 0.1 + (i + 0.5) * 22 / count
 		local y = Plan.Landing - (Plan.Landing - low) * (i + 1) / count
-		part(m, "Step", V(7, 0.34, 22 / count * 1.35), land * CFrame.new(0, y - Plan.Landing - 0.16, -far), PALE:Lerp(TIMBER, random:NextNumber(0, 0.7)), wood)
+		part(m, "Step", V(wide, 0.34, 22 / count * 1.35), land * CFrame.new(0, y - Plan.Landing - 0.16, -far), PALE:Lerp(TIMBER, random:NextNumber(0, 0.7)), wood)
 		if i % 4 == 0 or i == count - 1 then
-			for k, x in { -3.4, 3.4 } do
+			for k, x in { 0.1 - wide / 2, wide / 2 - 0.1 } do
 				table.insert(flight[k], land * V(x, y - Plan.Landing, -far))
 			end
 		end
 	end
-	for k, x in { -2.9, 2.9 } do
-		still(rod(m, "Stringer", land * V(x, -0.9, -3.6), land * V(x, low - Plan.Landing - 0.6, -26), 0.7, TIMBER, wood))
+	for k, x in { 0.6 - wide / 2, wide / 2 - 0.6 } do
+		still(rod(m, "Stringer", land * V(x, -0.9, 0.3 - deep), land * V(x, low - Plan.Landing - 0.6, -deep - 22), 0.7, TIMBER, wood))
 		rail(m, flight[k])
 	end
-	rail(m, { land * V(4.2, 0, 3.2), land * V(4.2, 0, -3.6) })
+	rail(m, { land * V(stair.land / 2 - 0.3, 0, deep - 0.6), land * V(stair.land / 2 - 0.3, 0, 0.3 - deep) })
 	-- Two lamps show where the way up begins.
-	for _, x in { -5.4, 5.4 } do
+	for _, x in { -wide / 2 - 2, wide / 2 + 2 } do
 		local p = foot + out:Cross(Vector3.yAxis) * x
 		local g = Build.ground(p.X, p.Z)
 		Build.lamp(m, CFrame.lookAt(g, g + out), 6.4, Build.Warm, 26)
 	end
-	local board = CFrame.lookAt(foot, foot + out) * CFrame.new(-10, low + 4, 0)
+	local board = CFrame.lookAt(foot, foot + out) * CFrame.new(-wide / 2 - 7, low + 4, 0)
 	for _, x in { -2.5, 2.5 } do
 		rod(m, "Post", board * V(x, -5, 0.3), board * V(x, 1.6, 0.3), 0.36, TIMBER, wood)
 	end
@@ -567,7 +569,7 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 	if look then
 		local room = cf * CFrame.new(0, 0, 7)
 		local tall = 11.2
-		local plan: Cabin.Plan = { wide = w, deep = d, tall = tall, door = 5.2, holes = look.holes, roof = look.roof, log = look.log, pitch = 46, seed = 90 + index }
+		local plan: Cabin.Plan = { wide = w, deep = d, tall = tall, door = 7.4, holes = look.holes, roof = look.roof, log = look.log, pitch = 46, seed = 90 + index }
 		local house = Build.group(g, "House")
 		local top = Cabin.build(house, room, plan)
 		local inside = Build.group(g, "Room")

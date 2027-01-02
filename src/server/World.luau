@@ -604,8 +604,8 @@ function World.build(): Folder
 		return CFrame.lookAt(at, at - Vector3.xAxis)
 	end
 	swing(props, west(-72, -34))
-	-- Benches come in pairs that face each other.
-	for _, spot in { { 40, 26 }, { -262, -66 }, { 84, 78 }, { -78, 128 } } do
+	-- Benches come in pairs that face each other, on the grass beside a path.
+	for _, spot in { { 44, 32 }, { -262, -66 }, { 84, 78 }, { -84, 130 } } do
 		local a, c = ground(spot[1], spot[2]), ground(spot[1], spot[2] + 9)
 		Build.bench(props, CFrame.lookAt(a, Vector3.new(c.X, a.Y, c.Z)))
 		Build.bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))

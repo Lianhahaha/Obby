@@ -27,11 +27,11 @@ local foot = on(Plan.Foot, 72, 0)
 character:PivotTo(CFrame.new(foot.X, Land.height(foot.X, foot.Z) + 5, foot.Z)) task.wait(1)
 local R = Plan.Stair.r
 go("landing", on(Plan.Foot, R, Plan.Landing))
-local span = Plan.Foot - Plan.Open - 4.4 / R
+local span = Plan.Foot - Plan.Open - (Plan.Stair.land / 2 - 0.3) / R
 for i = 1, 12 do local t = 1 - i / 12 go("stairs " .. i, on(Plan.Open + span * t, R, Plan.Ring.y - (Plan.Ring.y - Plan.Landing) * t), 2) end
 go("square", on(Plan.Houses[1].angle, 38, Plan.Ring.y))
 -- Once round the square, on the lane between the stalls and the tables.
-for i = 1, 20 do local a = Plan.Houses[1].angle - i * math.pi / 10 go("square " .. i, on(a, if i > 16 and i < 20 then 45 else 38.6, Plan.Ring.y)) end -- round the stairwell
+for i = 1, 20 do local a = Plan.Houses[1].angle - i * math.pi / 10 go("square " .. i, on(a, if i > 16 and i < 20 then 47.6 else 38.6, Plan.Ring.y)) end -- round the stairwell
 -- Out over every bridge to its house, and back.
 for _, h in Plan.Houses do
 	local p = Plan.beside(h, 0, 0, Plan.Deck.front + 2) local porch = base + Vector3.new(p[1], p[2], p[3])
@@ -39,7 +39,7 @@ for _, h in Plan.Houses do
 	go(h.name .. " over", porch, 2.4) go(h.name .. " back", on(h.angle, Plan.Ring.outer - 4, Plan.Ring.y), 2.4)
 	go("square", on(h.angle, 38.6, Plan.Ring.y))
 	local n = Plan.Houses[_ % 5 + 1]
-	for k = 1, 4 do local a = h.angle + math.pi * 0.4 * k / 4 go("square to " .. n.name, on(a, if _ == 1 then 43.5 else 38.6, Plan.Ring.y)) end
+	for k = 1, 4 do local a = h.angle + math.pi * 0.4 * k / 4 go("square to " .. n.name, on(a, if _ == 1 then 47.6 else 38.6, Plan.Ring.y)) end
 end
 do local h = Plan.Houses[1] go("square", on(h.angle, 40, Plan.Ring.y)) go("lane", on(h.angle, Plan.Ring.outer - 2, Plan.Ring.y)) end
 local sagged = 0
