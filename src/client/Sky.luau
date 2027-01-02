@@ -14,6 +14,7 @@ local Sleigh = require(script.Parent.Sleigh)
 
 local Ease = require(script.Parent.Ease)
 local Fog = require(script.Parent.Fog)
+local Wind = require(script.Parent.Wind)
 local Sky = {}
 
 type Mood = { clock: number, sun: number, stars: number, haze: number, density: number, exposure: number, air: Color3, decay: Color3, tint: Color3, ambient: Color3, snow: number }
@@ -118,6 +119,7 @@ function Sky.run()
 	Ease.Changed.Event:Connect(thin)
 
 	Fog.run()
+	Wind.run()
 
 	-- Gifts light the world tree, for everybody.
 	local GLASS = Color3.fromRGB(70, 78, 104)
@@ -231,7 +233,8 @@ function Sky.run()
 		birds.Volume = 0.3 * (1 - away * 0.4) * (1 - beyond)
 		crickets.Volume = 0.05 * (1 - away) + 0.12 * beyond
 		music.Volume = 0.28 * (1 - away * 0.75)
-		wind.Volume = 0.24 + away * 0.2 + beyond * 0.15
+		wind.Volume = 0.24 + away * 0.2 + beyond * 0.15 + Wind.Here * 0.42 -- one hears a gust come and go
+		wind.PlaybackSpeed = 1 + Wind.Here * 0.14
 		local near = math.clamp(1 - ((sleigh:FindFirstChild("Car4") :: Model):GetPivot().Position - camera.CFrame.Position).Magnitude / 260, 0, 1)
 		local ring = math.max((sleigh:GetAttribute("SoundBells") or 0) :: number, math.clamp(Sleigh.Speed / 60, 0, 0.5) * near)
 		bells.Volume += (ring - bells.Volume) * math.min(1, delta * 9)

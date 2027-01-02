@@ -11,18 +11,20 @@ local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 
 local Crowd = require(script.Parent.Crowd)
 local Ease = require(script.Parent.Ease)
+local Wind = require(script.Parent.Wind)
 local GuiService = game:GetService("GuiService")
 
 local Nature = {}
 
-local WIND = Vector3.new(-0.874, 0, 0.486) -- the same way as workspace.GlobalWind
+local WIND = Wind.Way
+local blow = Wind.blow
 local noise = math.noise
 
--- Gusts are waves that travel over the land, so the grass bends first here and then there.
+-- A breeze that is never quite still, and on top of it the great gusts of Wind.luau.
 local function gust(x: number, z: number, now: number): number
 	local along = x * WIND.X + z * WIND.Z
 	local across = z * WIND.X - x * WIND.Z
-	return 0.42 + noise(along / 46 - now * 0.34, across / 70, 4.2) * 0.95 + noise(along / 11 - now * 0.95, across / 13, 8.8) * 0.28
+	return 0.42 + noise(along / 46 - now * 0.34, across / 70, 4.2) * 0.95 + noise(along / 11 - now * 0.95, across / 13, 8.8) * 0.28 + blow(x, z, now) * 1.5
 end
 
 -- ── Who pushes ──────────────────────────────────────────────────────────────
@@ -81,8 +83,8 @@ local function fall(dt: number, now: number)
 		l.life += dt
 		local swing = math.sin(l.life * 2.6 + l.turn)
 		if l.at.Y > l.floor + 0.1 then
-			local blow = WIND * gust(l.at.X, l.at.Z, now) * 5 + Vector3.new(math.cos(l.turn), 0, math.sin(l.turn)) * swing * 4
-			l.v += (Vector3.new(blow.X, -3.4 - math.abs(swing) * 1.6, blow.Z) - l.v) * math.min(1, dt * 2.4)
+			local push = WIND * (gust(l.at.X, l.at.Z, now) * 5 + Wind.Here * 13) + Vector3.new(math.cos(l.turn), 0, math.sin(l.turn)) * swing * 4
+			l.v += (Vector3.new(push.X, -3.4 - math.abs(swing) * 1.6 + Wind.Here * 2.6, push.Z) - l.v) * math.min(1, dt * 2.4)
 			l.at += l.v * dt
 			l.part.CFrame = CFrame.new(l.at) * CFrame.Angles(swing * 0.8, l.turn + l.life * l.spin, math.cos(l.life * 2.6 + l.turn) * 0.7)
 		elseif l.life < 100 then
@@ -199,7 +201,7 @@ local function pose(tree: Tree, now: number)
 	local rx, rz = tree.lz * much, -tree.lx * much
 	local foot = CFrame.new(tree.x, tree.y, tree.z)
 	-- Leaves tremble more when the tree itself is moving.
-	local tremble = (if tree.bush then 0.022 else 0.006) + math.min(0.03, (math.abs(tree.vx) + math.abs(tree.vz)) * 0.12)
+	local tremble = (if tree.bush then 0.022 else 0.006) + math.min(0.03, (math.abs(tree.vx) + math.abs(tree.vz)) * 0.12) + Wind.Here * 0.008
 	for _, p in tree.pieces or open(tree) do
 		local n = #parts + 1
 		parts[n] = p.part
@@ -318,10 +320,18 @@ function Nature.run()
 
 		-- Now and then the wind takes a leaf by itself.
 		if not still and not Ease.Indoors and now > nextLeaf or nextLeaf - now > 60 then
-			nextLeaf = now + 0.3 + math.random() * 0.6
-			local tree = near[math.random(1, math.max(1, #near))]
-			if tree and not tree.bush and tree.pieces then
-				shed(Vector3.new(tree.x, tree.y + math.min(34, tree.tall * 0.6), tree.z), tree.color, Land.height(tree.x, tree.z), 1, 14)
+			nextLeaf = now + (0.3 + math.random() * 0.6) * (1 - Wind.Here * 0.86) -- a gust takes many
+			local tree: Tree? = nil
+			for try = 1, 12 do -- most of what stands about is flowers
+				local list = if try % 2 == 0 then close else near
+				local one = list[math.random(1, math.max(1, #list))]
+				if one and not one.bush and one.pieces then
+					tree = one
+					break
+				end
+			end
+			if tree then
+				shed(Vector3.new(tree.x, tree.y + math.min(34, tree.tall * 0.6), tree.z), tree.color, Land.height(tree.x, tree.z), if Wind.Here > 0.4 then 2 else 1, 14)
 			end
 		end
 		fall(dt, now)
