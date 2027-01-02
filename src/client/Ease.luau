@@ -19,17 +19,17 @@ export type Level = {
 	wings: number, -- butterflies
 	air: number, -- share of all particles
 	reach: { number }, -- how far each size is drawn; see sizeOf
-	bloom: number, bough: number, wood: number, arbor: number, deep: number, -- how far every second flower, cloud of leaves and forest tree, and the leaves over the houses are drawn
+	bloom: number, bough: number, wood: number, arbor: number, deep: number, tree: number, -- how far every second flower, cloud of leaves and forest tree, and the leaves over the houses are drawn
 	light: number, words: number, -- how far lamps shine and signs can be read
 	shadow: number, -- smallest thing that casts a shadow
 	crowd: number, faces: number, -- how many people are drawn whole, and how near they must be
 	blur: boolean, -- depth of field and sun rays
 }
 local LEVELS: { [number]: Level } = {
-	[0] = { tufts = 7, sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 55, 80, 110, 160 }, bloom = 14, bough = 28, wood = 45, arbor = 80, deep = 100, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
-	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, arbor = 90, deep = 150, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
-	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, arbor = 140, deep = 220, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
-	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, deep = 1e6, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
+	[0] = { tufts = 7, sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 55, 80, 110, 160 }, bloom = 14, bough = 28, wood = 45, arbor = 55, deep = 90, tree = 290, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
+	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, arbor = 90, deep = 150, tree = 400, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
+	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, arbor = 140, deep = 220, tree = 1e6, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
+	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, deep = 1e6, tree = 1e6, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
 }
 local Ease = { Level = 3, Now = LEVELS[3], Indoors = false, Changed = Instance.new("BindableEvent") }
 
@@ -44,7 +44,7 @@ local seen = Vector3.zero
 local bare: { [Instance]: boolean } = {} -- those whose shadow was taken away, to give it back on a higher level
 local dim: { [Instance]: number } = {} -- the full rate of every emitter
 
-local LAMP, WORDS, BLOOM, BOUGH, WOOD, ARBOR, BIG, DEEP = 6, 7, 8, 9, 10, 11, 12, 13
+local LAMP, WORDS, BLOOM, BOUGH, WOOD, ARBOR, BIG, DEEP, TREE = 6, 7, 8, 9, 10, 11, 12, 13, 14
 -- Leaves cost the most by far. From a distance half of them fill the same outline, so the other half is spare.
 local function spare(item: BasePart): boolean
 	if item.Name ~= "Leaves" or not item.Parent then
@@ -69,14 +69,14 @@ local function inner(item: BasePart): boolean
 	local p = tree:GetPivot().Position
 	return (math.floor(p.X * 1.3) + math.floor(p.Z * 1.7)) % 2 == 0
 end
--- The middle of the forest: from outside, the trees at its edge stand before it.
+-- The middle of the forest, and of the trees round Santa: from outside, those at the edge stand before it.
 local function deep(item: BasePart): boolean
 	local tree = item.Parent
-	if not tree or not tree.Parent or tree.Parent.Name ~= "Woods" or tree:GetAttribute("Kind") ~= "tree" then
+	if not tree or not tree.Parent or tree:GetAttribute("Kind") ~= "tree" then
 		return false
 	end
 	local p = (tree :: Model):GetPivot().Position
-	return Land.wood(p.X, p.Z) > 0.42
+	return if tree.Parent.Name == "Woods" then Land.wood(p.X, p.Z) > 0.24 else tree.Parent.Name == "Grove" and Land.grove(p.X, p.Z) > 0.85
 end
 local function sizeOf(item: Instance): number?
 	if item:IsA("BasePart") then
@@ -91,7 +91,7 @@ local function sizeOf(item: Instance): number?
 			return WOOD
 		end
 		if (item.Parent :: Instance):GetAttribute("Kind") == "tree" and not spare(item) then
-			return BIG -- crown and trunk go together
+			return TREE -- crown and trunk go together
 		end
 		if item.Name == "Leaves" and item:FindFirstAncestor("Arbor") and not spare(item) then
 			return ARBOR -- the leaves over the houses: from far off the crown hides them
@@ -114,7 +114,7 @@ local function sizeOf(item: Instance): number?
 end
 local high = false -- above the crowns of the forest, where one looks into its middle
 local function reachOf(size: number): number
-	return if size == LAMP then Ease.Now.light elseif size == WORDS then Ease.Now.words elseif size == BLOOM then Ease.Now.bloom elseif size == BOUGH then Ease.Now.bough elseif size == WOOD then Ease.Now.wood elseif size == ARBOR then Ease.Now.arbor elseif size == BIG then 1e6 elseif size == DEEP then Ease.Now.deep * (if high then 2.5 else 1) else Ease.Now.reach[size]
+	return if size == LAMP then Ease.Now.light elseif size == WORDS then Ease.Now.words elseif size == BLOOM then Ease.Now.bloom elseif size == BOUGH then Ease.Now.bough elseif size == WOOD then Ease.Now.wood elseif size == ARBOR then Ease.Now.arbor elseif size == BIG then 1e6 elseif size == TREE then Ease.Now.tree elseif size == DEEP then Ease.Now.deep * (if high then 2.5 else 1) else Ease.Now.reach[size]
 end
 
 local function set(item: Instance, on: boolean)
@@ -202,7 +202,7 @@ local function look(count: number)
 	-- With shadows on, big things stay: a tree behind a hill still throws its shadow over it. Strong computers need none of this.
 	high = eye.Y > 48
 	local cull = Ease.Level < 3 and not Ease.Indoors and workspace:GetAttribute("EaseAll") == nil
-	local last = if Ease.Level < 2 then DEEP else ARBOR
+	local last = if Ease.Level < 2 then TREE else ARBOR
 	if cull then
 		Hidden.eye(eye)
 	end

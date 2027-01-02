@@ -38,7 +38,7 @@ local function ground(x: number, z: number): number
 end
 
 -- The horizon: for each of so many directions, the steepest look upward that the land forces by each distance.
-local WAYS, STEP, STEPS = 96, 16, 34
+local WAYS, STEP, STEPS = 72, 16, 24
 local horizon: { number } = table.create(WAYS * STEPS, -math.huge)
 local cos, sin = table.create(WAYS, 0), table.create(WAYS, 0)
 for w = 1, WAYS do
@@ -56,7 +56,7 @@ local hx, hz = FOOT.X + math.cos(HOLE) * TreePlan.Stair.r, FOOT.Z + math.sin(HOL
 local toTrunk, behind, half, deck = 0, 0, 0, false -- how far the trunk is, its direction and half its width as an angle
 
 function Hidden.eye(eye: Vector3)
-	if (eye - drawn).Magnitude < 2.5 then
+	if (eye - drawn).Magnitude < 3.5 then
 		return
 	end
 	drawn = eye
