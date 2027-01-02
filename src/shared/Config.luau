@@ -16,6 +16,10 @@ return {
 	LookSwitch = 0.06, -- dead zone around side-on, so the stones do not flicker
 	LetGoDelay = 0.25, -- a stone that stops being real still holds this long
 
+	-- On hold: false shows "Coming soon", builds nothing behind it and lets nobody in
+	SleighOpen = false,
+	GateOpen = false,
+
 	-- The sleigh
 	BoardSeconds = 20,
 	StopsPerTrip = 3,

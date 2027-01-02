@@ -1,6 +1,7 @@
 --!strict
 -- Six reindeer, Santa's sleigh and three farm sledges. Every car faces its own -Z with its feet at y = 0.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config)
 local Build = require(script.Parent.Build)
 local Flight = require(ReplicatedStorage:WaitForChild("Shared").Flight)
 
@@ -245,6 +246,8 @@ function SleighModel.build(parent: Instance, dock: CFrame): Folder
 			santaSleigh(car, base)
 		else
 			cart(car, base, if index % 2 == 1 then GREEN else RED, index)
+		end
+		if index > 4 and Config.SleighOpen then
 			local ask = Instance.new("ProximityPrompt")
 			ask.Name = "HopIn"
 			ask.ActionText = "Hop in"

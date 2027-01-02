@@ -586,8 +586,10 @@ function World.build(): Folder
 	props.Name = "Props"
 	props.Parent = world
 
-	for i, data in Courses.List do
-		course(world, data, i)
+	if Config.GateOpen then
+		for i, data in Courses.List do
+			course(world, data, i)
+		end
 	end
 
 	WorldTree.build(props, Land.Tree.x, Land.Tree.z)
@@ -624,8 +626,10 @@ function World.build(): Folder
 	local first, last = steps[1], steps[#steps]
 	local start = Vector3.new(first.x + 20, Land.height(first.x + 20, first.z), first.z)
 	Portals.build(props, CFrame.lookAt(gate, gate + Vector3.new(6, 0, 16)), 1, true, CFrame.lookAlong(start + Vector3.new(-6, 4, 0), -Vector3.xAxis))
-	sign(props, ground(44, -58), Vector3.new(56, 0, -34), "The old gate", "Something is still on the other side.")
-	realm(world, start, last, CFrame.lookAt(gate + Vector3.new(3.4, 4, 9), gate + Vector3.new(12, 4, 32)))
+	sign(props, ground(44, -58), Vector3.new(56, 0, -34), "The old gate", if Config.GateOpen then "Something is still on the other side." else "Coming soon")
+	if Config.GateOpen then
+		realm(world, start, last, CFrame.lookAt(gate + Vector3.new(3.4, 4, 9), gate + Vector3.new(12, 4, 32)))
+	end
 	woods(world)
 	Grove.build(world)
 	litter(world)

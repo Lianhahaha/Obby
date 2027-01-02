@@ -3,46 +3,25 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Build = require(script.Parent.Build)
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config)
+local Runes = require(script.Parent.Runes)
 
 local Near = require(script.Parent.Near)
 local Portals = {}
 local V = Vector3.new
 local VIOLET, PALE = Color3.fromRGB(132, 40, 255), Color3.fromRGB(196, 140, 255)
 local STONE = Color3.fromRGB(84, 82, 92)
+local OPEN, COLD = Config.GateOpen, Color3.fromRGB(112, 104, 126) -- a gate that sleeps has no light in its runes
 
--- The old alphabet as strokes: x1, y1, x2, y2. The box is 1 tall and 0.7 wide.
-local RUNES: { { { number } } } = {
-	{ { -0.2, 0, -0.2, 1 }, { -0.2, 0.45, 0.3, 0.72 }, { -0.2, 0.72, 0.3, 1 } },
-	{ { -0.3, 0, -0.3, 1 }, { -0.3, 1, 0.3, 0.68 }, { 0.3, 0.68, 0.3, 0 } },
-	{ { -0.2, 0, -0.2, 1 }, { -0.2, 0.8, 0.25, 0.5 }, { 0.25, 0.5, -0.2, 0.2 } },
-	{ { -0.2, 0, -0.2, 1 }, { -0.2, 1, 0.3, 0.74 }, { -0.2, 0.7, 0.3, 0.44 } },
-	{ { -0.25, 0, -0.25, 1 }, { -0.25, 1, 0.25, 0.75 }, { 0.25, 0.75, -0.25, 0.5 }, { -0.25, 0.5, 0.3, 0 } },
-	{ { 0.25, 1, -0.2, 0.5 }, { -0.2, 0.5, 0.25, 0 } },
-	{ { -0.32, 0, 0.32, 1 }, { -0.32, 1, 0.32, 0 } },
-	{ { -0.3, 0, -0.3, 1 }, { 0.3, 0, 0.3, 1 }, { -0.3, 0.65, 0.3, 0.35 } },
-	{ { 0, 0, 0, 1 }, { 0, 0.5, -0.32, 1 }, { 0, 0.5, 0.32, 1 } },
-	{ { 0.22, 1, -0.22, 0.68 }, { -0.22, 0.68, 0.22, 0.34 }, { 0.22, 0.34, -0.22, 0 } },
-	{ { 0, 0, 0, 1 }, { 0, 1, -0.32, 0.68 }, { 0, 1, 0.32, 0.68 } },
-	{ { -0.32, 0, -0.32, 1 }, { 0.32, 0, 0.32, 1 }, { -0.32, 1, 0.32, 0 }, { -0.32, 0, 0.32, 1 } },
-	{ { 0, 1, -0.3, 0.68 }, { 0, 1, 0.3, 0.68 }, { -0.3, 0.68, 0.3, 0 }, { 0.3, 0.68, -0.3, 0 } },
-}
 local nextRune = 0
 
--- face looks out of the stone along its -Z. A dark groove with light at the bottom of it.
 local function rune(parent: Instance, face: CFrame, tall: number)
 	nextRune += 1
-	for _, s in RUNES[nextRune % #RUNES + 1] do
-		local a, b = V(-s[1], s[2] - 0.5, 0) * tall, V(-s[3], s[4] - 0.5, 0) * tall
-		local middle, d = (a + b) / 2, b - a
-		local turn = math.atan2(d.Y, d.X)
-		local at = face * CFrame.new(middle) * CFrame.Angles(0, 0, turn)
-		local groove = Build.part(parent, "Groove", V(d.Magnitude + tall * 0.12, tall * 0.17, 0.1), at, Color3.fromRGB(26, 22, 34), Enum.Material.Slate)
-		local light = Build.part(parent, "Rune", V(d.Magnitude + tall * 0.03, tall * 0.075, 0.14), at, VIOLET, Enum.Material.Neon)
-		for _, p in { groove, light } do
-			p.CanCollide, p.CastShadow = false, false
+	for _, line in Runes.carve(parent, face, tall, nextRune, if OPEN then VIOLET else COLD, OPEN) do
+		if OPEN then
+			line:SetAttribute("Beat", nextRune)
+			CollectionService:AddTag(line, "Rune")
 		end
-		light:SetAttribute("Beat", nextRune)
-		CollectionService:AddTag(light, "Rune")
 	end
 end
 
@@ -60,11 +39,39 @@ local function crystal(parent: Instance, at: Vector3, tall: number, random: Rand
 	for i = 1, 4 do
 		local lean = CFrame.new(at) * CFrame.Angles(random:NextNumber(-0.5, 0.5), random:NextNumber(0, 6), random:NextNumber(-0.5, 0.5))
 		local long = tall * (if i == 1 then 1 else random:NextNumber(0.35, 0.7))
-		local shard = Build.part(parent, "Crystal", V(long * 0.24, long, long * 0.24), lean * CFrame.new(0, long * 0.42, 0), VIOLET:Lerp(PALE, random:NextNumber(0, 0.6)), Enum.Material.Glass)
+		local shard = Build.part(parent, "Crystal", V(long * 0.24, long, long * 0.24), lean * CFrame.new(0, long * 0.42, 0), if OPEN then VIOLET:Lerp(PALE, random:NextNumber(0, 0.6)) else COLD:Lerp(STONE, random:NextNumber(0, 0.6)), Enum.Material.Glass)
 		shard.Transparency, shard.Reflectance = 0.15, 0.12
-		if i == 1 then
+		if i == 1 and OPEN then
 			Build.glow(shard, 14, 1, VIOLET)
 		end
+	end
+end
+
+-- The gate while there is nothing behind it: two leaves of old stone, shut, with cold runes and two words.
+local function asleep(m: Instance, middle: CFrame, scale: number)
+	local slab = Build.egg(m, "Door", V(11.5, 17.6, 1.1) * scale, middle, STONE:Lerp(Color3.fromRGB(58, 60, 66), 0.5), Enum.Material.Slate)
+	slab.CastShadow = false
+	local wall = Build.part(m, "Shut", V(9, 15, 1.2) * scale, middle, STONE, Enum.Material.Slate)
+	wall.Transparency, wall.CastShadow = 1, false
+	for _, turn in { 0, math.pi } do
+		local face = middle * CFrame.Angles(0, turn, 0) * CFrame.new(0, 0, -0.56 * scale)
+		for _, y in { 5, -5.2 } do -- the line between the leaves, free where the words stand
+			local seam = Build.part(m, "Seam", V(0.14, 4.4, 0.16) * scale, face * CFrame.new(0, y * scale, 0.14 * scale), Color3.fromRGB(24, 22, 30), Enum.Material.Slate)
+			seam.CanCollide, seam.CastShadow = false, false
+		end
+		for i, x in { -2.1, 2.1 } do
+			Runes.carve(m, face * CFrame.new(x * scale, 3.4 * scale, 0.1 * scale), 2.2 * scale, i * 5, COLD, false)
+		end
+	end
+	for _, side in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local gui = Instance.new("SurfaceGui")
+		gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = side, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40, 0.35
+		gui.Parent = wall
+		local words = Instance.new("TextLabel")
+		words.BackgroundTransparency, words.Position, words.Size = 1, UDim2.fromScale(0.03, 0.44), UDim2.fromScale(0.94, 0.14)
+		words.FontFace = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
+		words.TextScaled, words.TextColor3, words.Text = true, Color3.fromRGB(232, 222, 206), "Coming soon"
+		words.Parent = gui
 	end
 end
 
@@ -96,9 +103,11 @@ function Portals.build(parent: Instance, cf: CFrame, scale: number, realm: boole
 		block(m, if key then v(2.7, 3.9, 3.8) else v(2.34, 2.8, 3.1), at, random, if key then nil else 1.35 * scale)
 		if key then
 			for _, front in { -1, 1 } do
-				local gem = Build.egg(m, "Gem", v(1.3, 1.9, 0.8), at * CFrame.new(v(0, 0.1, front * 1.9)), VIOLET, Enum.Material.Neon)
-				gem:SetAttribute("Beat", 0)
-				CollectionService:AddTag(gem, "Rune")
+				local gem = Build.egg(m, "Gem", v(1.3, 1.9, 0.8), at * CFrame.new(v(0, 0.1, front * 1.9)), if OPEN then VIOLET else COLD, if OPEN then Enum.Material.Neon else Enum.Material.Glass)
+				if OPEN then
+					gem:SetAttribute("Beat", 0)
+					CollectionService:AddTag(gem, "Rune")
+				end
 			end
 		end
 	end
@@ -117,6 +126,10 @@ function Portals.build(parent: Instance, cf: CFrame, scale: number, realm: boole
 
 	-- The light itself: a dark sheet, a glowing skin, and arms that turn (the client moves them).
 	local middle = cf * CFrame.new(v(0, 8, 0))
+	if not OPEN then
+		asleep(m, middle, scale)
+		return m
+	end
 	local function sheet(name: string, size: Vector3, color: Color3, material: Enum.Material, transparency: number)
 		local p = Build.egg(m, name, size, middle, color, material)
 		p.Transparency, p.CastShadow = transparency, false

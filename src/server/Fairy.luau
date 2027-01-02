@@ -85,6 +85,26 @@ function Fairy.bell(parent: Instance, at: Vector3, drop: number, big: number, co
 	return m
 end
 
+-- A bronze lantern on a cord, for places where a flower would be too much.
+function Fairy.lantern(parent: Instance, at: Vector3, drop: number, big: number, light: number?): Model
+	local m = swinging(parent, "Hanging", at, drop + big)
+	local top, bronze = at - V(0, drop, 0), C(122, 84, 48)
+	small(rod(m, "Cord", at, top, 0.07, C(70, 54, 42), Enum.Material.Fabric))
+	small(egg(m, "Cap", V(big * 0.72, big * 0.4, big * 0.72), CFrame.new(top), bronze, metal))
+	small(rod(m, "Glass", top - V(0, big * 0.1, 0), top - V(0, big * 0.9, 0), big * 0.52, C(236, 214, 170), Enum.Material.Glass)).Transparency = 0.6
+	local flame = small(egg(m, "Flame", V(big * 0.2, big * 0.44, big * 0.2), CFrame.new(top - V(0, big * 0.52, 0)), Build.Flame, Enum.Material.Neon))
+	for i = 0, 3 do
+		local a = i / 4 * math.pi * 2 + 0.4
+		local out = V(math.cos(a), 0, math.sin(a)) * big * 0.29
+		small(rod(m, "Rib", top + out - V(0, big * 0.06, 0), top + out - V(0, big * 0.92, 0), 0.07, bronze, metal))
+	end
+	small(rod(m, "Base", top - V(0, big * 0.88, 0), top - V(0, big, 0), big * 0.68, bronze, metal))
+	if light then
+		Build.glow(flame, 9 + big * 6, light, C(255, 214, 176))
+	end
+	return m
+end
+
 function Fairy.toadstool(parent: Instance, at: CFrame, tall: number, color: Color3, glows: boolean?)
 	local lean = at * CFrame.Angles(math.sin(at.X * 3) * 0.13, 0, math.cos(at.Z * 3) * 0.13)
 	small(rod(parent, "Stalk", lean * V(0, -0.1, 0), lean * V(0, tall, 0), tall * 0.24, C(212, 200, 178), smooth))

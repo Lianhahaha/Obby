@@ -262,11 +262,26 @@ local function trip()
 	task.wait(1.5)
 end
 
+-- On hold: the sleigh stands in its place to be looked at. Nobody can sit in it, and no stop is built.
+local function rest()
+	sleigh = SleighModel.build(workspace, Flight.home())
+	for _, item in sleigh:GetDescendants() do
+		if item:IsA("Seat") then
+			item.Disabled = true
+		end
+	end
+	set({ Phase = "closed", Dock = Flight.home(), Title = "", Rule = "", EndsAt = 0 })
+end
+
 function Trip.run()
 	tellOne = Instance.new("RemoteEvent")
 	tellOne.Name = "Tell"
 	tellOne.Parent = ReplicatedStorage
 
+	if not Config.SleighOpen then
+		rest()
+		return
+	end
 	local places = Instance.new("Folder")
 	places.Name = "Stops"
 	places.Parent = workspace

@@ -3,6 +3,7 @@
 -- nutcrackers at the arch. Christmas.luau lends its strings of bulbs, garlands and gifts.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config)
 local Build = require(script.Parent.Build)
 local Cabin = require(script.Parent.Cabin)
 local Forest = require(script.Parent.Forest)
@@ -45,6 +46,14 @@ local function platform(parent: Instance, kit: Kit)
 	small(part(m, "Line", V(to - from, 0.03, 0.34), CFrame.new((from + to) / 2, y + 0.01, far - 0.7), GOLD, smooth))
 	-- One broad step toward the arch.
 	part(m, "Step", V(13, 0.24, 1.8), CFrame.new(124, S.y + 0.06, near - 0.9), WALNUT, planks)
+	if not Config.SleighOpen then
+		-- Two posts and a board before the carts, while there are no rides.
+		local at = CFrame.lookAt(V(133, y, far - 1.3), V(133, y, near))
+		for _, x in { -2.9, 2.9 } do
+			rod(m, "Post", at * V(x, 0, 0), at * V(x, 4.1, 0), 0.34, WALNUT, wood)
+		end
+		Build.sign(m, at * CFrame.new(0, 2.9, 0), V(6.2, 1.9, 0.26), "Coming soon", "The reindeer are resting")
+	end
 	-- Two benches with their backs to the field, and a chest between them.
 	for _, x in { 110, 141, 165 } do
 		Build.bench(m, CFrame.lookAt(V(x, y, near + 1.6), V(x, y, far)))

@@ -1,4 +1,4 @@
--- Visits the fairy court: walks in between the stems, sits in every petal chair and in the moon, and waits for the fairies.
+-- Visits the fairy court: walks in between the stems, sits in every place of the settles and in the moon, and waits for the fairies.
 -- Run in the client while the game is playing (dev/live/live.py run).
 local Players, RS, Run, Tags = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("CollectionService")
 local player = Players.LocalPlayer
@@ -21,17 +21,17 @@ for _, x in { 0, -1.6, 1.6 } do
 end
 human:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
 local chairs = Tags:GetTagged("CourtSeat")
-check(#chairs == 9, "nine chairs, found " .. #chairs)
+check(#chairs == 12, "twelve places on the settles, found " .. #chairs)
 local court = chairs[1] and chairs[1].Parent
 local seats = {}
 for _, s in court and court:GetChildren() or {} do if s:IsA("Seat") then table.insert(seats, s) end end
--- Room to walk: a full round outside the chairs and one inside them.
+-- Room to walk: a full round behind the settles, in through an open corner, and one round inside them.
 human:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
-for _, r in { 13.4, 6 } do for i = 0, 8 do local a = i / 9 * math.pi * 2 local goal, stop = at(math.sin(a) * r, 0, 13 - math.cos(a) * r), os.clock() + 4
+for _, r in { 13.4, 6 } do for i = 0, 9 do local a = i / 9 * math.pi * 2 local goal, stop = at(math.sin(a) * r, 0, 13 - math.cos(a) * r), os.clock() + 4
 	while os.clock() < stop and ((goal - root.Position) * Vector3.new(1, 0, 1)).Magnitude > 1.8 do human:MoveTo(goal) Run.Heartbeat:Wait() end
 	check(((goal - root.Position) * Vector3.new(1, 0, 1)).Magnitude < 2.2 and math.abs(feet() - at(0, 0, 0).Y) < 1.5, "round the court at " .. r .. " step " .. i) end end
 human:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
-check(#seats == 11, "eleven seats, found " .. #seats)
+check(#seats == 14, "fourteen seats, found " .. #seats)
 for i, s in seats do
 	human.Sit = false task.wait(0.25) s:Sit(human)
 	local stop = os.clock() + 2 while s.Occupant ~= human and os.clock() < stop do task.wait() end

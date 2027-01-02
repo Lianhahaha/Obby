@@ -3,6 +3,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config)
 local Build = require(script.Parent.Build)
 local Forest = require(script.Parent.Forest)
 local Workshop = require(script.Parent.Workshop)
@@ -446,7 +447,7 @@ function Christmas.build(parent: Instance)
 	local across = V(-along.Z, 0, along.X)
 	local gate = b - along * 7
 	local at = ground(gate.X, gate.Z)
-	arch(m, CFrame.lookAt(at, at - along), "Santa's sleigh", "Hop in. It stops where it wants to.")
+	arch(m, CFrame.lookAt(at, at - along), "Santa's sleigh", if Config.SleighOpen then "Hop in. It stops where it wants to." else "Rides coming soon")
 	for i = 1, 4 do
 		for _, side in { -1, 1 } do
 			local p = b - along * (8 + i * 8) + across * side * 5.4

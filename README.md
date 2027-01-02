@@ -1,7 +1,7 @@
 # Last Light
 
 A Roblox place to sit around in at golden hour, with a low glowing sun over rolling hills. Talk by the fire, swing under a world tree, ride warm air
-up to its crown and glide down. When you want a game, walk to the Christmas lights and hop in Santa's sleigh.
+up to its crown and glide down. The sleigh rides and the obstacle course are on hold and say "Coming soon".
 
 ## The land
 
@@ -15,6 +15,9 @@ seesaws, a roundabout, a boulder to climb and posts to hop along. Beside it is a
 first side to reach ten wins.
 
 ## The sleigh
+
+**On hold** (`SleighOpen = false` in `src/shared/Config.luau`): it stands there to be looked at, nobody can sit in it and no stop is built.
+Set to true, it works like this:
 
 Six reindeer in harness pull Santa's sleigh and three farm sledges, 14 seats in all. It leaves 20 seconds after the first person
 sits down, flies round the tree and stops at three of these places, in a new order every trip:
@@ -48,8 +51,8 @@ hammocks, a flower cart and a telescope. Four log houses and a fairy court
 hang in the branches round it: a hearth, a tea room, a story room and a dream room. Rope bridges join them to the
 square and to each other. They dip under your feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
 
-The house without walls is the **fairy court**: eight living stems under a roof of green and gold leaves, a floor laid as a flower, and nine
-light walnut chairs with ivory cushions round a moonwell. Fairies live behind small doors in the bark and in acorns that hang from the boughs. They fly
+The house without walls is the **fairy court**: eight living stems under a roof of green and gold leaves, a floor laid as a flower, and four
+long walnut settles in a square round a moonwell. A vein of light, bronze collars and a shield with a rune wind up every stem. Fairies live behind small doors in the bark and in acorns that hang from the boughs. They fly
 about the village, look at whoever stands still, and dance over the well when people sit together: two for every guest.
 
 ## The garden, the hill and the falls
@@ -86,6 +89,9 @@ Deep leather chairs stand round the middle, a carpet runs up the stair, and over
 of coloured glass.
 
 ## The old gate
+
+**On hold** (`GateOpen = false` in `src/shared/Config.luau`): a shut stone door with cold runes, and nothing is built behind it. Set to true, and after
+building the world again, it works like this:
 
 A stone arch with runes cut into it stands at the end of a side path. Walk through the violet light to reach
 the only obstacle course in the game, "The Way Out". The gate on its last deck brings you home.
@@ -186,13 +192,14 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `lune run tests/books.luau` checks that every book is whole and that its pages lose no word.
 - `dev/bot/Library.luau` climbs the library, borrows and reads every book, and carries one too far.
 - `dev/bot/Market.luau` uses every stall, line, bell and table on the square in the running game.
-- `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops in the open Studio window, then removes the robot again.
+- `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops (both switches in Config must be true) in the open Studio window, then removes the robot again.
 - `dev/bot/Garden.luau` walks the path up the hill, the bridges over the brook and the way behind the falls.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
 - `dev/bot/Woods.luau` walks the forest path, the glade, all nooks (and sits on every seat in them), the clearing and the workshop.
 - `dev/bot/Headroom.luau` (on the server) checks that no leaf of any tree hangs at head height and that the sleigh's way is clear.
 - `dev/bot/Play.luau` uses everything on the playground and scores a goal.
-- `dev/bot/Court.luau` sits in every chair of the fairy court and waits for the fairies.
+- `dev/bot/Closed.luau` checks that nobody gets through the shut gate or into the resting sleigh.
+- `dev/bot/Court.luau` sits in every place of the fairy court and waits for the fairies.
 - `dev/bot/Hidden.luau` looks for anything that `Hidden.luau` hides although it can be seen.
 - `dev/bot/Crowd.luau` puts 30 moving avatars in one place to measure how smooth a full server is. It checks nothing by itself.
 
