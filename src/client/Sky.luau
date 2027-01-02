@@ -13,14 +13,15 @@ local TreePlan = require(Shared.TreePlan)
 local Sleigh = require(script.Parent.Sleigh)
 
 local Ease = require(script.Parent.Ease)
+local Fog = require(script.Parent.Fog)
 local Sky = {}
 
 type Mood = { clock: number, sun: number, stars: number, haze: number, density: number, exposure: number, air: Color3, decay: Color3, tint: Color3, ambient: Color3, snow: number }
 
 -- The last sun comes in flat from the west (-X), where the sky is brightest.
 local FIELD: Mood = {
-	clock = 17.45, sun = 3.1, stars = 0, haze = 1.7, density = 0.3, exposure = 0.18, snow = 7,
-	air = Color3.fromRGB(255, 190, 106), decay = Color3.fromRGB(222, 156, 116), tint = Color3.fromRGB(255, 242, 224), ambient = Color3.fromRGB(172, 140, 120),
+	clock = 17.45, sun = 2.7, stars = 0, haze = 2.1, density = 0.34, exposure = 0.2, snow = 7,
+	air = Color3.fromRGB(255, 190, 106), decay = Color3.fromRGB(222, 156, 116), tint = Color3.fromRGB(255, 242, 224), ambient = Color3.fromRGB(190, 158, 134),
 }
 local STOP: Mood = {
 	clock = 17.45, sun = 2.4, stars = 0, haze = 1.5, density = 0.3, exposure = 0.25, snow = 16,
@@ -72,7 +73,7 @@ function Sky.run()
 		end)
 	end
 
-	-- A few last fireflies, a few flakes, and mist on the grass. All of it stays around the camera.
+	-- A few last fireflies, and a few flakes (the fog is in Fog.luau). All of it stays around the camera.
 	local cloud = Instance.new("Part")
 	cloud.Name = "Air"
 	cloud.Anchored = true
@@ -115,24 +116,7 @@ function Sky.run()
 	thin()
 	Ease.Changed.Event:Connect(thin)
 
-	local ground = cloud:Clone()
-	ground:ClearAllChildren()
-	ground.Name = "Mist"
-	ground.Size = Vector3.new(210, 1, 210)
-	ground.Parent = workspace
-	local mist = Instance.new("ParticleEmitter")
-	mist.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	mist.Shape, mist.ShapeStyle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume
-	mist.Rate, mist.Lifetime = 5, NumberRange.new(11, 16)
-	mist.Speed, mist.SpreadAngle = NumberRange.new(0.2, 0.8), Vector2.new(180, 180)
-	mist.Acceleration = Vector3.new(-0.1, 0, 0.06)
-	mist.Rotation, mist.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-3, 3)
-	mist.Size = NumberSequence.new(16, 30)
-	mist.Squash = NumberSequence.new(-1.1)
-	mist.Color = ColorSequence.new(Color3.fromRGB(226, 186, 178))
-	mist.LightInfluence, mist.LightEmission = 0.7, 0.1
-	mist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.92), NumberSequenceKeypoint.new(0.7, 0.92), NumberSequenceKeypoint.new(1, 1) })
-	mist.Parent = ground
+	Fog.run()
 
 	-- Gifts light the world tree, for everybody.
 	local GLASS = Color3.fromRGB(70, 78, 104)
@@ -174,7 +158,7 @@ function Sky.run()
 	end)
 	local turn = 0
 
-	local away, beyond, shade = 0, 0, 0
+	local away, beyond, shade, squint = 0, 0, 0, 0
 	local trunk, indoors = Vector3.new(Land.Tree.x, Land.height(Land.Tree.x, Land.Tree.z), Land.Tree.z), false
 	RunService.RenderStepped:Connect(function(delta)
 		local camera = workspace.CurrentCamera
@@ -211,14 +195,20 @@ function Sky.run()
 		if math.abs(under - shade) < 0.004 then
 			shade = under -- once settled, the light stops changing, and the engine need not work it out anew
 		end
+		-- Whoever looks straight into the sun narrows their eyes a little.
+		local stare = math.clamp((camera.CFrame.LookVector:Dot(Lighting:GetSunDirection()) - 0.78) / 0.2, 0, 1)
+		squint += ((if beyond == 1 then 0 else stare) - squint) * math.min(1, delta * 2.5)
+		if math.abs(squint - stare) < 0.004 then
+			squint = stare
+		end
 		-- A golden haze between the stems: it lights the wood from behind and takes the wall of dark trunks away.
 		local mist = math.clamp((shade - 0.2) / 0.8, 0, 1)
-		bloom.Intensity, bloom.Threshold = 0.55 - mist * 0.35, 1.5 + mist -- or a white shirt glows in the lifted light
+		bloom.Intensity, bloom.Threshold = 0.3 - mist * 0.15, 1.7 + mist * 0.8 -- or a white shirt glows in the lifted light
 		air.Density = number("density") + mist * 0.05
 		air.Haze = number("haze") + mist * 0.25
 		air.Color = color("air"):Lerp(LEAFY, mist * 0.8)
 		air.Decay = color("decay"):Lerp(LEAFY, mist * 0.6)
-		Lighting.ExposureCompensation = number("exposure") + math.min(shade, 0.17) * 1.2 + mist * (if Lighting.GlobalShadows then 0.32 else 0) -- without shadows the sun shines through the leaves
+		Lighting.ExposureCompensation = number("exposure") - squint * 0.5 + math.min(shade, 0.17) * 1.2 + mist * (if Lighting.GlobalShadows then 0.32 else 0) -- without shadows the sun shines through the leaves
 		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.95)
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.7)
 		grade.TintColor = color("tint")
@@ -236,7 +226,6 @@ function Sky.run()
 		end
 		local focus = camera.Focus.Position
 		cloud.CFrame = CFrame.new(focus + Vector3.new(0, 6, 0))
-		ground.CFrame = CFrame.new(focus.X, if gone then 421 else Land.height(focus.X, focus.Z) + 1.5, focus.Z)
 
 		birds.Volume = 0.3 * (1 - away * 0.4) * (1 - beyond)
 		crickets.Volume = 0.05 * (1 - away) + 0.12 * beyond
