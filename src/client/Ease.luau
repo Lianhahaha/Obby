@@ -28,8 +28,8 @@ export type Level = {
 local LEVELS: { [number]: Level } = {
 	[0] = { sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 70, 100, 120, 160 }, bloom = -100, bough = 28, wood = 45, arbor = 55, deep = 90, tree = 290, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
 	{ sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 110, 160, 230, 360 }, bloom = -100, bough = 60, wood = 110, arbor = 90, deep = 150, tree = 400, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
-	{ sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 130, bough = 110, wood = 170, arbor = 140, deep = 220, tree = 1e6, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
-	{ sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, deep = 1e6, tree = 1e6, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
+	{ sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 130, bough = 110, wood = 170, arbor = 140, deep = 220, tree = 1e6, light = 90, words = 100, shadow = 9, crowd = 10, faces = 70, blur = false },
+	{ sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, deep = 1e6, tree = 1e6, light = 1e6, words = 1e6, shadow = 3, crowd = 24, faces = 140, blur = true },
 }
 local Ease = { Level = 3, Now = LEVELS[3], Indoors = false, Changed = Instance.new("BindableEvent") }
 

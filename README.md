@@ -46,7 +46,7 @@ with two tents and a fire, swings in a meadow, and a lily pond with a pier and d
 
 ## The tree village
 
-Stairs wind up between the roots of the great tree to the market square, a round deck 164 studs across with cherry trees in tubs, swings under wisteria,
+Stairs wind up between the roots of the great tree to the market square, a round deck 164 studs across: a fire bowl with benches round it, benches at the rail that look out into the evening, trees in tubs, swings under wisteria,
 hammocks, a flower cart and a telescope. Four log houses and a fairy court
 hang in the branches round it: a hearth, a tea room, a story room and a dream room. Rope bridges join them to the
 square and to each other. They dip under your feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
@@ -102,21 +102,21 @@ the only obstacle course in the game, "The Way Out". The gate on its last deck b
 stays below 26 frames a second for nine seconds steps down by itself, unless its player chose a level. The lower levels leave out what cannot be seen from
 where you stand: small things far away, every second flower and cloud of leaves in the distance, trees deep in the forest,
 the shadows of small things. Only the land around a player is sent to their device (streaming, set in `default.project.json`).
-What stands behind a hill, the great trunk or the deck of the square is not drawn either (`src/client/Hidden.luau`); the grass
-carpet lies where the camera looks; the middle of the forest is left out while its edge stands before it. The great tree is always
+What stands behind a hill, the great trunk or the deck of the square is not drawn either (`src/client/Hidden.luau`); on weak phones
+every second flower is left out for good, so none springs up before your feet; the middle of the forest is left out while its edge stands before it. The great tree is always
 drawn whole. Land further than 448 studs leaves the device again, and a coarse copy of the hills stands in for it.
 Solid wood shuts the library in, so from inside the land is not drawn, and from outside the library is not. Bridges nobody
 stands on take turns to swing, and trees move less when a device is late.
 `src/server/Near.luau` asks for the ground at the other end before anybody is carried there.
 
 In a crowd, `src/client/Crowd.luau` lists everybody once per frame for all that needs to know where people are. Only the
-nearest eight bodies bend the grass, and people far away lose their shadows, trails and small accessories. Players walk through
+nearest eight bodies can shake a tree, and people far away lose their shadows, trails and small accessories. Players walk through
 each other (`src/server/People.luau`), so nobody is ever stuck in a doorway or on a bridge.
 
 To try a level out while playing, set the attribute `EaseWish` on Workspace to 0, 1, 2 or 3.
 
 The game has no settings of its own. It follows the Roblox menu: **Graphics Quality** 1-2 is potato, 3-4 low, 5-7 medium, 8-10
-high, Automatic lets the game decide; **Volume** works as everywhere, and **Reduce motion** keeps trees and grass still.
+high, Automatic lets the game decide; **Volume** works as everywhere, and **Reduce motion** keeps trees and flowers still.
 
 ## Open it
 
@@ -150,6 +150,7 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/server/World.luau`, `Forest.luau` | The field and the one forest of about 800 trees: pine, slim beech, oak, redwood, maple and beech, no leaf lower than 15 studs |
 | `src/shared/TreePlan.luau`, `src/server/WorldTree.luau` | The great tree: where its limbs grow, the stairs, bridges and houses |
 | `src/server/Canopy.luau` | What grows over the houses and round the trunk: boughs, ivy, vines |
+| `src/server/Settle.luau` | The long bench of the court and the square |
 | `src/server/Court.luau`, `src/server/Fairy.luau` | The fairy court; bellflowers, doors, acorn cottages, and the urns and troughs of flowers |
 | `src/client/Fairies.luau` | Those who live there |
 | `src/server/Paving.luau` | Slate, brick edges and stone circles on every path |
@@ -176,7 +177,7 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/server/SleighModel.luau` | Harness, sleigh, sledges |
 | `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
 | `src/server/Stops/` | One file for each mini game |
-| `src/client/Nature.luau` | Spring physics: grass bends under feet, trees sway, shake when hit and lose leaves |
+| `src/client/Nature.luau` | Spring physics: trees and flowers sway in the wind, trees shake when hit and lose leaves |
 | `src/client/Wings.luau` | Butterflies |
 | `src/client/Bridges.luau` | Rope bridges that sag, roll and carry a wave |
 | `src/client/Hidden.luau` | What hills, trunk and deck hide from the eye |
