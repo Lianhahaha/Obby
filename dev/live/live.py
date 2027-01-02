@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 def studio():
     reply = ask("tools/call", {"name": "list_roblox_studios", "arguments": {}}, 15)
     for s in json.loads(reply["result"]["content"][0]["text"])["studios"]:
-        if s["name"].startswith("LastLight"):
+        if s["name"].startswith(("LastLight", "Grove")) or "'s Place:" in s["name"]:
             return s["id"]
     sys.exit("no open Last Light window with MCP on")
 
