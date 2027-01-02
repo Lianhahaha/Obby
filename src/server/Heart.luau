@@ -177,51 +177,51 @@ local function shell(m: Instance, base: Vector3, bark: Bark)
 	local last: Vector3? = nil
 	for i = 0, 6 do
 		local a = i / 6 * math.pi
-		local p = frame * V(math.cos(a) * 5.4, h.low + 10.6 + math.sin(a) * 3.4, -21.6)
+		local p = frame * V(math.cos(a) * 5, h.low + 9 + math.sin(a) * 3.4, -21.6)
 		if last then
 			bark(m, last, p, 3, true)
 		end
 		last = p
 	end
 	for _, s in { -1, 1 } do
-		bark(m, frame * V(s * 5.7, h.low - 3, -21.4), frame * V(s * 5.4, h.low + 10.6, -21.6), 3.8, true)
-		bark(m, frame * V(s * 6.9, h.low - 2, -22.6), frame * V(s * 6, h.low + 5, -22.4), 1.6, false)
+		bark(m, frame * V(s * 5.4, h.low - 3, -21.4), frame * V(s * 5, h.low + 9, -21.6), 3.8, true)
+		bark(m, frame * V(s * 6.6, h.low - 2, -22.6), frame * V(s * 5.6, h.low + 5, -22.4), 1.6, false)
 	end
 end
 
 local function door(m: Instance, frame: CFrame)
 	local low = Plan.Heart.low
 	local at = frame * CFrame.new(0, low, 0) -- -Z leads out
-	part(m, "Threshold", V(7.6, 0.5, 9.4), at * CFrame.new(0, -0.23, -19), WALNUT, planks)
+	part(m, "Threshold", V(7, 0.5, 9.4), at * CFrame.new(0, -0.23, -19), WALNUT, planks)
 	for _, s in { -1, 1 } do
-		part(m, "Jamb", V(0.6, 11.2, 7.6), at * CFrame.new(s * 3.6, 5.6, -18.9), WALNUT, planks)
-		small(rod(m, "Trim", at * V(s * 3.4, 0, -22.9), at * V(s * 3.4, 11, -22.9), 0.6, OAK, wood))
-		small(rod(m, "Trim", at * V(s * 3.4, 0, -15.2), at * V(s * 3.4, 11, -15.2), 0.6, OAK, wood))
+		part(m, "Jamb", V(0.6, 9.6, 7.6), at * CFrame.new(s * 3.3, 4.8, -18.9), WALNUT, planks)
+		small(rod(m, "Trim", at * V(s * 3, 0, -22.9), at * V(s * 3, 9.4, -22.9), 0.6, OAK, wood))
+		small(rod(m, "Trim", at * V(s * 3, 0, -15.2), at * V(s * 3, 9.4, -15.2), 0.6, OAK, wood))
 		part(m, "Cheek", V(3, 13, 0.6), at * CFrame.new(s * 4.9, 6.5, -15), DARK, planks)
 	end
-	part(m, "Lintel", V(7.8, 0.6, 7.6), at * CFrame.new(0, 11.3, -18.9), WALNUT, planks)
-	part(m, "Over", V(7.2, 1.6, 0.6), at * CFrame.new(0, 12.2, -15), DARK, planks)
+	part(m, "Lintel", V(7.2, 0.6, 7.6), at * CFrame.new(0, 9.7, -18.9), WALNUT, planks)
+	part(m, "Over", V(7.2, 3.2, 0.6), at * CFrame.new(0, 11.4, -15), DARK, planks)
 	-- A carved board fills the bow over the door.
-	part(m, "Over", V(9, 3.2, 1), at * CFrame.new(0, 13, -21.2), WALNUT, planks)
-	Build.sign(m, at * CFrame.new(0, 12.9, -23.7), V(10.4, 2.1, 0.3), "Heartwood Library", "Books older than the tree")
+	part(m, "Over", V(8.6, 3.6, 1), at * CFrame.new(0, 11.4, -21.2), WALNUT, planks)
+	Build.sign(m, at * CFrame.new(0, 11.3, -23.7), V(10.4, 2.1, 0.3), "Heartwood Library", "Books older than the tree")
 	-- Two leaves that swing in when somebody comes (Library.luau on the client).
 	for _, s in { -1, 1 } do
 		local leaf = group(m, "Leaf")
-		local hinge = at * CFrame.new(s * 3.27, 0.1, -21.6)
+		local hinge = at * CFrame.new(s * 2.95, 0.1, -21.6)
 		for i = 0, 3 do
-			small(part(leaf, "Plank", V(0.78, 10.7, 0.36), hinge * CFrame.new(-s * (0.42 + i * 0.8), 5.35, 0), if i % 2 == 0 then OAK else C(116, 88, 64), wood))
+			small(part(leaf, "Plank", V(0.7, 9.1, 0.36), hinge * CFrame.new(-s * (0.38 + i * 0.72), 4.55, 0), if i % 2 == 0 then OAK else C(116, 88, 64), wood))
 		end
-		for _, y in { 1.6, 8.8 } do
-			small(part(leaf, "Strap", V(3, 0.32, 0.44), hinge * CFrame.new(-s * 1.6, y, 0), Build.Iron, metal))
+		for _, y in { 1.6, 7.4 } do
+			small(part(leaf, "Strap", V(2.7, 0.32, 0.44), hinge * CFrame.new(-s * 1.45, y, 0), Build.Iron, metal))
 		end
-		small(rod(leaf, "Ring", hinge * V(-s * 2.85, 4.4, -0.3), hinge * V(-s * 2.85, 4.4, -0.36), 0.7, BRASS, metal))
+		small(rod(leaf, "Ring", hinge * V(-s * 2.5, 4.4, -0.3), hinge * V(-s * 2.5, 4.4, -0.36), 0.7, BRASS, metal))
 		leaf.WorldPivot = hinge
 		leaf:SetAttribute("Swing", s * math.rad(100))
 		CollectionService:AddTag(leaf, "HeartDoor")
 	end
 	for _, s in { -1, 1 } do
-		small(rod(m, "Arm", at * V(s * 5.6, 10.8, -23), at * V(s * 5.6, 11, -25.4), 0.26, OAK, wood))
-		Rooms.hanging(m, at * V(s * 5.6, 10.9, -25.2), 0.9, 18, 0.34)
+		small(rod(m, "Arm", at * V(s * 4.2, 8.4, -23), at * V(s * 4.2, 8.6, -25.4), 0.26, OAK, wood))
+		Rooms.hanging(m, at * V(s * 4.2, 8.5, -25.2), 0.9, 18, 0.34)
 	end
 end
 

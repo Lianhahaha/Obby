@@ -569,7 +569,7 @@ local function house(m: Instance, base: Vector3, h: Plan.House, index: number)
 	if look then
 		local room = cf * CFrame.new(0, 0, 7)
 		local tall = 11.2
-		local plan: Cabin.Plan = { wide = w, deep = d, tall = tall, door = 7.4, holes = look.holes, roof = look.roof, log = look.log, pitch = 46, seed = 90 + index }
+		local plan: Cabin.Plan = { wide = w, deep = d, tall = tall, door = 5.2, holes = look.holes, roof = look.roof, log = look.log, pitch = 46, seed = 90 + index }
 		local house = Build.group(g, "House")
 		local top = Cabin.build(house, room, plan)
 		local inside = Build.group(g, "Room")

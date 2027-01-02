@@ -209,7 +209,7 @@ function Dress.inside(name: string, m: Instance, room: CFrame, w: number, d: num
 	OWN[name](m, room, w, d, tall, random)
 end
 
--- Boxes of flowers under the front windows, and a mat. w and d are the outside of the walls.
+-- Boxes of flowers under the front windows, a bench, a wreath and a mat. w and d are the outside of the walls.
 function Dress.outside(m: Instance, room: CFrame, w: number, d: number, holes: { Hole }, random: Random)
 	local front = room * CFrame.new(0, 0, -d / 2 - 1.1)
 	for _, h in holes do
@@ -223,6 +223,11 @@ function Dress.outside(m: Instance, room: CFrame, w: number, d: number, holes: {
 	end
 	small(part(m, "Mat", V(4.4, 0.08, 2.6), front * CFrame.new(0, 0.05, -1.4), C(150, 112, 74), Enum.Material.Carpet))
 	small(part(m, "Mat", V(3.8, 0.09, 2), front * CFrame.new(0, 0.06, -1.4), C(104, 76, 56), Enum.Material.Carpet))
+	-- A wreath over the door.
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		small(egg(m, "Wreath", V(0.75, 0.6, 0.5), front * CFrame.new(math.cos(a) * 0.95, 9.2 + math.sin(a) * 0.95, -0.4) * CFrame.Angles(0, 0, a), if i % 4 == 1 then RUST else MOSS, Enum.Material.LeafyGrass))
+	end
 end
 
 Dress.floorLamp = floorLamp
