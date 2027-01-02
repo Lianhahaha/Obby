@@ -1,7 +1,7 @@
 --!strict
--- The trees of these woods: a stout round stem, a few bare boughs that leave it half way up and bend once like an elbow,
--- and long feathered leaves that hang over in open clouds, dark below and olive where the sun lies on them. Bark, leaves
--- and wood are our own (drawn and grown by dev/trees). Each kind is put together once and then only copied.
+-- The trees of these woods: a short stout stem that forks low, boughs that go out and sweep up, and tall ragged plumes of
+-- feathered leaves that stand on them, dark below and olive where the sun lies. Bark, leaves and wood are our own (drawn
+-- and grown by dev/trees). Each kind is put together once and then only copied.
 local Models = game:GetService("ServerStorage"):WaitForChild("Nature")
 local Shapes = require(script.Parent.Shapes)
 
@@ -11,8 +11,8 @@ local RGB = Color3.fromRGB
 
 -- "room": how near another tree may stand. "share": how common it is. "shades": of its leaves below, between and on top.
 type Look = { room: number, share: number, shades: { Color3 }, bark: Color3, falls: Color3, leaf: string? }
-local DARK = { RGB(97, 115, 76), RGB(118, 136, 82), RGB(141, 155, 91) }
-local OLIVE = { RGB(111, 118, 72), RGB(136, 140, 79), RGB(161, 161, 89) }
+local DARK = { RGB(80, 89, 68), RGB(99, 109, 75), RGB(124, 132, 87) }
+local OLIVE = { RGB(95, 98, 68), RGB(118, 119, 76), RGB(144, 141, 87) }
 local WARM, GREY = RGB(214, 198, 182), RGB(190, 184, 176)
 local LOOKS: { Look } = {
 	{ room = 14.5, share = 4, shades = DARK, bark = WARM, falls = RGB(74, 82, 46) }, -- a straight stem and five arms
@@ -74,8 +74,8 @@ function Elder.make(kind: number): Model
 		local from = (Models:FindFirstChild(look.leaf or (if i % 2 == 1 then "SprayA" else "SprayB")) :: Model):FindFirstChild("Leaves") :: MeshPart
 		local p = from:Clone()
 		p.Name = "Leaves"
-		p.Size = V(l[4], l[4] * 0.74, l[5])
-		p.CFrame = CFrame.new(l[1], l[2], l[3]) * CFrame.Angles(math.sin(l[7] * 5) * 0.22, l[7], math.cos(l[7] * 7) * 0.22)
+		p.Size = V(l[4], l[5], l[4])
+		p.CFrame = CFrame.new(l[1], l[2], l[3]) * CFrame.fromAxisAngle(V(math.sin(l[9]), 0, -math.cos(l[9])), l[8]) * CFrame.Angles(0, l[7], 0)
 		still(p)
 		local skin = p:FindFirstChildOfClass("SurfaceAppearance") :: any
 		skin.Color = look.shades[l[6]]

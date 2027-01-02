@@ -273,8 +273,8 @@ local function wish(player: Player)
 	record.lastDay = today
 	local pays = Market.wish(record.streak)
 	Progress.acorns(player, pays)
-	tell(player, if record.streak > 1 then string.format("Day %d in a row. The pool gives you %d acorns.", record.streak, pays)
-		else string.format("The pool gives you %d acorns. Come back tomorrow for more.", pays), 6)
+	tell(player, if record.streak > 1 then string.format("Day %d in a row. The fountain gives you %d acorns.", record.streak, pays)
+		else string.format("The fountain gives you %d acorns. Come back tomorrow for more.", pays), 6)
 end
 
 -- Acorns on the ground -----------------------------------------------------------------------------------------------------

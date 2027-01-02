@@ -19,7 +19,12 @@ if __name__=='__main__':
     want=sys.argv[1:]; 
     try: done=json.load(open('ids.json'))
     except FileNotFoundError: done={}
-    jobs=[('SprayA',lambda:puff(*PUFF[0]),4),('SprayB',lambda:puff(*PUFF[1]),4)]+[('Wood'+str(i+1),(lambda k=k:build(k)[0]),1) for i,k in enumerate(K)]
+    jobs=[('SprayA',lambda:plume(*PLUME[0]),5),('SprayB',lambda:plume(*PLUME[1]),5)]+[('Wood'+str(i+1),(lambda k=k:build(k)[0]),1) for i,k in enumerate(K)]
+    if want==['place']:                                      # everything in ids.json into the open place
+        for name,t in done.items():
+            wood=name[:4]=='Wood'; maps='s.NormalMapContent=Content.fromUri("rbxassetid://114495524262729") s.RoughnessMapContent=Content.fromUri("rbxassetid://85505725856783") s.AlphaMode=Enum.AlphaMode.Overlay' if wood else 's.AlphaMode=Enum.AlphaMode.Transparency'
+            print(name,run(f'''local N=game.ServerStorage.Nature local p=game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri("rbxassetid://{t['id']}"),{{CollisionFidelity=Enum.CollisionFidelity.Default,RenderFidelity=Enum.RenderFidelity.Automatic}}) p.Name="{'Trunk' if wood else 'Leaves'}" p.DoubleSided={str(not wood).lower()} p.Material=Enum.Material.{'Wood' if wood else 'Fabric'} p.Color=Color3.fromRGB(163,162,165) local s=Instance.new("SurfaceAppearance") s.ColorMapContent=Content.fromUri("rbxassetid://{'104171168893759' if wood else '78887584830453'}") {maps} s.Parent=p local m=Instance.new("Model") m.Name="{name}" m:SetAttribute("Kind","tree") m:SetAttribute("Tall",p.Size.Y) p.Parent=m local a=N:FindFirstChild("{name}") if a then a:Destroy() end m.Parent=N return tostring(p.Size)''','Edit',40),flush=True)
+        sys.exit()
     for name,f,sc in jobs:
         if name in done and name not in want: continue
         t=time.time(); p,mid,size=pack(f(),sc); r=run(LUA%(*p,name),'Edit',50); print(name,len(''.join(p))//1000,'KB',r,round(time.time()-t,1),flush=True)

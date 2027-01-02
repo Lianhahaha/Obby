@@ -19,10 +19,10 @@ local prompts = setmetatable({}, { __index = function(_, use)
 end })
 local function front(id) local at = prompts["shop:" .. id].Parent.CFrame return (at * CFrame.new(0, 0.5, -3)).Position end
 
--- Acorns: standing on one gives one.
+-- Acorns: standing on one gives one. Only those within streaming reach can be counted here.
 local before = has("Acorns")
 local one = CS:GetTagged("Acorn")[1]
-check(#CS:GetTagged("Acorn") >= Shop.Acorns / 2, "acorns lie about: " .. #CS:GetTagged("Acorn"))
+check(#CS:GetTagged("Acorn") >= Shop.Acorns / 5, "acorns lie about: " .. #CS:GetTagged("Acorn"))
 put(one:GetPivot().Position + Vector3.new(0, 2, 0))
 check(until_(function() return has("Acorns") > before end, 2), "an acorn is picked up")
 -- Buying from far away must not work.
