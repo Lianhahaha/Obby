@@ -178,13 +178,13 @@ function Court.build(parent: Instance, cf: CFrame, random: Random)
 		group:SetAttribute("Kind", "crown")
 		group:SetAttribute("Tall", 22)
 		group:SetAttribute("Leaf", C(150, 170, 84))
-		CollectionService:AddTag(group, "Sway")
+		CollectionService:AddTag(group, "Plant")
 		group.Parent = m
 		-- Young green, and every other bough turned to gold.
 		local gold = C(255, 222, 122):Lerp(C(255, 240, 160), random:NextNumber())
 		local fresh = C(176, 240, 120):Lerp(C(224, 255, 156), random:NextNumber())
 		Forest.spray(group, rib(i, 18, 17.6), random:NextNumber(12, 14), random, "BeechSlim", if i % 2 == 0 then gold else fresh)
-		Forest.spray(group, rib(i, 11.6, 22.6), random:NextNumber(12, 14), random, "Beech", fresh)
+		Forest.spray(group, rib(i, 11.6, 22.6), random:NextNumber(12, 14), random, "BeechSlim", fresh)
 		Forest.spray(group, rib(i + 0.5, 16.2, 20), random:NextNumber(12, 14), random, "BeechSlim", fresh)
 		Forest.spray(group, rib(i + 0.5, 19, 16.4), random:NextNumber(7, 9), random, "BeechSlim", if i % 2 == 0 then fresh else gold)
 		-- Lights from stem to stem, a bronze lantern at every one, and ferns in the moss at its foot.

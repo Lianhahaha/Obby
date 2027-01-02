@@ -45,7 +45,7 @@ local function cluster(parent: Instance, from: Vector3, tall: number): Model
 	m:SetAttribute("Kind", "crown")
 	m:SetAttribute("Tall", tall)
 	m:SetAttribute("Leaf", C(104, 122, 58))
-	CollectionService:AddTag(m, "Sway")
+	CollectionService:AddTag(m, "Plant")
 	m.Parent = parent
 	return m
 end
@@ -82,9 +82,9 @@ function Canopy.build(tree: Instance, base: Vector3, bark: Bark)
 		if n(0, 1) < 0.07 then
 			shade = C(255, 226, 130) -- a bough that has turned to gold
 		end
-		-- Leaves over leaves would shade each other black, so only every third casts a shadow.
+		-- Leaves over leaves would shade each other black, so only every sixth casts a shadow.
 		local p = Forest.spray(m, at, across, random, if across < 19 then LEAVES[random:NextInteger(1, #LEAVES)] else nil, shade)
-		p.CastShadow = n(0, 1) < 0.33
+		p.CastShadow = n(0, 1) < 0.16
 		if out then
 			-- Flat on a roof or a wall, and far enough off that no leaf comes through when the wind moves it.
 			p.Size *= V(1, 0.6, 1)

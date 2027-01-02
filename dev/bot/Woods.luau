@@ -1,4 +1,4 @@
--- Walks the forest path under the fallen giant to the fire in the glade, and Santa's clearing: arch, platform, workshop, fire.
+-- Walks through Santa's clearing: arch, platform, workshop, fire.
 -- Run in the client while playing; the answer is in workspace's attribute "Woods".
 local Players, RS, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService")
 local player = Players.LocalPlayer
@@ -22,35 +22,6 @@ local function go(name, x, z, slack)
 	end
 end
 local fast = Run.PreSimulation:Connect(function() human.WalkSpeed = 30 end)
-local path = Land.Paths[#Land.Paths]
-drop(path[3][1], path[3][2])
-for i = 3, #path - 1 do for k = 1, 5 do local t = k / 5 go("path " .. i .. "." .. k, path[i][1] + (path[i + 1][1] - path[i][1]) * t, path[i][2] + (path[i + 1][2] - path[i][2]) * t) end end
-local G = Land.Glade
-for i = 0, 6 do local a = math.rad(90 + i * 51) go("round the glade " .. i, G.x + math.cos(a) * 11.6, G.z + math.sin(a) * 11.6) end
--- The nooks: in from the path, and a seat in each of them.
-for _, n in Land.Nooks do
-	drop(n.from[1], n.from[2])
-	local dx, dz = n.x - n.from[1], n.z - n.from[2]
-	local long = math.sqrt(dx * dx + dz * dz)
-	local stay = if n.name == "pond" then 13 else 9
-	for k = 1, 3 do local t = (long - stay) / long * k / 3 go(n.name .. " way in " .. k, n.from[1] + dx * t, n.from[2] + dz * t) end
-	local home = workspace.World.Props.Nooks:FindFirstChild(n.name)
-	local seats = {}
-	for _, s in home and home:GetDescendants() or {} do if s:IsA("Seat") then table.insert(seats, s) end end
-	human:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
-	local sat = 0
-	for _, s in seats do
-		for _ = 1, 4 do -- a body that has just got up refuses the next seat for a moment
-			human.Sit = false task.wait(0.35) s:Sit(human)
-			local stop = os.clock() + 0.6 while s.Occupant ~= human and os.clock() < stop do task.wait() end
-			if s.Occupant == human then break end
-		end
-		if s.Occupant == human then sat += 1 end
-	end
-	human.Sit = false task.wait(0.3)
-	human:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
-	if #seats >= 3 and sat == #seats then good += 1 else bad += 1 table.insert(out, string.format("FAIL seats of %s: %d of %d", n.name, sat, #seats)) end
-end
 local S = Land.Paths[2]
 drop(S[2][1], S[2][2])
 go("under the arch", S[3][1], S[3][2]) go("the platform", 128, 119) go("along it", 156, 119) go("off it", 156, 110) go("cocoa", 152, 106)

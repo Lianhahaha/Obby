@@ -1,6 +1,6 @@
 --!strict
--- Gusts of wind. Every twenty seconds or so one comes up in the east and rolls over the land like a wave: grass and trees bow
--- as it passes, leaves fly along with it, a few pale streaks show its way, and it can be heard coming. It follows from the
+-- Gusts of wind. Every twenty seconds or so one comes up in the east and rolls over the land like a wave: grass bows
+-- as it passes, lanterns swing, a few pale streaks show its way, and it can be heard coming. It follows from the
 -- time alone, so the same gust reaches every player and nothing has to be sent.
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")

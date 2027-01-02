@@ -35,9 +35,10 @@ Land.Rotunda = { x = -180, z = 112, r = 11 } -- the pavilion among the flowers
 Land.Play = { x = -128, z = 274, r = 40, y = 9 } -- the playground, before the front of the tree
 Land.Pitch = { x = -222, z = 268, wide = 27, deep = 17 } -- and a small football pitch beside it, on the same level
 
--- Open land that rolls like dunes. No two hills are alike: each has its own length, width, height, turn and bend.
+-- Open land that rolls like a calm sea: wide soft mounds, two to four people high, that run into each other. No two are
+-- alike: each has its own length, width, height, turn and bend.
 Land.Level = 7
-Land.HillMost = 54
+Land.HillMost = 36
 local BUMPS: { Bump } = {
 	{ x = 70, z = 0, r = 60, h = 5 },
 	{ x = -150, z = 20, r = 200, h = 7 },
@@ -56,40 +57,23 @@ do
 		end
 		local a, d = dice() * math.pi * 2, math.sqrt(dice()) * 790
 		local x, z = math.cos(a) * d, math.sin(a) * d
-		local wide = 48 + dice() ^ 1.6 * 82
-		local long = wide * (1 + dice() ^ 1.4 * 1.5)
-		local h = math.min(wide * (0.26 + dice() * 0.15), 16 + dice() * 36)
+		local wide = 72 + dice() ^ 1.3 * 78
+		local long = wide * (1 + dice() ^ 1.4 * 1.1)
+		local h = math.min(wide * (0.15 + dice() * 0.09), 11 + dice() * 15)
 		local turn = dice() * math.pi
 		local apart = true
 		for _, o in Land.Hills do
-			if (o.x - x) ^ 2 + (o.z - z) ^ 2 < ((o.wide + wide) * 0.55) ^ 2 then
+			if (o.x - x) ^ 2 + (o.z - z) ^ 2 < ((o.wide + wide) * 0.5) ^ 2 then
 				apart = false
 				break
 			end
 		end
-		local bend = (dice() - 0.5) * 0.7
+		local bend = (dice() - 0.5) * 0.5
 		if apart then
 			table.insert(Land.Hills, { x = x, z = z, cos = math.cos(turn), sin = math.sin(turn), long = long, wide = wide, h = h, bend = bend, far = (long * 1.35) ^ 2 })
 		end
 	end
 end
-
--- All the woods stand in one place, north of the wires. Everything else is open grass.
-Land.Wood = { x = -5, z = -345, rx = 172, rz = 146 }
-Land.Glade = { x = -30, z = -385, r = 30 }
-Land.Fallen = { -27, -247, 27, -292 } -- a giant that lies over the path (Woodland.luau)
--- Small places to rest beside the forest path (Nooks.luau). "from" is where one comes from.
-Land.Nooks = {
-	{ name = "picnic", x = -9, z = -222, r = 16, bare = 12.5, from = { 19, -235 } },
-	{ name = "hammocks", x = 47, z = -253, r = 16, bare = 5.5, from = { 15, -242 } },
-	{ name = "camp", x = -52, z = -309, r = 18, bare = 14.5, from = { -18, -320 } },
-	{ name = "swings", x = 19, z = -331, r = 17, bare = 7, from = { -20, -329 } },
-	{ name = "pond", x = 18, z = -396, r = 18, bare = 13, from = { -6, -368 } },
-}
-Land.Blossom = { { 74, -226 }, { -62, -352 }, { 52, -408 } } -- trees in flower, a few only
-Land.Giants = {
-	{ -120, -262, 82 }, { 96, -272, 88 }, { -30, -440, 104 }, { 128, -384, 94 }, { 60, -340, 78 }, { -115, -400, 88 },
-}
 
 -- Firs round the clearing. The row of cars and the way it flies out (z = 130) stays open.
 Land.Firs = {
@@ -116,8 +100,6 @@ Land.Paths = {
 	{ { -236, -34 }, { -252, -42 }, { -268, -50 } },
 	{ { -70, 104 }, { -72, 166 }, { -98, 216 }, { -128, 245 } }, -- to the playground
 	{ { -146, 146 }, { -152, 200 }, { -128, 245 } }, { { -166, 270 }, { -184, 269 } }, -- and from the garden, and on to the pitch
-	{ { 19, -235 }, { 2, -227 } }, { { 15, -242 }, { 35, -249 } }, { { -18, -320 }, { -38, -314 } }, { { -20, -329 }, { 6, -331 } }, { { -26, -357 }, { -6, -368 }, { 8, -384 } }, -- to the nooks
-	{ { 45, -35 }, { 74, -92 }, { 62, -160 }, { 22, -228 }, { -14, -300 }, { -30, -376 } }, -- into the woods
 }
 
 -- A trail winds up behind the hill. Every point has its own height, and the slope is cut away beside it.
@@ -243,7 +225,7 @@ local function open(x: number, z: number): number
 	if x > 0 then -- the sleigh comes in low over this side
 		calm = math.min(calm, smooth((math.abs(z - Land.Station.z) - 22) / 60 + math.max(0, x - 250) / 130))
 	end
-	return calm * (1 - 0.72 * smooth(Land.wood(x, z) * 1.8 + 0.8)) -- in the woods the ground only breathes
+	return calm
 end
 
 function Land.roll(x: number, z: number): number
@@ -252,7 +234,7 @@ function Land.roll(x: number, z: number): number
 		return 0
 	end
 	-- Bending the grid a little takes the last regular outline away.
-	local wx, wz = x + math.noise(x / 85, z / 85, 51) * 26, z + math.noise(x / 85, z / 85, 77) * 26
+	local wx, wz = x + math.noise(x / 140, z / 140, 51) * 30, z + math.noise(x / 140, z / 140, 77) * 30
 	local h = 0
 	for _, o in Land.Hills do
 		local dx, dz = wx - o.x, wz - o.z
@@ -265,7 +247,7 @@ function Land.roll(x: number, z: number): number
 			end
 		end
 	end
-	h += (math.noise(x / 130, z / 130, 15) + 0.4) * 9
+	h += (math.noise(x / 190, z / 190, 15) + 0.4) * 8
 	return math.max(-2, h) * free
 end
 
@@ -275,7 +257,7 @@ function Land.height(x: number, z: number): number
 		local rim = math.clamp((math.sqrt(dx * dx + dz * dz) - Land.Realm.r) / 60, 0, 1)
 		return Land.Realm.y + math.noise(x / 60, z / 60, 5.5) * 5 + rim * rim * (46 + 20 * math.noise(x / 40, z / 40, 2.2))
 	end
-	local h = Land.Level + math.noise(x / 210, z / 210, 3.7) * 1.8 + math.noise(x / 70, z / 70, 9.1) * 0.7
+	local h = Land.Level + math.noise(x / 210, z / 210, 3.7) * 1.8 + math.noise(x / 90, z / 90, 9.1) * 0.5
 	for _, b in BUMPS do
 		local dx, dz = (x - b.x) / b.r, (z - b.z) / b.r
 		h += b.h * math.exp(-(dx * dx + dz * dz) * 1.6)
@@ -397,17 +379,11 @@ function Land.pathDistance(x: number, z: number, but: number?): number
 	return best
 end
 
--- Above zero inside the woods, one in the middle. The border wanders, so it does not look drawn.
-function Land.wood(x: number, z: number): number
-	local dx, dz = (x - Land.Wood.x) / Land.Wood.rx, (z - Land.Wood.z) / Land.Wood.rz
-	return 1 - (dx * dx + dz * dz) + math.noise(x / 60, z / 60, 12.4) * 0.3
-end
-
 -- Above zero where firs stand round Santa's clearing: a ring of forest with a wandering border.
 function Land.grove(x: number, z: number): number
 	local d = math.sqrt((x - Land.Station.x) ^ 2 + (z - Land.Station.z - 8) ^ 2)
-	local edge = 205 + math.noise(x / 55, z / 55, 33) * 60
-	return math.min((d - 86) / 40, (edge - d) / 40)
+	local edge = 172 + math.noise(x / 55, z / 55, 33) * 50
+	return math.min((d - 86) / 40, (edge - d) / 40, (z - 24) / 30) -- toward the field the land stays open
 end
 
 -- How far a spot is from everything that needs open ground. Trees only grow where this is positive.
@@ -421,15 +397,6 @@ function Land.clear(x: number, z: number): number
 		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(Land.Draught.x, Land.Draught.z, 16)
 	)
 	best = math.min(best, Land.play(x, z) - 6)
-	best = math.min(best, from(Land.Glade.x, Land.Glade.z, Land.Glade.r))
-	for _, n in Land.Nooks do
-		best = math.min(best, from(n.x, n.z, n.r))
-	end
-	local lying = toLine(x, z, Land.Fallen[1], Land.Fallen[2], Land.Fallen[3], Land.Fallen[4])
-	best = math.min(best, lying - 6)
-	for _, giant in Land.Giants do
-		best = math.min(best, from(giant[1], giant[2], giant[3] * 0.24))
-	end
 	-- The lane the sleigh lands and leaves in, and the wires.
 	if x > -80 and x < 360 then
 		best = math.min(best, math.abs(z - Land.Station.z) - 24)

@@ -13,10 +13,7 @@ local Build = require(script.Parent.Build)
 local Trees = require(script.Parent.Trees)
 local WorldTree = require(script.Parent.WorldTree)
 local Christmas = require(script.Parent.Christmas)
-local Elder = require(script.Parent.Elder)
 local Forest = require(script.Parent.Forest)
-local Woodland = require(script.Parent.Woodland)
-local Nooks = require(script.Parent.Nooks)
 local Portals = require(script.Parent.Portals)
 local Garden = require(script.Parent.Garden)
 local Near = require(script.Parent.Near)
@@ -30,19 +27,10 @@ local World = {}
 local GOLD, BLUE = Build.Gold, Build.Blue
 local WOOD, BARK, IRON, STONE = Build.Wood, Build.Bark, Build.Iron, Build.Stone
 
-local function nook(x: number, z: number): boolean
-	for _, n in Land.Nooks do
-		if (x - n.x) ^ 2 + (z - n.z) ^ 2 < n.bare ^ 2 then
-			return true
-		end
-	end
-	return false
-end
-
 local function terrain()
 	local t = workspace.Terrain
 	t:Clear()
-	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(106, 131, 48)) -- a soft meadow green that the low sun warms (GrassLength is in default.project.json)
+	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(104, 137, 54)) -- a soft meadow green that the low sun warms (GrassLength is in default.project.json)
 	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(92, 112, 46))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
 	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(104, 82, 64))
@@ -81,12 +69,12 @@ local function terrain()
 						skin = Enum.Material.Mud
 					elseif math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) < 15 + math.noise(x / 9, z / 9, 2) * 4 then
 						skin = Enum.Material.Ground -- people sit here, so the grass is worn away
-					elseif (x - Land.Glade.x) ^ 2 + (z - Land.Glade.z) ^ 2 < (10.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 or (x - Land.SantaFire.x) ^ 2 + (z - Land.SantaFire.z) ^ 2 < (9.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 then
+					elseif (x - Land.SantaFire.x) ^ 2 + (z - Land.SantaFire.z) ^ 2 < (9.5 + math.noise(x / 7, z / 7, 6) * 3) ^ 2 then
 						skin = Enum.Material.Ground
 					elseif (x - Land.Play.x) ^ 2 + (z - Land.Play.z) ^ 2 < 36.5 ^ 2 then
 						skin = Enum.Material.Sand -- bark chips: soft to fall on
-					elseif nook(x, z) or Land.play(x, z) < 1 then
-						skin = Enum.Material.LeafyGrass -- short, so blankets and tents lie on top of it
+					elseif Land.play(x, z) < 1 then
+						skin = Enum.Material.LeafyGrass -- short, to play on
 					elseif (x - Land.Rotunda.x) ^ 2 + (z - Land.Rotunda.z) ^ 2 < 12.5 ^ 2 then
 						skin = Enum.Material.Ground
 					elseif Land.pathDistance(x, z) < 5.4 or (x - Land.Spawn.x) ^ 2 + (z - Land.Spawn.z) ^ 2 < 12 ^ 2 or Land.trail(x, z) < 3.4 then
@@ -338,14 +326,7 @@ local function pathLamps(parent: Instance)
 				if bank < 2 or Land.play(p.X, p.Z) < 14 then -- the playground has its own
 					continue
 				end
-				local dim = Land.wood(p.X, p.Z) > 0
-				if dim and path ~= Land.Paths[#Land.Paths] then
-					continue -- the nooks have their own lanterns
-				end
-				local lamp = Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, if dim then 58 else 34)
-				if dim then
-					((lamp:FindFirstChild("Flame") :: Instance):FindFirstChildOfClass("PointLight") :: PointLight).Brightness = 0.09
-				end
+				Build.lamp(parent, CFrame.new(ground(p.X, p.Z)), 7.5, Build.Warm, 34)
 			end
 		end
 	end
@@ -391,112 +372,6 @@ local function draught(parent: Instance, x: number, z: number, rise: number)
 	dust.LightEmission = 0.8
 	dust.EmissionDirection = Enum.NormalId.Top
 	dust.Parent = mouth
-end
-
--- One forest, airy enough that the sky comes in between the crowns. The rest of the land has no trees.
-local function woods(parent: Instance)
-	local folder = Instance.new("Folder")
-	folder.Name = "Woods"
-	folder.Parent = parent
-	local random = Random.new(64)
-	-- Every kind keeps its own distance, so slim trees slip in between the wide ones and the crowns grow into each other.
-	local CELL, CLOSE = 27, 0.76
-	local W = Land.Wood
-	local cells: { [string]: { { at: Vector3, room: number } } } = {} -- so a new tree only looks at its neighbours
-	local grown = 0
-	local function free(x: number, z: number, room: number): boolean
-		local i, k = x // CELL, z // CELL
-		for a = i - 1, i + 1 do
-			for b = k - 1, k + 1 do
-				for _, other in cells[a .. " " .. b] or {} do
-					if (other.at - Vector3.new(x, 0, z)).Magnitude < (room + other.room) * CLOSE then
-						return false
-					end
-				end
-			end
-		end
-		return true
-	end
-	-- Not at the foot of a slope, where the ground would rise into the leaves.
-	local function level(x: number, z: number): boolean
-		local h = Land.height(x, z)
-		for k = 1, 8 do
-			local a = k * math.pi / 4
-			if Land.height(x + math.cos(a) * 24, z + math.sin(a) * 24) > h + 5 then
-				return false
-			end
-		end
-		return true
-	end
-	-- Three in blossom, where the path opens and by the water.
-	for _, spot in Land.Blossom do
-		Forest.any(folder, ground(spot[1], spot[2]), random, false, Elder.Blossom)
-		local key = (spot[1] // CELL) .. " " .. (spot[2] // CELL)
-		cells[key] = cells[key] or {}
-		table.insert(cells[key], { at = Vector3.new(spot[1], 0, spot[2]), room = Elder.room(Elder.Blossom) })
-	end
-	for _ = 1, 9000 do
-		if grown >= 104 then
-			break
-		end
-		local x, z = W.x + random:NextNumber(-1.2, 1.2) * W.rx, W.z + random:NextNumber(-1.2, 1.2) * W.rz
-		local kind = Elder.pick(random)
-		if x * x + z * z < (Config.PlayRadius - 14) ^ 2 and Land.wood(x, z) > 0 and Land.clear(x, z) > 0 and free(x, z, Elder.room(kind)) and level(x, z) then
-			grown += 1
-			local key = (x // CELL) .. " " .. (z // CELL)
-			cells[key] = cells[key] or {}
-			table.insert(cells[key], { at = Vector3.new(x, 0, z), room = Elder.room(kind) })
-			Forest.any(folder, ground(x, z), random, false, kind)
-			if grown % 60 == 0 then
-				task.wait()
-			end
-		end
-	end
-	folder:SetAttribute("Trees", grown)
-end
-
--- Boulders and dead wood, and flowers in the open.
-local function litter(parent: Instance)
-	local folder = Instance.new("Folder")
-	folder.Name = "Litter"
-	folder.Parent = parent
-	local random = Random.new(11)
-	local function spot(inWoods: boolean, room: number): Vector3?
-		for _ = 1, 40 do
-			local x, z = random:NextNumber(-560, 560), random:NextNumber(-560, 560)
-			if x * x + z * z < 560 ^ 2 and (Land.wood(x, z) > 0) == inWoods and Land.clear(x, z) > room and Land.height(x, z) > 3 then
-				return ground(x, z)
-			end
-		end
-		return nil
-	end
-	for i = 1, 48 do
-		local at = spot(i > 26, 6)
-		if at then
-			local name = ({ "BoulderMoss", "BoulderWide", "Boulder" })[random:NextInteger(1, 3)]
-			Forest.rock(folder, name, at, random:NextNumber(2.5, 6) * (if name == "Boulder" then 1.4 else 1), random)
-			for _ = 1, random:NextInteger(1, 4) do
-				Forest.rock(folder, ({ "Stone", "StoneFlat", "Pebbles" })[random:NextInteger(1, 3)], ground(at.X + random:NextNumber(-7, 7), at.Z + random:NextNumber(-7, 7)), random:NextNumber(0.5, 1.3), random)
-			end
-		end
-	end
-	for i = 1, 30 do
-		local at = spot(true, 5)
-		if at then
-			if i % 3 == 0 then
-				Forest.rock(folder, "Stump", at, random:NextNumber(3, 5), random)
-			else
-				Forest.rock(folder, if i % 3 == 1 then "LogMossy" else "Log", at, random:NextNumber(3, 4.6), random)
-			end
-		end
-	end
-	for _ = 1, 105 do -- only in the open: the forest floor is grass
-		local at = spot(false, -3)
-		if at then
-			Forest.flowers(folder, at.X, at.Z, random, ground)
-		end
-	end
-	task.wait()
 end
 
 -- The land goes on level to where the air hides it, so no edge and no mountains can be seen.
@@ -607,11 +482,6 @@ function World.build(): Folder
 
 	WorldTree.build(props, Land.Tree.x, Land.Tree.z)
 	Garden.build(world)
-	for i, spot in Land.Giants do
-		local kind = "Elder" .. ({ 2, 1, 3 })[i % 3 + 1]
-		Forest.tree(props, kind, ground(spot[1], spot[2]), spot[3] * 0.46, Random.new(40 + i))
-	end
-
 	local function west(x: number, z: number): CFrame
 		local at = ground(x, z)
 		return CFrame.lookAt(at, at - Vector3.xAxis)
@@ -628,8 +498,6 @@ function World.build(): Folder
 	Playground.build(props, swing)
 	pathLamps(props)
 	Christmas.build(props)
-	Woodland.build(props)
-	Nooks.build(props)
 	draught(props, Land.Draught.x, Land.Draught.z, 236)
 	local lift = TreePlan.Lift
 	local lx, lz = Land.Tree.x + math.cos(lift.angle) * lift.r, Land.Tree.z + math.sin(lift.angle) * lift.r
@@ -643,9 +511,7 @@ function World.build(): Folder
 	if Config.GateOpen then
 		realm(world, start, last, CFrame.lookAt(gate + Vector3.new(3.4, 4, 9), gate + Vector3.new(12, 4, 32)))
 	end
-	woods(world)
 	Grove.build(world)
-	litter(world)
 	plain()
 	poles(props)
 

@@ -46,9 +46,11 @@ local function publish(player: Player, record: Record)
 		player:SetAttribute("Has_" .. id, true)
 	end
 	local stamps = 0
-	for id in record.stamps do
-		stamps += 1
-		player:SetAttribute("Been_" .. id, true)
+	for _, place in Market.Places do -- a place that is gone no longer counts
+		if record.stamps[place.id] then
+			stamps += 1
+			player:SetAttribute("Been_" .. place.id, true)
+		end
 	end
 	player:SetAttribute("Stamps", stamps)
 	local board = player:FindFirstChild("leaderstats")

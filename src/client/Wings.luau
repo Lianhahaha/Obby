@@ -47,7 +47,7 @@ function Wings.run()
 	for _, f in flowers:GetChildren() do
 		top(f)
 	end
-	Ease.each("Perch", top, function(f) -- and those in the forest (Nooks.luau)
+	Ease.each("Perch", top, function(f)
 		tops[f] = nil
 	end)
 	local near: { Vector3 } = {}

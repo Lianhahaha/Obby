@@ -67,7 +67,6 @@ do
 	table.insert(Market.Places, { id = "falls", name = "The falls", x = Land.Pool.x, z = Land.Pool.z, reach = 38 })
 	table.insert(Market.Places, { id = "pond", name = "The pond", x = Land.Pond.x, z = Land.Pond.z, reach = 82 })
 	table.insert(Market.Places, { id = "santa", name = "Santa's clearing", x = Land.Station.x, z = Land.Station.z, reach = 40 })
-	table.insert(Market.Places, { id = "glade", name = "The forest glade", x = Land.Glade.x, z = Land.Glade.z, reach = 26 })
 end
 
 function Market.wish(streak: number): number
@@ -88,11 +87,10 @@ function Market.spots(): { Spot }
 		local a, r = dice() * math.pi * 2, 30 + dice() ^ 0.8 * 400
 		local x, z = math.cos(a) * r - 20, math.sin(a) * r
 		local fromTree = math.sqrt((x - Land.Tree.x) ^ 2 + (z - Land.Tree.z) ^ 2)
-		local open = Land.wood(x, z) < -0.1 or Land.pathDistance(x, z) < 6
 		local free = math.sqrt((x - Land.GrandTree.x) ^ 2 + (z - Land.GrandTree.z) ^ 2) > 34 and math.sqrt((x - Land.Gate.x) ^ 2 + (z - Land.Gate.z) ^ 2) > 14
 			and math.sqrt((x - Land.Fire.x) ^ 2 + (z - Land.Fire.z) ^ 2) > 12
 		local _, bank = Land.water(x, z)
-		if open and free and fromTree > 110 and Land.height(x, z) > 3 and bank > 2 and Land.steep(x, z) < 0.6 then
+		if free and fromTree > 110 and Land.height(x, z) > 3 and bank > 2 and Land.steep(x, z) < 0.6 then
 			table.insert(list, { x = x, z = z })
 		end
 	end

@@ -90,16 +90,13 @@ end
 for x = 100, 330, 10 do
 	check(Land.height(x, Land.Station.z) < Land.Station.y + math.max(0, x - 200) * 0.12 + 3, string.format("a hill in the way of the sleigh at %d", x))
 end
-for x = -600, 600, 10 do
-	for z = -600, 600, 10 do
-		if Land.wood(x, z) > 0 then
-			check(z < -165, string.format("the woods reach out to %d, %d", x, z))
-		end
+-- The far land is a mesh made from these heights (dev/far). Whoever changes the land has to make it again.
+do
+	local sample = require("@lune/serde").decode("json", require("@lune/fs").readFile("dev/far/ids.json")).sample
+	for n, was in sample do
+		local i = (n - 1) * 997
+		check(math.abs(Land.height(i // 161 * 10 - 800, i % 161 * 10 - 800) - was) < 0.5, "the far land is out of date: run dev/far")
 	end
-end
-for _, g in Land.Giants do
-	check(Land.wood(g[1], g[2]) > 0, string.format("a giant stands outside the woods at %d, %d", g[1], g[2]))
-	check(Land.pathDistance(g[1], g[2]) > g[3] * 0.17 + 3, string.format("a giant stands on the path at %d, %d", g[1], g[2]))
 end
 print(string.format("land from %.1f to %.1f studs; hardest jump uses %.0f%% of walking reach", low, high, tightest * 100))
 print(string.format("%d checks, %d failed", checks, failures))

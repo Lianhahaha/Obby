@@ -809,13 +809,10 @@ function Square.build(parent: Instance, base: Vector3)
 	for _, x in { -3.6, 3.6 } do
 		rod(m, "Post", board * V(x, 0, 0.3), board * V(x, 8, 0.3), 0.46, WALNUT, wood)
 	end
-	chalk(m, board * CFrame.new(0, 5, 0), 6.6, 5, "Welcome to the square", { "Find golden acorns, spend them here", "Make a wish every day", "Raise a cup with a friend", "Visit eleven places, fill your book" })
+	chalk(m, board * CFrame.new(0, 5, 0), 6.6, 5, "Welcome to the square", { "Find golden acorns, spend them here", "Make a wish every day", "Raise a cup with a friend", "Visit ten places, fill your book" })
 
 	line(m, base, Plan.Lines[1], "The line to the fire")
 	line(m, base, Plan.Lines[2], "The line to Santa's clearing")
 end
-
--- Also used in the forest (Nooks.luau).
-Square.hammock, Square.bower, Square.telescope, Square.four = hammock, bower, telescope, four
 
 return Square

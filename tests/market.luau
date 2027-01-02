@@ -67,7 +67,7 @@ for _, stall in Market.Stalls do
 		check(g.price > 0 or g.id == "gold", g.id .. " has a price")
 	end
 end
-check(#Market.Places == 11, "eleven places")
+check(#Market.Places == 10, "ten places")
 local spots = Market.spots()
 check(#spots >= Market.Acorns + 20, "more spots than acorns")
 for i, s in spots do

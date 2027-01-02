@@ -13,8 +13,7 @@ local Heart = require(Shared.TreePlan).Heart
 local Hidden = require(script.Parent.Hidden)
 
 export type Level = {
-	sway: number, -- pieces of trees moved in one frame
-	leaves: number, -- loose leaves in the air at once
+	sway: number, -- pieces of lanterns moved in one frame
 	wings: number, -- butterflies
 	air: number, -- share of all particles
 	reach: { number }, -- how far each size is drawn; see sizeOf
@@ -27,10 +26,10 @@ export type Level = {
 	blur: boolean, -- depth of field and sun rays
 }
 local LEVELS: { [number]: Level } = {
-	[0] = { sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 70, 100, 120, 160 }, bloom = -100, bough = 28, more = 30, wood = 45, arbor = 55, deep = 90, tree = 290, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
-	{ sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 110, 160, 230, 360 }, bloom = -100, bough = 60, more = 55, wood = 110, arbor = 90, deep = 150, tree = 400, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
-	{ sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 130, bough = 110, more = 100, wood = 170, arbor = 140, deep = 220, tree = 1e6, light = 90, words = 100, shadow = 9, crowd = 10, faces = 70, blur = false },
-	{ sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, more = 260, wood = 1e6, arbor = 270, deep = 1e6, tree = 1e6, light = 1e6, words = 1e6, shadow = 3, crowd = 24, faces = 140, blur = true },
+	[0] = { sway = 24, wings = 0, air = 0.12, reach = { 24, 70, 100, 120, 160 }, bloom = -100, bough = 28, more = 30, wood = 45, arbor = 55, deep = 90, tree = 290, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
+	{ sway = 60, wings = 4, air = 0.35, reach = { 36, 110, 160, 230, 360 }, bloom = -100, bough = 60, more = 55, wood = 110, arbor = 90, deep = 150, tree = 400, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
+	{ sway = 110, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 130, bough = 110, more = 100, wood = 170, arbor = 140, deep = 220, tree = 1e6, light = 90, words = 100, shadow = 9, crowd = 10, faces = 70, blur = false },
+	{ sway = 280, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, more = 260, wood = 1e6, arbor = 270, deep = 1e6, tree = 1e6, light = 1e6, words = 1e6, shadow = 3, crowd = 24, faces = 140, blur = true },
 }
 local Ease = { Level = 3, Now = LEVELS[3], Indoors = false, Changed = Instance.new("BindableEvent") }
 
@@ -51,7 +50,7 @@ local function spare(item: BasePart): boolean
 	if item.Name ~= "Leaves" or not item.Parent then
 		return false
 	elseif item:GetAttribute("More") ~= nil then
-		return item:GetAttribute("More") == true -- an old tree of the forest (Elder.luau)
+		return item:GetAttribute("More") == true -- an old tree (Elder.luau)
 	end
 	for _, other in (item.Parent :: Instance):GetChildren() do -- a redwood wears two coats of needles: the outer one stays
 		if other ~= item and other.Name == "Leaves" and other:IsA("MeshPart") and other.MeshId ~= (item :: any).MeshId then
@@ -66,20 +65,20 @@ local function spare(item: BasePart): boolean
 end
 local function inner(item: BasePart): boolean
 	local tree = item.Parent
-	if not tree or not tree:IsA("Model") or not tree.Parent or (tree.Parent.Name ~= "Woods" and tree.Parent.Name ~= "Grove") or tree:GetAttribute("Kind") ~= "tree" then
+	if not tree or not tree:IsA("Model") or not tree.Parent or tree.Parent.Name ~= "Grove" or tree:GetAttribute("Kind") ~= "tree" then
 		return false
 	end
 	local p = tree:GetPivot().Position
 	return (math.floor(p.X * 1.3) + math.floor(p.Z * 1.7)) % 2 == 0
 end
--- The middle of the forest, and of the trees round Santa: from outside, those at the edge stand before it.
+-- The middle of the trees round Santa: from outside, those at the edge stand before it.
 local function deep(item: BasePart): boolean
 	local tree = item.Parent
 	if not tree or not tree.Parent or tree:GetAttribute("Kind") ~= "tree" then
 		return false
 	end
 	local p = (tree :: Model):GetPivot().Position
-	return if tree.Parent.Name == "Woods" then Land.wood(p.X, p.Z) > 0.24 else tree.Parent.Name == "Grove" and Land.grove(p.X, p.Z) > 0.85
+	return tree.Parent.Name == "Grove" and Land.grove(p.X, p.Z) > 0.85
 end
 local function sizeOf(item: Instance): number?
 	if item:IsA("BasePart") then
@@ -118,7 +117,7 @@ local function sizeOf(item: Instance): number?
 	end
 	return nil
 end
-local high = false -- above the crowns of the forest, where one looks into its middle
+local high = false -- above the crowns round Santa, where one looks into its middle
 local function fullReach(size: number): number
 	return if size == LAMP then Ease.Now.light elseif size == WORDS then Ease.Now.words elseif size == BLOOM then Ease.Now.bloom elseif size == BOUGH then Ease.Now.bough elseif size == WOOD then Ease.Now.wood elseif size == ARBOR then Ease.Now.arbor elseif size == BIG then 1e6 elseif size == TREE then Ease.Now.tree elseif size == MORE then Ease.Now.more elseif size == DEEP then Ease.Now.deep * (if high then 2.5 else 1) else Ease.Now.reach[size]
 end

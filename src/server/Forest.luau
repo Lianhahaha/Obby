@@ -149,7 +149,7 @@ function Forest.put(parent: Instance, name: string, at: CFrame, height: number, 
 	local m = sized(name, height, clear):Clone()
 	m:PivotTo(at)
 	if m:GetAttribute("Kind") ~= "rock" then
-		CollectionService:AddTag(m, "Sway") -- Nature.luau on every player's side bends it
+		CollectionService:AddTag(m, "Plant") -- arrives in one piece (Near.luau)
 	end
 	m.Parent = parent
 	return m
@@ -184,6 +184,8 @@ function Forest.tint(m: Model, color: Color3)
 	for _, d in m:GetDescendants() do
 		if d:IsA("SurfaceAppearance") and (d.Parent :: Instance).Name == "Leaves" then
 			(d :: any).Color = color
+		elseif d:IsA("MeshPart") and d.Name == "Leaves" and not d:FindFirstChildOfClass("SurfaceAppearance") then
+			d.Color = color -- the light flowers carry their colours in the mesh (dev/light)
 		end
 	end
 end
@@ -192,7 +194,6 @@ end
 function Forest.wisteria(parent: Instance, at: Vector3, long: number, random: Random): Model
 	local m = Forest.put(parent, if (at.X * 7.3 + at.Z * 3.1) % 1 < 0.6 then "Bellflower" else "Delphinium", CFrame.new(at) * CFrame.Angles(math.pi, random:NextNumber(0, 6), 0), long) -- turned over, its bells hang from the leaves
 	Forest.tint(m, Color3.fromRGB(196, 206, 255):Lerp(Color3.fromRGB(228, 206, 255), random:NextNumber()))
-	m:SetAttribute("Kind", "hang")
 	m:SetAttribute("Tall", long)
 	return m
 end
@@ -226,7 +227,7 @@ function Forest.crown(parent: Instance, at: Vector3, across: number, random: Ran
 	m.WorldPivot = CFrame.new(at)
 	m:SetAttribute("Tall", 34)
 	m:SetAttribute("Kind", "crown")
-	CollectionService:AddTag(m, "Sway")
+	CollectionService:AddTag(m, "Plant")
 	m.Parent = parent
 end
 
@@ -237,7 +238,7 @@ local function green(random: Random): Color3
 end
 
 -- Leaves for one twig of the great tree. Scans in many shades and sizes, so no two boughs look alike.
-local SPRAYS = { "Beech", "BeechSlim", "Beech", "BeechSlim", "Beech", "BeechSlim", "Beech", "Broadleaf" }
+local SPRAYS = { "BeechSlim", "BeechSlim", "BeechSlim", "Broadleaf" } -- the two light ones (dev/light)
 function Forest.spray(parent: Instance, at: Vector3, across: number, random: Random, kind: string?, color: Color3?): MeshPart
 	local from = (Models:FindFirstChild(kind or SPRAYS[random:NextInteger(1, #SPRAYS)]) :: Model):FindFirstChild("Leaves") :: MeshPart
 	local p = from:Clone()
@@ -253,7 +254,7 @@ end
 
 -- A whole cloud of leaves, as wide as a house. Many of them fill the crown, so no sky shows through its heart.
 function Forest.cloud(parent: Instance, at: Vector3, across: number, random: Random)
-	local from = (Models:FindFirstChild(if random:NextNumber() < 0.7 then "BeechGiant" else "Beech") :: Model):FindFirstChild("Leaves") :: MeshPart
+	local from = (Models:FindFirstChild(if random:NextNumber() < 0.6 then "Broadleaf" else "BeechSlim") :: Model):FindFirstChild("Leaves") :: MeshPart
 	local m = Instance.new("Model")
 	m.Name = "Cloud"
 	local p = from:Clone()
@@ -267,7 +268,7 @@ function Forest.cloud(parent: Instance, at: Vector3, across: number, random: Ran
 	m:SetAttribute("Tall", 60)
 	m:SetAttribute("Kind", "crown")
 	m:SetAttribute("Leaf", Color3.fromRGB(96, 138, 62))
-	CollectionService:AddTag(m, "Sway")
+	CollectionService:AddTag(m, "Plant")
 	m.Parent = parent
 end
 

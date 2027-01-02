@@ -24,7 +24,7 @@ end
 human.Sit = false task.wait(0.5)
 human:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
 local hills = {}
-for _, h in Land.Hills do if h.x * h.x + h.z * h.z < 480 ^ 2 and Land.wood(h.x, h.z) < -0.3 and Land.clear(h.x, h.z) > 20 then table.insert(hills, h) end end
+for _, h in Land.Hills do if h.x * h.x + h.z * h.z < 480 ^ 2 and Land.clear(h.x, h.z) > 20 then table.insert(hills, h) end end
 table.sort(hills, function(a, b) return a.h / a.wide > b.h / b.wide end)
 local most = 0
 for i = 1, 5 do

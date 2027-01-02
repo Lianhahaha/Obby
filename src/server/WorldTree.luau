@@ -160,7 +160,7 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 			group:SetAttribute("Kind", "crown")
 			group:SetAttribute("Tall", 12 + size[n] * 1.6)
 			group:SetAttribute("Leaf", Color3.fromRGB(104, 122, 58))
-			CollectionService:AddTag(group, "Sway")
+			CollectionService:AddTag(group, "Plant")
 			group.Parent = tree
 		end
 		bough[n] = group
@@ -174,7 +174,7 @@ local function timber(tree: Instance, base: Vector3, random: Random)
 		-- Leaves sit on young wood only, bigger where a twig ends.
 		local across = if node.kids == 0 then random:NextNumber(30, 43) elseif group and random:NextNumber() < 0.6 then random:NextNumber(20, 30) else 0
 		if across > 0 and not Plan.taken(node.at[1], node.at[2], node.at[3], across * 0.2) then
-			Forest.spray(group or tree, p, across, random)
+			Forest.spray(group or tree, p, across, random).CastShadow = false -- the clouds behind it cast the shade
 		end
 		if node.kids == 0 then
 			table.insert(ends, p)

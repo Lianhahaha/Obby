@@ -20,7 +20,7 @@
 				"$className": "Terrain",
 				"$properties": {
 					"Decoration": true,
-					"GrassLength": 0.4,
+					"GrassLength": 0.12,
 					"WaterColor": [
 						0.3,
 						0.22,
@@ -76,16 +76,16 @@
 			"Atmosphere": {
 				"$className": "Atmosphere",
 				"$properties": {
-					"Density": 0.225,
+					"Density": 0.28,
 					"Offset": 0,
 					"Color": [
-						1.0, 0.81, 0.64
+						1.0, 0.918, 0.84
 					],
 					"Decay": [
-						0.81, 0.7, 0.77
+						1.0, 0.925, 0.894
 					],
 					"Glare": 0.4,
-					"Haze": 1.05
+					"Haze": 2
 				}
 			},
 			"SunRays": {

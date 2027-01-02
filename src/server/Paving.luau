@@ -9,7 +9,6 @@ local V, C = Vector3.new, Color3.fromRGB
 local HALF, ROW = 3.7, 2.2
 local STONES = { C(142, 134, 126), C(128, 122, 117), C(154, 144, 132), C(118, 114, 112), C(136, 124, 112) }
 local BRICKS = { C(120, 78, 62), C(108, 70, 58), C(132, 88, 68) }
-local MOSS = C(92, 100, 70)
 
 function Paving.build(parent: Instance)
 	local folder = Instance.new("Folder")
@@ -27,9 +26,6 @@ function Paving.build(parent: Instance)
 		local at, normal = if hit then hit.Position else V(x, high, z), if hit then hit.Normal else Vector3.yAxis
 		local right = look:Cross(normal).Unit
 		local cf = CFrame.fromMatrix(at + normal * (up - 0.25), right, normal)
-		if Land.wood(x, z) > -0.1 then
-			color = color:Lerp(MOSS, random:NextNumber(0.1, 0.5))
-		end
 		local p = Build.part(folder, "Paver", V(wide, 0.5, long), cf, color, material)
 		p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
 		count += 1

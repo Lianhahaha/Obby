@@ -13,7 +13,6 @@ local TreePlan = require(Shared.TreePlan)
 local Sleigh = require(script.Parent.Sleigh)
 
 local Ease = require(script.Parent.Ease)
-local Fog = require(script.Parent.Fog)
 local Wind = require(script.Parent.Wind)
 local Sky = {}
 
@@ -21,9 +20,10 @@ type Mood = { clock: number, sun: number, stars: number, haze: number, density: 
 
 -- The last sun comes in flat from the west (-X), where the sky is brightest.
 local FIELD: Mood = {
-	clock = 17.45, sun = 3.7, stars = 0, haze = 1.05, density = 0.225, exposure = 0.24, snow = 7,
-	-- Warm where the sun falls, cool and a little violet in the shade: one against the other, or all of it turns yellow.
-	air = Color3.fromRGB(255, 208, 172), decay = Color3.fromRGB(206, 178, 196), tint = Color3.fromRGB(255, 249, 243), ambient = Color3.fromRGB(170, 166, 184),
+	clock = 17.45, sun = 3.7, stars = 0, haze = 2, density = 0.28, exposure = 0.24, snow = 7,
+	-- Far off the hills melt into cream and rose. Near by it is warm where the sun falls and a little violet in the shade:
+	-- one against the other, or all of it turns yellow.
+	air = Color3.fromRGB(255, 234, 214), decay = Color3.fromRGB(255, 236, 228), tint = Color3.fromRGB(255, 249, 243), ambient = Color3.fromRGB(170, 166, 184),
 }
 local STOP: Mood = {
 	clock = 17.45, sun = 2.4, stars = 0, haze = 1.5, density = 0.3, exposure = 0.25, snow = 16,
@@ -50,11 +50,9 @@ function Sky.run()
 	local air = Lighting:WaitForChild("Atmosphere") :: Atmosphere
 	local heaven = Lighting:WaitForChild("Sky") :: Sky
 	local grade = Lighting:WaitForChild("Grade") :: ColorCorrectionEffect
-	local bloom = Lighting:WaitForChild("Bloom") :: BloomEffect
 	local clouds = workspace.Terrain:WaitForChild("Clouds") :: Clouds
 	-- The burning sky is a photograph all the way round. Beyond the gate the plain Roblox sky takes over.
 	local GLOW, AMBIENT = Lighting.ColorShift_Top, Lighting.Ambient
-	local LEAFY = Color3.fromRGB(216, 194, 168) -- a warm grey: the far stems fade into it
 	local UNDER = Color3.fromRGB(206, 218, 212) -- light that has come through leaves
 	local fire: { [string]: string }, NIGHT: { [string]: string } = {}, {}
 	for _, side in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
@@ -75,7 +73,7 @@ function Sky.run()
 		end)
 	end
 
-	-- A few last fireflies, and a few flakes (the fog is in Fog.luau). All of it stays around the camera.
+	-- A few last fireflies, and a few flakes. All of it stays around the camera.
 	local cloud = Instance.new("Part")
 	cloud.Name = "Air"
 	cloud.Anchored = true
@@ -118,7 +116,6 @@ function Sky.run()
 	thin()
 	Ease.Changed.Event:Connect(thin)
 
-	Fog.run()
 	Wind.run()
 
 	-- Gifts light the world tree, for everybody.
@@ -187,12 +184,11 @@ function Sky.run()
 			grade.Saturation = if base.stars > 0 then -0.07 else 0.12
 		end
 		Lighting.ClockTime = base.clock
-		-- Eyes get used to the dim light under the trees, a little slower going in than coming out.
+		-- Eyes get used to the dim light under the great tree, a little slower going in than coming out.
 		local at = camera.CFrame.Position
-		local under = if gone or beyond == 1 or at.Y > 45 then 0 else math.clamp(Land.wood(at.X, at.Z) * 7 + 0.3, 0, 1)
+		local under = 0
 		if not gone and beyond < 1 and at.Y < 250 then
-			-- The same up in the tree village.
-			under = math.max(under, 0.17 * math.clamp((205 - math.sqrt((at.X - Land.Tree.x) ^ 2 + (at.Z - Land.Tree.z) ^ 2)) / 50, 0, 1))
+			under = 0.17 * math.clamp((205 - math.sqrt((at.X - Land.Tree.x) ^ 2 + (at.Z - Land.Tree.z) ^ 2)) / 50, 0, 1)
 		end
 		shade += (under - shade) * math.min(1, delta * (if under > shade then 0.9 else 1.6))
 		if math.abs(under - shade) < 0.004 then
@@ -204,14 +200,11 @@ function Sky.run()
 		if math.abs(squint - stare) < 0.004 then
 			squint = stare
 		end
-		-- A golden haze between the stems: it lights the wood from behind and takes the wall of dark trunks away.
-		local mist = math.clamp((shade - 0.2) / 0.8, 0, 1)
-		bloom.Intensity, bloom.Threshold = 0.3 - mist * 0.15, 1.7 + mist * 0.8 -- or a white shirt glows in the lifted light
-		air.Density = number("density") + mist * 0.15
-		air.Haze = number("haze") + mist * 1.35
-		air.Color = color("air"):Lerp(LEAFY, mist * 0.8)
-		air.Decay = color("decay"):Lerp(LEAFY, mist * 0.6)
-		Lighting.ExposureCompensation = number("exposure") - squint * 0.45 + math.min(shade, 0.17) * 0.9 -- the low trees let the sun in, so the eye need not open wider there
+		air.Density = number("density")
+		air.Haze = number("haze")
+		air.Color = color("air")
+		air.Decay = color("decay")
+		Lighting.ExposureCompensation = number("exposure") - squint * 0.45 + shade * 0.9
 		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.95)
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.7)
 		grade.TintColor = color("tint")

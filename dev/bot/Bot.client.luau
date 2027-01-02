@@ -165,14 +165,6 @@ for _, item in workspace.World:GetChildren() do
 	if n > 1500 then print("[LastLight]", item.Name, n, "instances", item:GetAttribute("Trees") or "") end
 end
 
--- The woods stand in one place, and nothing in them stands anywhere else.
-local strays = 0
-for _, m in workspace.World.Woods:GetChildren() do
-	local p = m:GetPivot().Position
-	if Land.wood(p.X, p.Z) < -0.2 then strays += 1 end
-end
-check(strays == 0 and (workspace.World.Woods:GetAttribute("Trees") or 0) > 700, string.format("%d trees, all in the woods", workspace.World.Woods:GetAttribute("Trees") or 0))
-
 -- Grass gives way under feet and comes back.
 local spot = Vector3.new(-30, Land.height(-30, 110), 110)
 local function lying(tufts)
@@ -282,7 +274,7 @@ local only = workspace:GetAttribute("OnlyViews")
 local function snap(name, cf, hold)
 	if only and not string.find("," .. only .. ",", "," .. name .. ",", 1, true) then return end
 	shot = cf
-	task.wait(if string.find("path glade realm realm2", name, 1, true) then 4 else 0.9) -- eyes need a moment under the trees
+	task.wait(if string.find("realm realm2", name, 1, true) then 4 else 0.9) -- eyes need a moment under the trees
 	print("[LastLight] SHOT " .. name)
 	task.wait(hold or 1.5)
 end
@@ -299,8 +291,6 @@ if workspace:GetAttribute("Views") ~= false then
 	view("skye", 20, 8, 60, 400, 60, 60)
 	view("skys", 40, 8, 60, 60, 60, 400)
 	view("edge", 74, 9, -60, 0, 14, -300)
-	view("path", 40, 7, -196, -10, 9, -290)
-	view("glade", -22, 7, -350, -36, 9, -400)
 	view("over", 200, 150, 260, -60, 0, -160)
 	character:PivotTo(CFrame.new(-30, Land.height(-30, 110) + 4, 110))
 	view("grass", -22, 5, 116, -34, 0, 106)
