@@ -13,6 +13,7 @@ local Build = require(script.Parent.Build)
 local Trees = require(script.Parent.Trees)
 local WorldTree = require(script.Parent.WorldTree)
 local Christmas = require(script.Parent.Christmas)
+local Elder = require(script.Parent.Elder)
 local Forest = require(script.Parent.Forest)
 local Woodland = require(script.Parent.Woodland)
 local Nooks = require(script.Parent.Nooks)
@@ -41,8 +42,8 @@ end
 local function terrain()
 	local t = workspace.Terrain
 	t:Clear()
-	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(122, 138, 30)) -- long and golden against the low sun (GrassLength is in default.project.json)
-	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(104, 118, 34))
+	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(106, 131, 48)) -- a soft meadow green that the low sun warms (GrassLength is in default.project.json)
+	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(92, 112, 46))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
 	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(104, 82, 64))
 	t:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(62, 56, 48))
@@ -398,16 +399,17 @@ local function woods(parent: Instance)
 	folder.Name = "Woods"
 	folder.Parent = parent
 	local random = Random.new(64)
-	local ROOM = 26 -- few trees, near enough that their crowns just meet: a small forest, but a whole one
+	-- Every kind keeps its own distance, so slim trees slip in between the wide ones and the crowns grow into each other.
+	local CELL, CLOSE = 27, 0.8
 	local W = Land.Wood
-	local cells: { [string]: { Vector3 } } = {} -- so a new tree only looks at its neighbours
+	local cells: { [string]: { { at: Vector3, room: number } } } = {} -- so a new tree only looks at its neighbours
 	local grown = 0
-	local function free(x: number, z: number): boolean
-		local i, k = x // ROOM, z // ROOM
+	local function free(x: number, z: number, room: number): boolean
+		local i, k = x // CELL, z // CELL
 		for a = i - 1, i + 1 do
 			for b = k - 1, k + 1 do
 				for _, other in cells[a .. " " .. b] or {} do
-					if (other - Vector3.new(x, 0, z)).Magnitude < ROOM then
+					if (other.at - Vector3.new(x, 0, z)).Magnitude < (room + other.room) * CLOSE then
 						return false
 					end
 				end
@@ -427,16 +429,17 @@ local function woods(parent: Instance)
 		return true
 	end
 	for _ = 1, 9000 do
-		if grown >= 84 then
+		if grown >= 112 then
 			break
 		end
 		local x, z = W.x + random:NextNumber(-1.2, 1.2) * W.rx, W.z + random:NextNumber(-1.2, 1.2) * W.rz
-		if x * x + z * z < (Config.PlayRadius - 14) ^ 2 and Land.wood(x, z) > 0 and Land.clear(x, z) > 0 and free(x, z) and level(x, z) then
+		local kind = random:NextInteger(1, Elder.Kinds)
+		if x * x + z * z < (Config.PlayRadius - 14) ^ 2 and Land.wood(x, z) > 0 and Land.clear(x, z) > 0 and free(x, z, Elder.room(kind)) and level(x, z) then
 			grown += 1
-			local key = (x // ROOM) .. " " .. (z // ROOM)
+			local key = (x // CELL) .. " " .. (z // CELL)
 			cells[key] = cells[key] or {}
-			table.insert(cells[key], Vector3.new(x, 0, z))
-			Forest.any(folder, ground(x, z), random)
+			table.insert(cells[key], { at = Vector3.new(x, 0, z), room = Elder.room(kind) })
+			Forest.any(folder, ground(x, z), random, false, kind)
 			if grown % 60 == 0 then
 				task.wait()
 			end

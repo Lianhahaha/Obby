@@ -31,7 +31,7 @@ function Fog.run()
 	bank.Speed, bank.SpreadAngle = NumberRange.new(0.1, 0.5), Vector2.new(180, 180)
 	bank.Acceleration = Vector3.new(-0.11, 0.005, 0.06)
 	bank.Rotation, bank.RotSpeed = NumberRange.new(-9, 9), NumberRange.new(-0.5, 0.5) -- they lie flat
-	bank.Color = ColorSequence.new(Color3.fromRGB(244, 222, 198))
+	bank.Color = ColorSequence.new(Color3.fromRGB(240, 224, 206))
 	bank.LightInfluence, bank.LightEmission = 0.6, 0.05
 	bank.Parent = from
 

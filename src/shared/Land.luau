@@ -75,7 +75,7 @@ do
 end
 
 -- All the woods stand in one place, north of the wires. Everything else is open grass.
-Land.Wood = { x = -5, z = -345, rx = 200, rz = 158 }
+Land.Wood = { x = -5, z = -345, rx = 172, rz = 146 }
 Land.Glade = { x = -30, z = -385, r = 30 }
 Land.Fallen = { -27, -247, 27, -292 } -- a giant that lies over the path (Woodland.luau)
 -- Small places to rest beside the forest path (Nooks.luau). "from" is where one comes from.
@@ -87,7 +87,7 @@ Land.Nooks = {
 	{ name = "pond", x = 18, z = -396, r = 18, bare = 13, from = { -6, -368 } },
 }
 Land.Giants = {
-	{ -120, -262, 82 }, { 96, -272, 88 }, { -30, -440, 104 }, { 150, -390, 94 }, { 60, -340, 78 }, { -115, -400, 88 },
+	{ -120, -262, 82 }, { 96, -272, 88 }, { -30, -440, 104 }, { 128, -384, 94 }, { 60, -340, 78 }, { -115, -400, 88 },
 }
 
 -- Firs round the clearing. The row of cars and the way it flies out (z = 130) stays open.
