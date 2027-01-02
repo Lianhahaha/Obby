@@ -41,8 +41,8 @@ end
 local function terrain()
 	local t = workspace.Terrain
 	t:Clear()
-	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(96, 112, 62))
-	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(88, 104, 50))
+	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(122, 138, 30)) -- long and golden against the low sun (GrassLength is in default.project.json)
+	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(104, 118, 34))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
 	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(104, 82, 64))
 	t:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(62, 56, 48))
@@ -398,7 +398,7 @@ local function woods(parent: Instance)
 	folder.Name = "Woods"
 	folder.Parent = parent
 	local random = Random.new(64)
-	local ROOM = 11.6
+	local ROOM = 37 -- few trees with wide crowns: light between them, and quick to draw
 	local W = Land.Wood
 	local cells: { [string]: { Vector3 } } = {} -- so a new tree only looks at its neighbours
 	local grown = 0
@@ -415,12 +415,23 @@ local function woods(parent: Instance)
 		end
 		return true
 	end
-	for _ = 1, 24000 do
-		if grown >= 820 then
+	-- Not at the foot of a slope, where the ground would rise into the leaves.
+	local function level(x: number, z: number): boolean
+		local h = Land.height(x, z)
+		for k = 1, 8 do
+			local a = k * math.pi / 4
+			if Land.height(x + math.cos(a) * 24, z + math.sin(a) * 24) > h + 5 then
+				return false
+			end
+		end
+		return true
+	end
+	for _ = 1, 9000 do
+		if grown >= 130 then
 			break
 		end
 		local x, z = W.x + random:NextNumber(-1.2, 1.2) * W.rx, W.z + random:NextNumber(-1.2, 1.2) * W.rz
-		if x * x + z * z < (Config.PlayRadius - 14) ^ 2 and Land.wood(x, z) > 0 and Land.clear(x, z) > 0 and free(x, z) then
+		if x * x + z * z < (Config.PlayRadius - 14) ^ 2 and Land.wood(x, z) > 0 and Land.clear(x, z) > 0 and free(x, z) and level(x, z) then
 			grown += 1
 			local key = (x // ROOM) .. " " .. (z // ROOM)
 			cells[key] = cells[key] or {}
@@ -595,8 +606,8 @@ function World.build(): Folder
 	WorldTree.build(props, Land.Tree.x, Land.Tree.z)
 	Garden.build(world)
 	for i, spot in Land.Giants do
-		local redwood = i % 2 == 0
-		Forest.tree(props, if redwood then "RedwoodFull" else "BeechGiant", ground(spot[1], spot[2]), spot[3] * (if redwood then 1.5 else 1.05), Random.new(40 + i), Forest.Clear)
+		local kind = "Elder" .. i % 3 + 1
+		Forest.tree(props, kind, ground(spot[1], spot[2]), spot[3] * 0.9, Random.new(40 + i))
 	end
 
 	local function west(x: number, z: number): CFrame

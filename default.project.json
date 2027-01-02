@@ -20,7 +20,7 @@
 				"$className": "Terrain",
 				"$properties": {
 					"Decoration": true,
-					"GrassLength": 0.65,
+					"GrassLength": 1,
 					"WaterColor": [
 						0.3,
 						0.22,

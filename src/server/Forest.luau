@@ -1,21 +1,22 @@
 --!strict
 -- Trees, bushes, flowers and rocks. The meshes are scans from Roblox's own free Forest Pack (assets/Nature.rbxm).
 local CollectionService = game:GetService("CollectionService")
-local Land = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Land)
+local Elder = require(script.Parent.Elder)
 local Models = game:GetService("ServerStorage"):WaitForChild("Nature")
 
 local Forest = {}
 local V = Vector3.new
 
--- What grows here: how often, how tall, and the colour of a leaf that falls from it.
-type Kind = { name: string, share: number, low: number, high: number, leaf: Color3 }
+-- The colour of a leaf that falls from each kind.
+type Kind = { name: string, leaf: Color3 }
 local TREES: { Kind } = {
-	{ name = "Pine", share = 0.34, low = 42, high = 74, leaf = Color3.fromRGB(96, 116, 62) },
-	{ name = "Birch", share = 0.2, low = 34, high = 48, leaf = Color3.fromRGB(196, 190, 84) },
-	{ name = "Broadleaf", share = 0.16, low = 36, high = 50, leaf = Color3.fromRGB(116, 140, 60) },
-	{ name = "Redwood", share = 0.12, low = 84, high = 116, leaf = Color3.fromRGB(84, 104, 58) },
-	{ name = "Maple", share = 0.1, low = 32, high = 42, leaf = Color3.fromRGB(214, 142, 56) },
-	{ name = "Beech", share = 0.08, low = 50, high = 66, leaf = Color3.fromRGB(124, 142, 62) },
+	{ name = "Elder", leaf = Color3.fromRGB(126, 124, 56) },
+	{ name = "Pine", leaf = Color3.fromRGB(96, 116, 62) },
+	{ name = "Birch", leaf = Color3.fromRGB(196, 190, 84) },
+	{ name = "Broadleaf", leaf = Color3.fromRGB(116, 140, 60) },
+	{ name = "Redwood", leaf = Color3.fromRGB(84, 104, 58) },
+	{ name = "Maple", leaf = Color3.fromRGB(214, 142, 56) },
+	{ name = "Beech", leaf = Color3.fromRGB(124, 142, 62) },
 }
 -- In the woods no leaf hangs lower than this: tall people see where they go, and so does the camera behind them.
 Forest.Clear = 17
@@ -25,6 +26,8 @@ local bases: { [string]: Model } = {}
 local function based(name: string): Model
 	if bases[name] then
 		return bases[name]
+	elseif name:sub(1, 5) == "Elder" then
+		bases[name] = Elder.make(tonumber(name:sub(6)) :: number)
 	elseif name == "Pine" then
 		-- A slim stem and three skirts of needles, each narrower than the one under it.
 		local from = Models:FindFirstChild("RedwoodFull") :: Model
@@ -157,26 +160,16 @@ function Forest.tree(parent: Instance, name: string, at: Vector3, height: number
 	local lean = CFrame.Angles(random:NextNumber(-0.035, 0.035), 0, random:NextNumber(-0.035, 0.035))
 	local m = Forest.put(parent, name, CFrame.new(at - V(0, 0.8, 0)) * lean * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0), height, clear)
 	for _, kind in TREES do
-		if kind.name == name then
+		if kind.name == name or kind.name == "Elder" and name:sub(1, 5) == "Elder" then
 			m:SetAttribute("Leaf", kind.leaf)
 		end
 	end
 	return m
 end
 
--- One of the mixed trees of these woods. "small" keeps to those that fit beside a game.
+-- One of the trees of these woods (Elder.luau). "small" keeps to those that fit beside a game.
 function Forest.any(parent: Instance, at: Vector3, random: Random, small: boolean?): Model
-	local pick = random:NextNumber()
-	local kind = TREES[1]
-	for _, k in TREES do
-		kind = k
-		pick -= k.share
-		if pick <= 0 then
-			break
-		end
-	end
-	local height = random:NextNumber(kind.low, kind.high)
-	return Forest.tree(parent, kind.name, at, if small then math.min(height * 0.8, 40) else height, random, if small then 12 else Forest.Clear)
+	return Forest.tree(parent, "Elder" .. random:NextInteger(1, Elder.Kinds), at, if small then random:NextNumber(34, 40) else random:NextNumber(50, 68), random)
 end
 
 -- Something knee- to shoulder-high.
@@ -276,82 +269,6 @@ function Forest.cloud(parent: Instance, at: Vector3, across: number, random: Ran
 	m:SetAttribute("Leaf", Color3.fromRGB(96, 138, 62))
 	CollectionService:AddTag(m, "Sway")
 	m.Parent = parent
-end
-
--- Pieces cut once into one solid shape, then copied everywhere.
-local function joined(pieces: { BasePart }): PartOperation
-	local first = table.remove(pieces, 1) :: BasePart
-	for _, p in pieces do
-		p.Parent = workspace
-	end
-	first.Parent = workspace
-	local whole = first:UnionAsync(pieces, Enum.CollisionFidelity.Box, Enum.RenderFidelity.Automatic) :: PartOperation
-	first:Destroy()
-	for _, p in pieces do
-		p:Destroy()
-	end
-	whole.Name = "Leaves"
-	whole.UsePartColor = true
-	whole.Anchored, whole.CanCollide, whole.CanTouch, whole.CanQuery = true, false, false, false
-	whole.Material = Enum.Material.Grass
-	whole.Parent = nil
-	return whole
-end
-
--- Wild oats in the open grass: a few thin stems that nod under their seeds. Against the low sun they shine. Each grows in
--- one place for good and is seen from far away. They are unions, which are made when the server starts.
-function Forest.meadow(world: Instance)
-	local kinds: { BasePart } = {}
-	for kind = 1, 3 do
-		local random = Random.new(740 + kind)
-		local pieces: { BasePart } = {}
-		local function blade(at: CFrame, size: Vector3)
-			local w = Instance.new("WedgePart")
-			w.Anchored, w.Size, w.CFrame = true, size, at
-			table.insert(pieces, w)
-		end
-		for i = 1, 5 do
-			local tall = random:NextNumber(2.7, 4.1)
-			local stem = CFrame.Angles(0, i * 2.4 + random:NextNumber(-0.4, 0.4), 0) * CFrame.new(0, 0, 0.25) * CFrame.Angles(math.rad(random:NextNumber(4, 15)), 0, 0)
-			blade(stem * CFrame.new(0, tall / 2, 0), V(0.05, tall, 0.07))
-			for k = 0, 10 do -- seeds to the left and right, smaller toward the nodding tip
-				local up = tall - 0.1 + k * 0.1
-				local nod = stem * CFrame.new(0, up, k * k * 0.009) * CFrame.Angles(k * 0.1, k * 2.1, 0)
-				blade(nod * CFrame.new(0, 0, 0.05) * CFrame.Angles(0.32, 0, 0), V(0.05, 0.27 - k * 0.012, 0.075))
-			end
-		end
-		local tuft = joined(pieces)
-		tuft.Name, tuft.Material, tuft.CastShadow = "Oat", Enum.Material.SmoothPlastic, false
-		tuft.CanCollide, tuft.CanTouch, tuft.CanQuery = false, false, false
-		kinds[kind] = tuft
-	end
-	local folder = Instance.new("Folder")
-	folder.Name = "Meadow"
-	local random = Random.new(88)
-	local patches = 0
-	for _ = 1, 4000 do
-		if patches >= 230 then
-			break
-		end
-		local a, r = random:NextNumber(0, math.pi * 2), 560 * math.sqrt(random:NextNumber())
-		local x, z = math.cos(a) * r, math.sin(a) * r
-		if Land.clear(x, z) < 4 or Land.wood(x, z) > -0.12 or Land.grove(x, z) > -0.4 then
-			continue
-		end
-		patches += 1
-		for _ = 1, random:NextInteger(5, 10) do
-			local b, far = random:NextNumber(0, math.pi * 2), 11 * math.sqrt(random:NextNumber())
-			local px, pz = x + math.cos(b) * far, z + math.sin(b) * far
-			local kind = kinds[random:NextInteger(1, 3)]
-			local oat = kind:Clone()
-			local size = random:NextNumber(0.85, 1.2)
-			oat.Size *= size
-			oat.Color = Color3.fromRGB(150, 126, 74):Lerp(Color3.fromRGB(204, 180, 112), random:NextNumber())
-			oat.CFrame = CFrame.new(px, Land.height(px, pz) - 0.15, pz) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0) * CFrame.new(kind.Position * size)
-			oat.Parent = folder
-		end
-	end
-	folder.Parent = world
 end
 
 return Forest

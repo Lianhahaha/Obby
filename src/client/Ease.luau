@@ -113,8 +113,15 @@ local function sizeOf(item: Instance): number?
 	return nil
 end
 local high = false -- above the crowns of the forest, where one looks into its middle
-local function reachOf(size: number): number
+local function fullReach(size: number): number
 	return if size == LAMP then Ease.Now.light elseif size == WORDS then Ease.Now.words elseif size == BLOOM then Ease.Now.bloom elseif size == BOUGH then Ease.Now.bough elseif size == WOOD then Ease.Now.wood elseif size == ARBOR then Ease.Now.arbor elseif size == BIG then 1e6 elseif size == TREE then Ease.Now.tree elseif size == DEEP then Ease.Now.deep * (if high then 2.5 else 1) else Ease.Now.reach[size]
+end
+local under = false -- on the market square, among the boughs
+-- There the boughs stand one behind the other, and the pines round Santa are a dark line far off: fewer of both fill the view.
+local NEAR: { [number]: number } = { [BLOOM] = 0.4, [BOUGH] = 0.3, [ARBOR] = 0.85, [WOOD] = 0.5, [DEEP] = 0.5 }
+local function reachOf(size: number): number
+	local full = fullReach(size)
+	return if not under then full elseif size == TREE then math.min(full, 300) else full * (NEAR[size] or 1)
 end
 
 local function set(item: Instance, on: boolean)
@@ -180,7 +187,12 @@ local function place(eye: Vector3): boolean
 	ahead, aside = d:Dot(OUT), d.X * OUT.Z - d.Z * OUT.X
 	return d.Y > Heart.low - 1 and d.Y < Heart.high + 3 and d.X * d.X + d.Z * d.Z < (Heart.r + 2.5) ^ 2
 end
+-- Whoever stands on the market square has the low boughs over them. On phones the top of the crown above those is left out.
+local TOP = TRUNK.Y + 172
 local function open(g: Group, eye: Vector3): boolean
+	if under and g.low > TOP then
+		return false
+	end
 	if g.room then
 		return Ease.Indoors or (ahead > 0 and (eye - TRUNK - OUT * DOOR - Vector3.yAxis * Heart.low).Magnitude < 60)
 	elseif not Ease.Indoors or ahead > DOOR - 9 then
@@ -201,6 +213,8 @@ local function look(count: number)
 	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
 	-- With shadows on, big things stay: a tree behind a hill still throws its shadow over it. Strong computers need none of this.
 	high = eye.Y > 48
+	local up = eye.Y - TRUNK.Y
+	under = Ease.Level < 3 and up > 56 and up < 112 and (eye.X - TRUNK.X) ^ 2 + (eye.Z - TRUNK.Z) ^ 2 < 92 ^ 2
 	local cull = Ease.Level < 3 and not Ease.Indoors and workspace:GetAttribute("EaseAll") == nil
 	local last = if Ease.Level < 2 then TREE else ARBOR
 	if cull then

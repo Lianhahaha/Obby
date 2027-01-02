@@ -6,7 +6,7 @@ up to its crown and glide down. The sleigh rides and the obstacle course are on 
 ## The land
 
 Open grass that rolls like dunes: 72 hills, each with its own length, width, height, turn and bend (`Land.Hills`), and three lines
-of ridges far off in the haze. Every path is paved with slate between brick edges.
+of ridges far off in the haze. The grass is long and golden (terrain grass: its colour is in `World.luau`, its length in `default.project.json`). Every path is paved with slate between brick edges.
 
 ## The playground
 
@@ -37,6 +37,9 @@ shelves of toys and a stove, a fire with log seats by the pool, and two nutcrack
 and maples stand round the clearing. Nothing but flowers grows on the way the sleigh flies out.
 
 ## The old forest
+
+About ninety wide old trees with light between them (`src/server/Elder.luau`): thick stems with flat sides that bend on their way up, boughs that
+run out into points, and long feathered leaves. Three kinds are cut once when the world is built and then only copied, so they are quick to draw.
 
 Two leaning stems make the gate. The path goes on under a giant that fell long ago, past mushrooms, ferns and foxgloves, to a
 glade with a fire, a teller's chair, bulbs on posts and a ring of stones with runes that glow.
@@ -108,6 +111,8 @@ drawn whole. Land further than 448 studs leaves the device again, and a coarse c
 Solid wood shuts the library in, so from inside the land is not drawn, and from outside the library is not. Bridges nobody
 stands on take turns to swing, and trees move less when a device is late.
 `src/server/Near.luau` asks for the ground at the other end before anybody is carried there.
+
+On phones, whoever stands on the market square is spared the top of the crown, far flowers and the boughs behind other boughs.
 
 In a crowd, `src/client/Crowd.luau` lists everybody once per frame for all that needs to know where people are. Only the
 nearest eight bodies can shake a tree, and people far away lose their shadows, trails and small accessories. Players walk through

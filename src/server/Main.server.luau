@@ -1,7 +1,6 @@
 --!strict
 local World = require(script.Parent.World)
 local Trip = require(script.Parent.Trip)
-local Forest = require(script.Parent.Forest)
 local Progress = require(script.Parent.Progress)
 local Portals = require(script.Parent.Portals)
 local Keeping = require(script.Parent.Keeping)
@@ -15,7 +14,6 @@ if not workspace:FindFirstChild("World") then
 	World.build()
 	print(string.format("[LastLight] world built in %.1fs", os.clock() - started))
 end
-Forest.meadow(workspace:WaitForChild("World"))
 People.run()
 Progress.run()
 Portals.run()
