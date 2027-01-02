@@ -39,7 +39,7 @@ function Fog.run()
 		local few = Ease.Level < 3
 		bank.Size = if few then NumberSequence.new(34, 52) else NumberSequence.new(26, 42)
 		bank.Squash = NumberSequence.new(-0.8)
-		local thick = if few then 0.72 else 0.76
+		local thick = if few then 0.84 else 0.88
 		bank.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.28, thick), NumberSequenceKeypoint.new(0.7, thick), NumberSequenceKeypoint.new(1, 1) })
 	end
 	suit()

@@ -54,7 +54,7 @@ function Sky.run()
 	local clouds = workspace.Terrain:WaitForChild("Clouds") :: Clouds
 	-- The burning sky is a photograph all the way round. Beyond the gate the plain Roblox sky takes over.
 	local GLOW, AMBIENT = Lighting.ColorShift_Top, Lighting.Ambient
-	local LEAFY = Color3.fromRGB(232, 206, 178)
+	local LEAFY = Color3.fromRGB(216, 194, 168) -- a warm grey: the far stems fade into it
 	local UNDER = Color3.fromRGB(206, 218, 212) -- light that has come through leaves
 	local fire: { [string]: string }, NIGHT: { [string]: string } = {}, {}
 	for _, side in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
@@ -207,8 +207,8 @@ function Sky.run()
 		-- A golden haze between the stems: it lights the wood from behind and takes the wall of dark trunks away.
 		local mist = math.clamp((shade - 0.2) / 0.8, 0, 1)
 		bloom.Intensity, bloom.Threshold = 0.3 - mist * 0.15, 1.7 + mist * 0.8 -- or a white shirt glows in the lifted light
-		air.Density = number("density") + mist * 0.07
-		air.Haze = number("haze") + mist * 0.5
+		air.Density = number("density") + mist * 0.15
+		air.Haze = number("haze") + mist * 1.35
 		air.Color = color("air"):Lerp(LEAFY, mist * 0.8)
 		air.Decay = color("decay"):Lerp(LEAFY, mist * 0.6)
 		Lighting.ExposureCompensation = number("exposure") - squint * 0.45 + math.min(shade, 0.17) * 0.9 -- the low trees let the sun in, so the eye need not open wider there
