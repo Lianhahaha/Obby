@@ -15,6 +15,12 @@ end
 -- Scripts on the player's side take these models apart, so half of one is no use to them.
 local WHOLE = { "Sway", "Bridge", "LightStone", "Lantern", "HeartDoor", "Keeper", "Four", "Acorn" }
 function Near.whole(world: Instance)
+	-- The great tree is seen from everywhere. Its wood and its crown never leave; what stands in its houses does.
+	local tree = world:FindFirstChild("WorldTree", true)
+	local wood = tree and tree:FindFirstChild("Wood")
+	if wood and wood:IsA("Model") then
+		wood.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	end
 	for _, tag in WHOLE do
 		for _, item in CollectionService:GetTagged(tag) do
 			if item:IsA("Model") and item:IsDescendantOf(world) then
@@ -35,7 +41,7 @@ end
 function Near.far(parent: Instance)
 	local m = Build.group(parent, "Far")
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-	local color = Color3.fromRGB(80, 112, 84)
+	local color = Color3.fromRGB(96, 112, 62)
 	local half, tile = Config.HalfSize, 80
 	local n = half * 2 // tile
 	local high: { [number]: number } = {}
@@ -74,10 +80,9 @@ function Near.far(parent: Instance)
 	for i = 0, n - 1 do
 		for k = 0, n - 1 do
 			local a, b, c, d = corner(i, k), corner(i + 1, k), corner(i, k + 1), corner(i + 1, k + 1)
-			if math.min(a.Y, b.Y, c.Y, d.Y) > -8 then -- not where there is water
-				Build.triangle(m, a, b, c, 0.4, color, Enum.Material.Grass)
-				Build.triangle(m, d, c, b, 0.4, color, Enum.Material.Grass)
-			end
+			local tint = if math.min(a.Y, b.Y, c.Y, d.Y) > -8 then color else Color3.fromRGB(64, 78, 66) -- under water
+			Build.triangle(m, a, b, c, 0.4, tint, Enum.Material.Grass)
+			Build.triangle(m, d, c, b, 0.4, tint, Enum.Material.Grass)
 		end
 	end
 	for i = -1, 1 do

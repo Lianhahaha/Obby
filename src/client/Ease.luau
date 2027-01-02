@@ -10,6 +10,7 @@ local player = game:GetService("Players").LocalPlayer
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Land = require(Shared.Land)
 local Heart = require(Shared.TreePlan).Heart
+local Hidden = require(script.Parent.Hidden)
 
 export type Level = {
 	tufts: number, -- tufts of grass across
@@ -18,23 +19,23 @@ export type Level = {
 	wings: number, -- butterflies
 	air: number, -- share of all particles
 	reach: { number }, -- how far each size is drawn; see sizeOf
-	bloom: number, bough: number, wood: number, arbor: number, -- how far every second flower, cloud of leaves and forest tree, and the leaves over the houses are drawn
+	bloom: number, bough: number, wood: number, arbor: number, deep: number, -- how far every second flower, cloud of leaves and forest tree, and the leaves over the houses are drawn
 	light: number, words: number, -- how far lamps shine and signs can be read
 	shadow: number, -- smallest thing that casts a shadow
 	crowd: number, faces: number, -- how many people are drawn whole, and how near they must be
 	blur: boolean, -- depth of field and sun rays
 }
 local LEVELS: { [number]: Level } = {
-	[0] = { tufts = 7, sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 55, 80, 110, 160 }, bloom = 14, bough = 28, wood = 45, arbor = 45, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
-	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, arbor = 90, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
-	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, arbor = 140, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
-	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
+	[0] = { tufts = 7, sway = 24, leaves = 0, wings = 0, air = 0.12, reach = { 24, 55, 80, 110, 160 }, bloom = 14, bough = 28, wood = 45, arbor = 80, deep = 100, light = 26, words = 45, shadow = 14, crowd = 3, faces = 26, blur = false },
+	{ tufts = 13, sway = 60, leaves = 8, wings = 4, air = 0.35, reach = { 36, 95, 150, 230, 360 }, bloom = 30, bough = 60, wood = 110, arbor = 90, deep = 150, light = 48, words = 70, shadow = 14, crowd = 6, faces = 45, blur = false },
+	{ tufts = 21, sway = 110, leaves = 20, wings = 7, air = 0.5, reach = { 50, 150, 210, 300, 460 }, bloom = 55, bough = 110, wood = 170, arbor = 140, deep = 220, light = 90, words = 100, shadow = 7, crowd = 10, faces = 70, blur = false },
+	{ tufts = 35, sway = 280, leaves = 70, wings = 14, air = 1, reach = { 110, 190, 320, 520, 1e6 }, bloom = 190, bough = 1e6, wood = 1e6, arbor = 270, deep = 1e6, light = 1e6, words = 1e6, shadow = 0, crowd = 24, faces = 140, blur = true },
 }
 local Ease = { Level = 3, Now = LEVELS[3], Indoors = false, Changed = Instance.new("BindableEvent") }
 
 local CELL, FLOOR = 32, 44
 -- One size in one cell of space: shown and hidden together.
-type Group = { at: Vector3, size: number, room: boolean, on: boolean, things: { [Instance]: boolean } }
+type Group = { at: Vector3, size: number, room: boolean, on: boolean, low: number, high: number, wide: number, hides: boolean, things: { [Instance]: boolean } }
 local groups: { [number]: Group } = {}
 local all: { Group } = {} -- the same, in a row
 local home: { [Instance]: Group } = {}
@@ -43,7 +44,7 @@ local seen = Vector3.zero
 local bare: { [Instance]: boolean } = {} -- those whose shadow was taken away, to give it back on a higher level
 local dim: { [Instance]: number } = {} -- the full rate of every emitter
 
-local LAMP, WORDS, BLOOM, BOUGH, WOOD, ARBOR = 6, 7, 8, 9, 10, 11
+local LAMP, WORDS, BLOOM, BOUGH, WOOD, ARBOR, BIG, DEEP = 6, 7, 8, 9, 10, 11, 12, 13
 -- Leaves cost the most by far. From a distance half of them fill the same outline, so the other half is spare.
 local function spare(item: BasePart): boolean
 	if item.Name ~= "Leaves" or not item.Parent then
@@ -54,17 +55,28 @@ local function spare(item: BasePart): boolean
 			return (item :: any).MeshId < other.MeshId
 		end
 	end
+	if item.Parent:GetAttribute("Kind") == "tree" or item.Parent:FindFirstChild("Trunk") then
+		return false -- its only crown: without it the tree looks dead
+	end
 	local p = item.Position
 	return (math.floor(p.X * 7.3) + math.floor(p.Y * 5.1) + math.floor(p.Z * 3.7)) % 2 == 0
 end
-local FOREST = { Redwood = true, Maple = true, Pine = true }
 local function inner(item: BasePart): boolean
 	local tree = item.Parent
-	if not tree or not tree:IsA("Model") or not FOREST[tree.Name] then
+	if not tree or not tree:IsA("Model") or not tree.Parent or (tree.Parent.Name ~= "Woods" and tree.Parent.Name ~= "Grove") or tree:GetAttribute("Kind") ~= "tree" then
 		return false
 	end
 	local p = tree:GetPivot().Position
 	return (math.floor(p.X * 1.3) + math.floor(p.Z * 1.7)) % 2 == 0
+end
+-- The middle of the forest: from outside, the trees at its edge stand before it.
+local function deep(item: BasePart): boolean
+	local tree = item.Parent
+	if not tree or not tree.Parent or tree.Parent.Name ~= "Woods" or tree:GetAttribute("Kind") ~= "tree" then
+		return false
+	end
+	local p = (tree :: Model):GetPivot().Position
+	return Land.wood(p.X, p.Z) > 0.42
 end
 local function sizeOf(item: Instance): number?
 	if item:IsA("BasePart") then
@@ -72,8 +84,14 @@ local function sizeOf(item: Instance): number?
 			return nil -- the old gate is a landmark, and half of one looks broken
 		end
 		local s = math.max(item.Size.X, item.Size.Y, item.Size.Z)
-		if item:IsA("MeshPart") and inner(item) and not spare(item) then
+		if deep(item) and not spare(item) and not inner(item) then
+			return DEEP
+		end
+		if inner(item) and not spare(item) then
 			return WOOD
+		end
+		if (item.Parent :: Instance):GetAttribute("Kind") == "tree" and not spare(item) then
+			return BIG -- crown and trunk go together
 		end
 		if item.Name == "Leaves" and item:FindFirstAncestor("Arbor") and not spare(item) then
 			return ARBOR -- the leaves over the houses: from far off the crown hides them
@@ -81,7 +99,10 @@ local function sizeOf(item: Instance): number?
 		if item:IsA("MeshPart") and spare(item) then
 			return if s < 8 then BLOOM elseif item:FindFirstAncestor("Arbor") and Ease.Level == 3 then ARBOR else BOUGH
 		end
-		return if s < 1.3 then 1 elseif s < 3.6 then 2 elseif s < 8 then 3 elseif s < 16 then 4 elseif s < 34 then 5 else nil
+		if s >= 9 and item.Name ~= "Leaves" and item:FindFirstAncestor("WorldTree") and not item:FindFirstAncestor("Room") then
+			return BIG -- the great tree is seen from everywhere, and never in pieces
+		end
+		return if s < 1.3 then 1 elseif s < 3.6 then 2 elseif s < 8 then 3 elseif s < 16 then 4 elseif s < 34 then 5 elseif s < 150 and not item:FindFirstAncestor("Far") then BIG else nil
 	elseif item:IsA("Light") then
 		-- The lamps of the great tree and the lanterns of the course are switched by others.
 		local p = item.Parent :: Instance
@@ -91,8 +112,9 @@ local function sizeOf(item: Instance): number?
 	end
 	return nil
 end
+local high = false -- above the crowns of the forest, where one looks into its middle
 local function reachOf(size: number): number
-	return if size == LAMP then Ease.Now.light elseif size == WORDS then Ease.Now.words elseif size == BLOOM then Ease.Now.bloom elseif size == BOUGH then Ease.Now.bough elseif size == WOOD then Ease.Now.wood elseif size == ARBOR then Ease.Now.arbor else Ease.Now.reach[size]
+	return if size == LAMP then Ease.Now.light elseif size == WORDS then Ease.Now.words elseif size == BLOOM then Ease.Now.bloom elseif size == BOUGH then Ease.Now.bough elseif size == WOOD then Ease.Now.wood elseif size == ARBOR then Ease.Now.arbor elseif size == BIG then 1e6 elseif size == DEEP then Ease.Now.deep * (if high then 2.5 else 1) else Ease.Now.reach[size]
 end
 
 local function set(item: Instance, on: boolean)
@@ -124,10 +146,14 @@ local function add(item: Instance)
 	local key = ((((x + 512) * 1024 + z + 512) * 64 + y + 8) * 16 + size) * 2 + (if within then 1 else 0)
 	local g = groups[key]
 	if not g then
-		g = { at = Vector3.new((x + 0.5) * CELL, (y + 0.5) * FLOOR, (z + 0.5) * CELL), size = size, room = within, on = true, things = {} }
+		g = { at = Vector3.new((x + 0.5) * CELL, (y + 0.5) * FLOOR, (z + 0.5) * CELL), size = size, room = within, on = true, low = math.huge, high = -math.huge, wide = 0, hides = false, things = {} }
 		groups[key] = g
 		table.insert(all, g)
 	end
+	-- How much room all of them take together, for Hidden.luau.
+	local far = holder.Size.Magnitude / 2 + 1.5
+	g.low, g.high = math.min(g.low, p.Y - far), math.max(g.high, p.Y + far)
+	g.wide = math.max(g.wide, math.abs(p.X - g.at.X) + far, math.abs(p.Z - g.at.Z) + far)
 	g.things[item] = true
 	home[item] = g
 	if not g.on then
@@ -173,11 +199,23 @@ end
 local turn = 0
 local function look(count: number)
 	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
+	-- With shadows on, big things stay: a tree behind a hill still throws its shadow over it. Strong computers need none of this.
+	high = eye.Y > 48
+	local cull = Ease.Level < 3 and not Ease.Indoors and workspace:GetAttribute("EaseAll") == nil
+	local last = if Ease.Level < 2 then DEEP else ARBOR
+	if cull then
+		Hidden.eye(eye)
+	end
 	for _ = 1, math.min(count, #all) do
 		turn = turn % #all + 1
 		local g = all[turn]
 		local reach = reachOf(g.size)
 		local on = (g.at - eye).Magnitude - CELL * 0.6 < (if g.on then reach + 12 else reach) and open(g, eye)
+		if on and cull and g.size ~= LAMP and g.size <= last then -- a lamp shines round corners
+			local more = if g.hides then 5 else 0 -- it comes back a little early
+			g.hides = Hidden.behind(g.at.X, g.at.Z, g.wide + more, g.low, g.high + more)
+			on = not g.hides
+		end
 		if on ~= g.on then
 			g.on = on
 			for item in g.things do
@@ -253,6 +291,8 @@ function Ease.run()
 			end
 		end
 	end)
+
+	task.spawn(Hidden.learn)
 
 	local slow, frames, since = 0, 0, os.clock()
 	RunService.Heartbeat:Connect(function(delta)
