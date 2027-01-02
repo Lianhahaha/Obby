@@ -322,6 +322,9 @@ local function pathLamps(parent: Instance)
 			for j = 1, steps do
 				local p = a:Lerp(b, (j - 0.4) / steps) + across * side * 7
 				side = -side
+				if Land.bench(p.X, p.Z) < 7 then
+					p += across * side * 14 -- a bench stands there: the lamp goes to the other side of the path
+				end
 				local _, bank = Land.water(p.X, p.Z)
 				if bank < 2 or Land.play(p.X, p.Z) < 14 then -- the playground has its own
 					continue
@@ -487,11 +490,9 @@ function World.build(): Folder
 		return CFrame.lookAt(at, at - Vector3.xAxis)
 	end
 	swing(props, west(-72, -34))
-	-- Benches come in pairs that face each other, on the grass beside a path.
-	for _, spot in { { 44, 32 }, { -262, -66 }, { 84, 78 }, { -84, 130 } } do
-		local a, c = ground(spot[1], spot[2]), ground(spot[1], spot[2] + 9)
-		Build.bench(props, CFrame.lookAt(a, Vector3.new(c.X, a.Y, c.Z)))
-		Build.bench(props, CFrame.lookAt(c, Vector3.new(a.X, c.Y, a.Z)))
+	for _, b in Land.Benches do
+		local at = ground(b.x, b.z)
+		Build.bench(props, CFrame.lookAt(at, Vector3.new(b.tx, at.Y, b.tz)))
 	end
 	campfire(props)
 	Paving.build(world)

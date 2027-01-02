@@ -490,6 +490,9 @@ end
 local FREE = { { Land.Fire.x, Land.Fire.z, 17 }, { -72, -34, 14 }, { Land.Draught.x, Land.Draught.z, 12 }, { Land.Gate.x, Land.Gate.z, 16 }, { -84, 134, 10 }, { 44, 36, 10 }, { -262, -62, 12 }, { -24, -64, 13 }, { Land.Rotunda.x, Land.Rotunda.z, 13 } }
 -- Clear of everything that people walk to.
 function Garden.free(x: number, z: number): boolean
+	if Land.bench(x, z) < 6 then
+		return false
+	end
 	for _, list in { FREE, lines } do
 		for _, f in list do
 			if (x - f[1]) ^ 2 + (z - f[2]) ^ 2 < f[3] ^ 2 then

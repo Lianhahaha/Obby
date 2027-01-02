@@ -34,14 +34,12 @@
 				"Clouds": {
 					"$className": "Clouds",
 					"$properties": {
-						"Cover": 0.56,
-						"Density": 0.45,
+						"Cover": 0.64,
+						"Density": 0.6,
 						"Color": [
-							0.5,
-							0.53,
-							0.69
+							0.808, 0.51, 0.306
 						],
-						"Enabled": false
+						"Enabled": true
 					}
 				}
 			},
@@ -55,8 +53,8 @@
 				"PrioritizeLightingQuality": true,
 				"ClockTime": 17.45,
 				"GeographicLatitude": 23.5,
-				"Brightness": 3.7,
-				"ExposureCompensation": 0.3,
+				"Brightness": 4,
+				"ExposureCompensation": 0.1,
 				"EnvironmentDiffuseScale": 1,
 				"EnvironmentSpecularScale": 0.35,
 				"GlobalShadows": true,
@@ -67,25 +65,25 @@
 					0.18
 				],
 				"OutdoorAmbient": [
-					0.67, 0.65, 0.72
+					0.77, 0.66, 0.58
 				],
 				"ColorShift_Top": [
-					0.42, 0.2, 0.04
+					0.9, 0.46, 0.08
 				]
 			},
 			"Atmosphere": {
 				"$className": "Atmosphere",
 				"$properties": {
-					"Density": 0.28,
+					"Density": 0.24,
 					"Offset": 0,
 					"Color": [
-						1.0, 0.918, 0.84
+						1.0, 0.73, 0.408
 					],
 					"Decay": [
-						1.0, 0.925, 0.894
+						0.95, 0.627, 0.392
 					],
-					"Glare": 0.4,
-					"Haze": 2
+					"Glare": 0,
+					"Haze": 1.9
 				}
 			},
 			"SunRays": {
@@ -106,10 +104,10 @@
 			"Grade": {
 				"$className": "ColorCorrectionEffect",
 				"$properties": {
-					"Contrast": 0.15,
+					"Contrast": 0.24,
 					"Saturation": 0.12,
 					"TintColor": [
-						1, 0.98, 0.95
+						1, 0.933, 0.831
 					]
 				}
 			},
@@ -134,7 +132,7 @@
 					"SunAngularSize": 9,
 					"MoonAngularSize": 7,
 					"StarCount": 0,
-					"CelestialBodiesShown": true
+					"CelestialBodiesShown": false
 				}
 			}
 		},

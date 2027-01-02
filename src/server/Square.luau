@@ -581,11 +581,18 @@ local function grove(m: Instance, cf: CFrame, name: string, random: Random)
 	for i = 0, 9 do
 		local at = cf * CFrame.Angles(0, i / 10 * math.pi * 2, 0)
 		part(m, "Tub", V(2.2, 1.9, 0.4), at * CFrame.new(0, 0.95, -3.1), WALNUT:Lerp(OAK, (i % 3) / 4), planks)
-		part(m, "Bench", V(3.2, 0.26, 1.5), at * CFrame.new(0, 1.7, -4.1), OAK, wood)
 		small(part(m, "Leg", V(0.3, 1.6, 1.1), at * CFrame.new(0, 0.8, -4.2), WALNUT, wood))
 		if i % 5 ~= 4 then
 			Build.seat(m, "Sit", at * CFrame.new(0, 1.92, -4.1), V(1.9, 0.2, 1.4))
 		end
+	end
+	-- The seat is a ring of slats with a finger of air between them, so none lies in the next one; a rail carries their ends.
+	for i = 0, 29 do
+		part(m, "Bench", V(0.66, 0.24, 1.5), cf * CFrame.Angles(0, i / 30 * math.pi * 2, 0) * CFrame.new(0, 1.7, -4.1), OAK:Lerp(WALNUT, (i * 7 % 5) * 0.07), wood).CanTouch = false
+	end
+	for i = 0, 14 do
+		local a, b = i / 15 * math.pi * 2, (i + 1) / 15 * math.pi * 2
+		small(rod(m, "Rail", cf * V(math.sin(a) * 4.7, 1.46, math.cos(a) * 4.7), cf * V(math.sin(b) * 4.7, 1.46, math.cos(b) * 4.7), 0.24, WALNUT, wood))
 	end
 	small(rod(m, "Earth", cf * V(0, 1.3, 0), cf * V(0, 1.7, 0), 6, C(66, 50, 40), Enum.Material.Ground))
 	local tree = Forest.put(m, "BeechSlim", cf * CFrame.new(0, 1.2, 0), 16)
@@ -746,7 +753,7 @@ function Square.build(parent: Instance, base: Vector3)
 	four(m, spot(-72, 61) * CFrame.Angles(0, math.rad(90), 0), 2)
 
 	-- Trees in round tubs, each with a bench all the way round it.
-	for i, t in { { 131, 72, "Gold" }, { 141, 47, "BeechSlim" }, { 30, 64, "Gold" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "BeechSlim" }, { 165, 74, "BeechSlim" } } :: { any } do
+	for i, t in { { 133, 70, "Gold" }, { 141, 46, "BeechSlim" }, { 30, 64, "Gold" }, { -38, 70, "BeechSlim" }, { 204, 62, "BeechSlim" }, { 247, 70, "BeechSlim" }, { 165, 70, "BeechSlim" } } :: { any } do
 		grove(group(m, "Grove"), spot(t[1], t[2]), t[3], random)
 	end
 	-- Swings under wisteria, hammocks and a telescope, along the quiet edge.

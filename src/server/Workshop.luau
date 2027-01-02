@@ -207,7 +207,7 @@ local function cabin(parent: Instance, kit: Kit, random: Random)
 		rod(m, "Post", front * V(s * 12.6, 0, -3.6), front * V(s * 12.6, 4, -3.6), 0.4, WALNUT, wood)
 		Build.lamp(m, front * CFrame.new(s * 12.6, 3.9, -3.6), 0.1, Build.Warm, 26, true)
 	end
-	Build.bench(m, front * CFrame.new(8.4, 0, -1.4))
+	Build.bench(m, front * CFrame.new(8.2, 0, -2.7))
 	Build.sign(m, front * CFrame.new(0, 12.4, -0.8), V(9, 2.4, 0.3), "Santa's workshop", "Come in, the stove is warm")
 	local box = cf * CFrame.new(-8, -0.5, -d / 2 - 9)
 	rod(m, "Letters", box * V(0, -0.6, 0), box * V(0, 2.6, 0), 0.5, WALNUT, wood)

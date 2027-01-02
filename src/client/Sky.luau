@@ -20,10 +20,9 @@ type Mood = { clock: number, sun: number, stars: number, haze: number, density: 
 
 -- The last sun comes in flat from the west (-X), where the sky is brightest.
 local FIELD: Mood = {
-	clock = 17.45, sun = 3.7, stars = 0, haze = 2, density = 0.28, exposure = 0.24, snow = 7,
-	-- Far off the hills melt into cream and rose. Near by it is warm where the sun falls and a little violet in the shade:
-	-- one against the other, or all of it turns yellow.
-	air = Color3.fromRGB(255, 234, 214), decay = Color3.fromRGB(255, 236, 228), tint = Color3.fromRGB(255, 249, 243), ambient = Color3.fromRGB(170, 166, 184),
+	clock = 17.45, sun = 4, stars = 0, haze = 1.9, density = 0.24, exposure = 0.1, snow = 7,
+	-- Golden hour: amber light, a sky of broken clouds with the sun somewhere behind them, never its bare disc.
+	air = Color3.fromRGB(255, 186, 104), decay = Color3.fromRGB(242, 160, 100), tint = Color3.fromRGB(255, 238, 212), ambient = Color3.fromRGB(196, 168, 148),
 }
 local STOP: Mood = {
 	clock = 17.45, sun = 2.4, stars = 0, haze = 1.5, density = 0.3, exposure = 0.25, snow = 16,
@@ -52,7 +51,7 @@ function Sky.run()
 	local grade = Lighting:WaitForChild("Grade") :: ColorCorrectionEffect
 	local clouds = workspace.Terrain:WaitForChild("Clouds") :: Clouds
 	-- The burning sky is a photograph all the way round. Beyond the gate the plain Roblox sky takes over.
-	local GLOW, AMBIENT = Lighting.ColorShift_Top, Lighting.Ambient
+	local GLOW, AMBIENT, VEIL = Lighting.ColorShift_Top, Lighting.Ambient, clouds.Color
 	local UNDER = Color3.fromRGB(206, 218, 212) -- light that has come through leaves
 	local fire: { [string]: string }, NIGHT: { [string]: string } = {}, {}
 	for _, side in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do
@@ -176,13 +175,15 @@ function Sky.run()
 		Lighting.Brightness = base.sun
 		if heaven.StarCount ~= base.stars then
 			heaven.StarCount = base.stars
-						clouds.Enabled = base.stars > 0
+			heaven.CelestialBodiesShown = base.stars > 0
+			clouds.Color = if base.stars > 0 then Color3.fromRGB(128, 135, 176) else VEIL
 			for face, image in fire do
 				(heaven :: any)[face] = if base.stars > 0 then NIGHT[face] else image
 			end
 			Lighting.ColorShift_Top = if base.stars > 0 then Color3.new() else GLOW
 			grade.Saturation = if base.stars > 0 then -0.07 else 0.12
 		end
+		clouds.Enabled = base.stars > 0 or Ease.Level > 0 -- the weakest phones see the painted sky alone
 		Lighting.ClockTime = base.clock
 		-- Eyes get used to the dim light under the great tree, a little slower going in than coming out.
 		local at = camera.CFrame.Position
@@ -194,7 +195,7 @@ function Sky.run()
 		if math.abs(under - shade) < 0.004 then
 			shade = under -- once settled, the light stops changing, and the engine need not work it out anew
 		end
-		-- Whoever looks straight into the sun narrows their eyes a little.
+		-- Whoever looks straight into the sun narrows their eyes a little: the clouds take the rest.
 		local stare = math.clamp((camera.CFrame.LookVector:Dot(Lighting:GetSunDirection()) - 0.78) / 0.2, 0, 1)
 		squint += ((if beyond == 1 then 0 else stare) - squint) * math.min(1, delta * 2.5)
 		if math.abs(squint - stare) < 0.004 then
@@ -204,7 +205,7 @@ function Sky.run()
 		air.Haze = number("haze")
 		air.Color = color("air")
 		air.Decay = color("decay")
-		Lighting.ExposureCompensation = number("exposure") - squint * 0.45 + shade * 0.9
+		Lighting.ExposureCompensation = number("exposure") - squint * 0.2 + shade * 0.9
 		Lighting.OutdoorAmbient = color("ambient"):Lerp(UNDER, shade * 0.95)
 		Lighting.Ambient = AMBIENT:Lerp(UNDER, shade * 0.7)
 		grade.TintColor = color("tint")

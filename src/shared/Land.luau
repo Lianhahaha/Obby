@@ -379,6 +379,33 @@ function Land.pathDistance(x: number, z: number, but: number?): number
 	return best
 end
 
+-- Benches beside the paths, two in a row, parallel to the stones and looking across them. Each has the room round it to
+-- itself: lamps, flowers and trees ask Land.bench first.
+export type Bench = { x: number, z: number, tx: number, tz: number } -- where it stands, and a spot it looks toward
+Land.Benches = {} :: { Bench }
+for _, b in { { 3, 1, 0.5, 1 }, { 2, 1, 0.45, -1 }, { 5, 3, 0.3, 1 }, { 5, 7, 0.5, -1 } } do -- path, stretch of it, how far along, side
+	local from, to = Land.Paths[b[1]][b[2]], Land.Paths[b[1]][b[2] + 1]
+	local dx, dz = to[1] - from[1], to[2] - from[2]
+	local long = math.sqrt(dx * dx + dz * dz)
+	dx, dz = dx / long, dz / long
+	for _, k in { -4.3, 4.3 } do
+		local x, z = from[1] + dx * (long * b[3] + k), from[2] + dz * (long * b[3] + k)
+		table.insert(Land.Benches, { x = x - dz * b[4] * 7.8, z = z + dx * b[4] * 7.8, tx = x, tz = z })
+	end
+end
+-- How far the middle of the nearest bench is, those by the falls and on the hill included.
+local RESTS = { { -27, -55 }, { -21, -70 }, { -89, -109 }, { -86.5, -104 } }
+function Land.bench(x: number, z: number): number
+	local best = math.huge
+	for _, b in Land.Benches do
+		best = math.min(best, (b.x - x) ^ 2 + (b.z - z) ^ 2)
+	end
+	for _, b in RESTS do
+		best = math.min(best, (b[1] - x) ^ 2 + (b[2] - z) ^ 2)
+	end
+	return math.sqrt(best)
+end
+
 -- Above zero where firs stand round Santa's clearing: a ring of forest with a wandering border.
 function Land.grove(x: number, z: number): number
 	local d = math.sqrt((x - Land.Station.x) ^ 2 + (z - Land.Station.z - 8) ^ 2)
@@ -396,7 +423,7 @@ function Land.clear(x: number, z: number): number
 		from(Land.Tree.x, Land.Tree.z, Land.Garden.far + 8), from(F.x, F.z, 100), from(Land.Pond.x, Land.Pond.z, 74), from(Land.Station.x, Land.Station.z, 74),
 		from(Land.GrandTree.x, Land.GrandTree.z, 42), from(Land.Gate.x, Land.Gate.z, 26), from(-72, -34, 20), from(Land.Draught.x, Land.Draught.z, 16)
 	)
-	best = math.min(best, Land.play(x, z) - 6)
+	best = math.min(best, Land.play(x, z) - 6, Land.bench(x, z) - 9)
 	-- The lane the sleigh lands and leaves in, and the wires.
 	if x > -80 and x < 360 then
 		best = math.min(best, math.abs(z - Land.Station.z) - 24)
