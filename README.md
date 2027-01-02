@@ -5,8 +5,8 @@ up to its crown and glide down. The sleigh rides and the obstacle course are on 
 
 ## The land
 
-Open grass that rolls like dunes: 72 hills, each with its own length, width, height, turn and bend (`Land.Hills`), and three lines
-of ridges far off in the haze. The grass is long and golden (terrain grass: its colour is in `World.luau`, its length in `default.project.json`). Every path is paved with slate between brick edges.
+Open grass that rolls like a calm sea: soft mounds, each with its own length, width, height, turn and bend (`Land.Hills`), and low hills
+far off in a cream haze. The grass is short and green (terrain grass: its colour is in `World.luau`, its length in `default.project.json`). Every path is paved with slate between brick edges.
 
 ## The playground
 
@@ -36,24 +36,21 @@ You board from a wooden platform under the string lights. Beside it stand Santa'
 shelves of toys and a stove, a fire with log seats by the pool, and two nutcrackers that guard the arch. About 230 pines, birches
 and maples stand round the clearing. Nothing but flowers grows on the way the sleigh flies out.
 
-## The old forest
+## The open land
 
-About 90 short, wide old trees whose crowns just meet (`src/server/Elder.luau`): thick stems with flat sides that bend on their way up, boughs that
-fork, and a cloud of leaves on every fork. Three kinds are cut once when the world is built and then only copied, so they are quick to draw.
-Fog lies between the stems, and only there (`src/client/Fog.luau`).
+Nothing stands between the paths and the horizon: clean short grass over wide soft mounds, two to four people high, that run into each
+other. There was a forest north of the wires once; the git tag `with-forest` keeps it.
 
-Two leaning stems make the gate. The path goes on under a giant that fell long ago, past mushrooms, ferns and foxgloves, to a
-glade with a fire, a teller's chair, bulbs on posts and a ring of stones with runes that glow.
-
-Five nooks lie beside the path (`src/server/Nooks.luau`, places in `Land.Nooks`): a picnic with four in a row, hammocks, a camp
-with two tents and a fire, swings in a meadow, and a lily pond with a pier and deck chairs.
+From afar one sees smooth meshes of the same land and, round it, low hills that fade into a cream haze (`dev/far`). After a change to
+`Land.luau` they are made again: `lune run dev/far/heights.luau`, `python3 dev/far/make.py`, `lune run dev/light/pack.luau`.
+`tests/courses.luau` complains when that was forgotten.
 
 ## The tree village
 
 Stairs wind up between the roots of the great tree to the market square, a round deck 164 studs across: a fire bowl with benches round it, benches at the rail that look out into the evening, trees in tubs, swings under wisteria,
 hammocks, a flower cart and a telescope. Four log houses and a fairy court
 hang in the branches round it: a hearth, a tea room, a story room and a dream room. Rope bridges join them to the
-square and to each other. They dip under your feet, and the wind rolls them. Crowns, lanterns and leaves swing on springs too.
+square and to each other. They dip under your feet, and the wind rolls them. Lanterns swing on springs too.
 
 The house without walls is the **fairy court**: eight living stems under a roof of green and gold leaves, a floor laid as a flower, and four
 long walnut settles in a square round a moonwell. A vein of light, bronze collars and a shield with a rune wind up every stem. Fairies live behind small doors in the bark and in acorns that hang from the boughs. They fly
@@ -104,19 +101,19 @@ the only obstacle course in the game, "The Way Out". The gate on its last deck b
 
 `src/client/Ease.luau` has four levels of detail, from potato to high. Computers start on the full one and phones on the middle one. A device that
 stays below 26 frames a second for nine seconds steps down by itself, unless its player chose a level. The lower levels leave out what cannot be seen from
-where you stand: small things far away, every second flower and cloud of leaves in the distance, trees deep in the forest,
+where you stand: small things far away, every second flower and cloud of leaves in the distance, trees deep behind others,
 the shadows of small things. Only the land around a player is sent to their device (streaming, set in `default.project.json`).
 What stands behind a hill, the great trunk or the deck of the square is not drawn either (`src/client/Hidden.luau`); on weak phones
-every second flower is left out for good, so none springs up before your feet; the middle of the forest is left out while its edge stands before it. The great tree is always
-drawn whole. Land further than 448 studs leaves the device again, and a coarse copy of the hills stands in for it.
+every second flower is left out for good, so none springs up before your feet; the middle of the wood round Santa is left out while its edge stands before it. The great tree is always
+drawn whole. Land further than 448 studs leaves the device again, and a smooth copy of the hills stands in for it.
 Solid wood shuts the library in, so from inside the land is not drawn, and from outside the library is not. Bridges nobody
-stands on take turns to swing, and trees move less when a device is late.
+stands on take turns to swing. Nothing that grows ever moves, so the engine draws it once and keeps it. The flowers and the leaves of the
+great tree are light copies of the originals, with a quarter to half of their triangles (`dev/light`).
 `src/server/Near.luau` asks for the ground at the other end before anybody is carried there.
 
 On phones, whoever stands on the market square is spared the top of the crown, far flowers and the boughs behind other boughs.
 
-In a crowd, `src/client/Crowd.luau` lists everybody once per frame for all that needs to know where people are. Only the
-nearest eight bodies can shake a tree, and people far away lose their shadows, trails and small accessories. Players walk through
+In a crowd, `src/client/Crowd.luau` lists everybody once per frame for all that needs to know where people are. People far away lose their shadows, trails and small accessories. Players walk through
 each other (`src/server/People.luau`), so nobody is ever stuck in a doorway or on a bridge.
 
 To try a level out while playing, set the attribute `EaseWish` on Workspace to 0, 1, 2 or 3.
@@ -148,12 +145,12 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | File | What it decides |
 |---|---|
 | `src/shared/Config.luau` | Speeds, waiting times, sounds and lines of text |
-| `src/shared/Land.luau` | The hills, the pond, the paths, the playground and where the forest stands |
+| `src/shared/Land.luau` | The hills, the pond, the paths and the playground |
 | `src/shared/Flight.luau` | The route the sleigh flies |
 | `src/shared/Courses.luau` | The course behind the gate, "The Way Out" |
 | `assets/Nature.rbxm` | The scanned plants and rocks, scaled and placed by `Forest.luau` |
 | `assets/Sleigh.rbxm` | The reindeer and the body of Santa's sleigh |
-| `src/server/World.luau`, `Forest.luau`, `Elder.luau` | The field and the one forest of short, wide old trees |
+| `src/server/World.luau`, `Forest.luau`, `Elder.luau` | The open field, and the old trees that stand in a few places |
 | `src/client/Sky.luau`, `Fog.luau` | The light, which softens when somebody looks into the sun, and the fog |
 | `src/shared/TreePlan.luau`, `src/server/WorldTree.luau` | The great tree: where its limbs grow, the stairs, bridges and houses |
 | `src/server/Canopy.luau` | What grows over the houses and round the trunk: boughs, ivy, vines |
@@ -178,13 +175,11 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/server/Portals.luau`, `src/client/Gate.luau` | The gate: stones, runes, light and travelling |
 | `src/server/Christmas.luau` | Santa's clearing: lights, trees, pool, arch, cocoa stall |
 | `src/server/Workshop.luau` | The boarding platform, Santa's workshop, the nutcrackers and the fire |
-| `src/server/Nooks.luau` | The five places to rest beside the forest path |
-| `src/server/Woodland.luau` | The forest gate, the fallen giant (a scanned trunk and root plate with ferns and fungus), the wayside and the glade |
 | `src/client/Crowd.luau`, `src/server/People.luau` | Many players in one place |
 | `src/server/SleighModel.luau` | Harness, sleigh, sledges |
 | `src/server/Trip.luau` | Boarding, flying, stopping, coming home |
 | `src/server/Stops/` | One file for each mini game |
-| `src/client/Nature.luau` | Spring physics: trees and flowers sway in the wind, trees shake when hit and lose leaves |
+| `src/client/Nature.luau` | Lanterns that swing on their cords |
 | `src/client/Wings.luau` | Butterflies |
 | `src/client/Bridges.luau` | Rope bridges that sag, roll and carry a wave |
 | `src/client/Hidden.luau` | What hills, trunk and deck hide from the eye |
@@ -203,7 +198,7 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `python3 dev/live/robot.py` plays the course and a sleigh trip with all four stops (both switches in Config must be true) in the open Studio window, then removes the robot again.
 - `dev/bot/Garden.luau` walks the path up the hill, the bridges over the brook and the way behind the falls.
 - `dev/bot/Village.luau` walks every stair, bridge and house in the great tree and leans on every railing.
-- `dev/bot/Woods.luau` walks the forest path, the glade, all nooks (and sits on every seat in them), the clearing and the workshop.
+- `dev/bot/Woods.luau` walks Santa's clearing and the workshop.
 - `dev/bot/Headroom.luau` (on the server) checks that no leaf of any tree hangs at head height and that the sleigh's way is clear.
 - `dev/bot/Play.luau` uses everything on the playground and scores a goal.
 - `dev/bot/Closed.luau` checks that nobody gets through the shut gate or into the resting sleigh.

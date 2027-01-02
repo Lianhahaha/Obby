@@ -68,7 +68,7 @@ function Grove.build(parent: Instance)
 		if free then
 			grown += 1
 			table.insert(stand, { at = V(x, 0, z), room = room })
-			Forest.tree(folder, "Elder" .. kind, at, tall, random)
+			Forest.tree(folder, "Elder" .. kind, at, tall, random, 13)
 			local bx, bz = x + random:NextNumber(-6, 6), z + random:NextNumber(-6, 6)
 			if Land.clear(bx, bz) > -4 then
 				local low = random:NextNumber()

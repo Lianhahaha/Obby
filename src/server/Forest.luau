@@ -169,7 +169,7 @@ end
 -- One of the trees of these woods (Elder.luau), as tall as its kind grows. "small" keeps to those that fit beside a game.
 function Forest.any(parent: Instance, at: Vector3, random: Random, small: boolean?, kind: number?): Model
 	local k = kind or if small then (if random:NextNumber() < 0.5 then 1 else Elder.Young) else Elder.pick(random)
-	return Forest.tree(parent, "Elder" .. k, at, if small then random:NextNumber(24, 29) else Elder.height(k, random), random)
+	return Forest.tree(parent, "Elder" .. k, at, if small then random:NextNumber(24, 29) else Elder.height(k, random), random, 13) -- no leaf at head height
 end
 
 -- Something knee- to shoulder-high.
