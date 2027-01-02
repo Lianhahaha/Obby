@@ -1,12 +1,14 @@
 --!strict
 -- The tree of the old forest: a thick stem with flat sides that bends on its way up, boughs that run out into points, and
--- long feathered leaves in flat tiers. Each kind is cut once from simple pieces and then only copied, so a whole forest
+-- clouds of leaves on every fork. Each kind is cut once from simple pieces and then only copied, so a whole forest
 -- of them costs hardly more to draw than one.
 local Models = game:GetService("ServerStorage"):WaitForChild("Nature")
 
 local Elder = {}
 local V = Vector3.new
 Elder.Kinds = 3
+local LEAF = { "Broadleaf", "Maple", "BeechSlim" }
+local TINT = { Color3.fromRGB(226, 232, 150), Color3.fromRGB(226, 240, 140), Color3.fromRGB(232, 232, 156) }
 
 local function cut(first: BasePart, others: { BasePart }, cross: boolean): PartOperation
 	first.Parent = workspace
@@ -72,23 +74,24 @@ function Elder.make(kind: number): Model
 		limb(fork, top, 1.6, 0.8, 0.1),
 		limb(top, top + out(lean + 3.4, 1.8, 5), 0.8, 0.14, 0.1),
 	}
-	local tufts: { { any } } = { { top + V(0, 4.5, 0), 21, 0, 0.1 }, { top + V(0, 8.5, 0), 14, 0, 0.1 } } -- where, how wide, which way it leans out and how far
-	for i = 0, 2 do
-		local a = lean + i * 2.1
-		table.insert(tufts, { top + out(a, 4.5, 3.6), 19, a, 0.5 })
-	end
-	local boughs = 5
+	-- Where, how wide, which way it reaches, and whether the crown keeps its shape without it: weak phones leave those out
+	-- from a distance (Ease.luau). One cloud costs some four thousand triangles however large it is, so few and large ones.
+	local tufts: { { any } } = { { top + V(0, 5, 0), 19, 0, false }, { top + out(lean, 5, 0.5), 17, lean, true }, { top + out(lean + 3, 5, 0.5), 17, lean + 3, true } }
+	-- Many boughs, each forked: a cloud of leaves sits on every fork, so no bough ends bare.
+	local boughs = 8
 	for i = 1, boughs do
-		local a = lean + 0.9 + i * 6.283 / boughs + n:NextNumber(-0.25, 0.25)
-		local low = 10.5 + i * 1.6
+		local a = lean + 0.9 + i * 2.4 + n:NextNumber(-0.2, 0.2)
+		local low = 10 + i * 1.15
 		local from = if low < 14 then knee:Lerp(fork, (low - 8) / 6) else fork:Lerp(top, (low - 14) / 6.5)
-		local thick = 1.25 - i * 0.09
-		local elbow = from + out(a, n:NextNumber(6.5, 8), n:NextNumber(4.2, 5.8))
-		local tip = elbow + out(a + n:NextNumber(-0.5, 0.5), n:NextNumber(2, 4), n:NextNumber(4, 5.5))
-		table.insert(wood, limb(from, elbow, thick, thick * 0.72, i))
-		table.insert(wood, limb(elbow, tip, thick * 0.72, 0.12, i))
-		table.insert(tufts, { elbow + out(a, 1.8, 5.8), n:NextNumber(17, 20), a, 0.5 })
-		table.insert(tufts, { tip + out(a, 1, 0.5), n:NextNumber(17, 20), a, 0.6 })
+		local thick = 1.3 - i * 0.07
+		local reach = 1.08 - i * 0.045
+		local elbow = from + out(a, n:NextNumber(6.5, 8) * reach, n:NextNumber(4.4, 5.8))
+		table.insert(wood, limb(from, elbow, thick, thick * 0.66, i))
+		for s = -1, 1, 2 do
+			local tip = elbow + out(a + s * n:NextNumber(0.5, 0.8), n:NextNumber(4.5, 6) * reach, n:NextNumber(2.6, 4.6))
+			table.insert(wood, limb(elbow, tip, thick * 0.6, 0.12, i + s))
+		end
+		table.insert(tufts, { elbow + out(a, 2.6, 4.2), n:NextNumber(17, 20), a, i % 2 == 0 })
 	end
 	local first = table.remove(wood, 1) :: BasePart
 	local trunk = cut(first, wood, false)
@@ -98,16 +101,18 @@ function Elder.make(kind: number): Model
 	trunk.Anchored, trunk.CanCollide, trunk.CanTouch, trunk.CanQuery = true, false, false, false
 	trunk.Parent = m
 
-	local from = (Models:FindFirstChild("FernTall") :: Model):FindFirstChild("Leaves") :: MeshPart
+	local from = (Models:FindFirstChild(LEAF[kind]) :: Model):FindFirstChild("Leaves") :: MeshPart
 	for i, t in tufts do
 		local p = from:Clone()
 		p.Name = "Leaves"
-		p.Size = from.Size * (t[2] / math.max(from.Size.X, from.Size.Z)) * V(1, 0.9, 1)
-		-- Each tuft leans outward: its upper leaves reach for the light, the lower ones hang.
-		p.CFrame = CFrame.new(t[1]) * CFrame.Angles(0, -t[3], 0) * CFrame.Angles(0, 0, -t[4]) * CFrame.Angles(0, i * 2.4, 0)
+		p.Size = from.Size * (t[2] / math.max(from.Size.X, from.Size.Z))
+		p.Size = V(p.Size.X, math.min(p.Size.Y, t[2] * 0.62), p.Size.Z)
+		p.CFrame = CFrame.new(t[1]) * CFrame.Angles(0, -t[3], 0) * CFrame.Angles(0, 0, -0.18) * CFrame.Angles(0, i * 2.4, 0)
 		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
 		local skin = p:FindFirstChildOfClass("SurfaceAppearance") :: any
-		skin.Color = Color3.fromRGB(226, 226, 140)
+		skin.Color = TINT[kind]
+		p:SetAttribute("More", t[4])
+		p.CastShadow = not t[4] -- the others already shade the ground
 		p.Parent = m
 	end
 	return m

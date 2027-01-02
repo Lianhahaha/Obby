@@ -39,8 +39,8 @@ and maples stand round the clearing. Nothing but flowers grows on the way the sl
 ## The old forest
 
 About 130 short, wide old trees with light between them (`src/server/Elder.luau`): thick stems with flat sides that bend on their way up, boughs that
-run out into points, and long feathered leaves. Three kinds are cut once when the world is built and then only copied, so they are quick to draw.
-Fog lies in the dips of the land and between the stems (`src/client/Fog.luau`).
+fork, and a cloud of leaves on every fork. Three kinds are cut once when the world is built and then only copied, so they are quick to draw.
+Fog lies between the stems, and only there (`src/client/Fog.luau`).
 
 Two leaning stems make the gate. The path goes on under a giant that fell long ago, past mushrooms, ferns and foxgloves, to a
 glade with a fire, a teller's chair, bulbs on posts and a ring of stones with runes that glow.

@@ -1,7 +1,7 @@
 --!strict
--- Evening fog with depth. Soft banks lie on the land itself, each where the ground is low or between the trees, and drift
--- with the wind; one walks through them and sees hills and stems fade behind one another. Only round the camera, and on
--- phones there are fewer of them, each a little larger.
+-- Evening fog with depth, in the forest only. Soft banks lie on the ground between the trees and drift with the wind; one
+-- walks through them and sees the stems fade behind one another. Only round the camera, and on phones there are fewer of
+-- them, each a little larger.
 local RunService = game:GetService("RunService")
 local Land = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Land)
 local Ease = require(script.Parent.Ease)
@@ -10,13 +10,9 @@ local Fog = {}
 local NEAR, FAR = 26, 210
 local LIFE = 17
 
--- How gladly fog lies here, from 0 to 1.
-local function lies(x: number, z: number, h: number): number
-	if Land.wood(x, z) > -0.1 then
-		return 0.95
-	end
-	local round = (Land.height(x + 42, z) + Land.height(x - 42, z) + Land.height(x, z + 42) + Land.height(x, z - 42)) / 4
-	return math.clamp(0.3 + (round - h) * 0.09, 0.06, 1)
+-- Fog belongs to the forest: none lies on the open field.
+local function lies(x: number, z: number): boolean
+	return Land.wood(x, z) > 0.03
 end
 
 function Fog.run()
@@ -35,8 +31,8 @@ function Fog.run()
 	bank.Speed, bank.SpreadAngle = NumberRange.new(0.1, 0.5), Vector2.new(180, 180)
 	bank.Acceleration = Vector3.new(-0.11, 0.005, 0.06)
 	bank.Rotation, bank.RotSpeed = NumberRange.new(-9, 9), NumberRange.new(-0.5, 0.5) -- they lie flat
-	bank.Color = ColorSequence.new(Color3.fromRGB(255, 226, 190))
-	bank.LightInfluence, bank.LightEmission = 0.5, 0.2
+	bank.Color = ColorSequence.new(Color3.fromRGB(244, 222, 198))
+	bank.LightInfluence, bank.LightEmission = 0.6, 0.05
 	bank.Parent = from
 
 	local function suit()
@@ -56,7 +52,7 @@ function Fog.run()
 			local d = nearest + (FAR - nearest) * math.sqrt(math.random())
 			local x, z = eye.X + math.cos(a) * d, eye.Z + math.sin(a) * d
 			local h = math.max(Land.height(x, z), -1)
-			if math.random() < lies(x, z, h) then
+			if lies(x, z) then
 				from.WorldPosition = Vector3.new(x, h + 3 + math.random() * 5, z)
 				bank:Emit(1)
 				return

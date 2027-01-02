@@ -49,6 +49,8 @@ local LAMP, WORDS, BLOOM, BOUGH, WOOD, ARBOR, BIG, DEEP, TREE = 6, 7, 8, 9, 10, 
 local function spare(item: BasePart): boolean
 	if item.Name ~= "Leaves" or not item.Parent then
 		return false
+	elseif item:GetAttribute("More") ~= nil then
+		return item:GetAttribute("More") == true -- an old tree of the forest (Elder.luau)
 	end
 	for _, other in (item.Parent :: Instance):GetChildren() do -- a redwood wears two coats of needles: the outer one stays
 		if other ~= item and other.Name == "Leaves" and other:IsA("MeshPart") and other.MeshId ~= (item :: any).MeshId then

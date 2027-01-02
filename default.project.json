@@ -55,7 +55,7 @@
 				"PrioritizeLightingQuality": true,
 				"ClockTime": 17.45,
 				"GeographicLatitude": 23.5,
-				"Brightness": 2.7,
+				"Brightness": 2.4,
 				"ExposureCompensation": 0.3,
 				"EnvironmentDiffuseScale": 1,
 				"EnvironmentSpecularScale": 0.35,
@@ -80,7 +80,7 @@
 			"Atmosphere": {
 				"$className": "Atmosphere",
 				"$properties": {
-					"Density": 0.34,
+					"Density": 0.29,
 					"Offset": 0,
 					"Color": [
 						1.0,
@@ -93,7 +93,7 @@
 						0.45
 					],
 					"Glare": 0.2,
-					"Haze": 2.1
+					"Haze": 1.6
 				}
 			},
 			"SunRays": {
