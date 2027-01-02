@@ -1,9 +1,10 @@
 --!strict
--- Firs and pines all round Santa's clearing. The way the sleigh comes in and goes out stays open: only flowers grow there.
+-- Old trees all round Santa's clearing. The way the sleigh comes in and goes out stays open: only flowers grow there.
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Land = require(Shared.Land)
 local Flight = require(Shared.Flight)
 local Build = require(script.Parent.Build)
+local Elder = require(script.Parent.Elder)
 local Forest = require(script.Parent.Forest)
 
 local Grove = {}
@@ -34,10 +35,10 @@ function Grove.build(parent: Instance)
 	folder.Name = "Grove"
 	folder.Parent = parent
 	local random = Random.new(1224)
-	local stand: { Vector3 } = {}
+	local stand: { { at: Vector3, room: number } } = {}
 	local grown = 0
 	for _ = 1, 9000 do
-		if grown >= 230 then
+		if grown >= 84 then
 			break
 		end
 		local x, z = S.x + random:NextNumber(-250, 250), S.z + random:NextNumber(-250, 250)
@@ -46,10 +47,15 @@ function Grove.build(parent: Instance)
 			continue
 		end
 		-- Low trees in front, tall ones behind, so the wood rises like a wall of a hall.
-		local tall = math.clamp(20 + deep * 7, 20, 32) * random:NextNumber(0.85, 1.2)
+		local kind = if deep < 0.35 then (if random:NextNumber() < 0.7 then Elder.Young else 6) else Elder.pick(random)
+		local tall = Elder.height(kind, random)
 		local at = Build.ground(x, z)
-		local room = 10 + tall * 0.07
+		local room = Elder.room(kind)
 		local free = Grove.free(x, z, at.Y + tall)
+		for k = 1, 8 do -- not at the foot of a slope, where the ground would rise into the leaves
+			local a = k * math.pi / 4
+			free = free and Land.height(x + math.cos(a) * 15, z + math.sin(a) * 15) < at.Y + 3
+		end
 		for _, fir in Land.Firs do
 			free = free and (fir[1] - x) ^ 2 + (fir[2] - z) ^ 2 > 13 ^ 2
 		end
@@ -57,20 +63,19 @@ function Grove.build(parent: Instance)
 			if not free then
 				break
 			end
-			free = (o - V(x, 0, z)).Magnitude > room
+			free = (o.at - V(x, 0, z)).Magnitude > (o.room + room) * 0.8
 		end
 		if free then
 			grown += 1
-			table.insert(stand, V(x, 0, z))
-			local pick = random:NextNumber()
-			Forest.tree(folder, if pick < 0.84 then "Pine" elseif pick < 0.93 then "Birch" else "Maple", at, if pick < 0.84 then tall else math.min(tall, 28), random, 11)
+			table.insert(stand, { at = V(x, 0, z), room = room })
+			Forest.tree(folder, "Elder" .. kind, at, tall, random)
 			local bx, bz = x + random:NextNumber(-6, 6), z + random:NextNumber(-6, 6)
 			if Land.clear(bx, bz) > -4 then
-				local kind = random:NextNumber()
-				if kind < 0.4 then
-					Forest.put(folder, if kind < 0.2 then "Fern" else "FernTall", CFrame.new(Build.ground(bx, bz) - V(0, 0.2, 0)) * CFrame.Angles(0, kind * 40, 0), random:NextNumber(2.2, 3.6))
-				elseif kind < 0.5 then
-					Forest.rock(folder, if kind < 0.45 then "BoulderMoss" else "LogMossy", Build.ground(bx, bz), random:NextNumber(2, 3.4), random)
+				local low = random:NextNumber()
+				if low < 0.4 then
+					Forest.put(folder, if low < 0.2 then "Fern" else "FernTall", CFrame.new(Build.ground(bx, bz) - V(0, 0.2, 0)) * CFrame.Angles(0, low * 40, 0), random:NextNumber(2.2, 3.6))
+				elseif low < 0.5 then
+					Forest.rock(folder, if low < 0.45 then "BoulderMoss" else "LogMossy", Build.ground(bx, bz), random:NextNumber(2, 3.4), random)
 				end
 			end
 			if grown % 50 == 0 then

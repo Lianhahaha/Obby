@@ -10,7 +10,6 @@ local V = Vector3.new
 -- The colour of a leaf that falls from each kind.
 type Kind = { name: string, leaf: Color3 }
 local TREES: { Kind } = {
-	{ name = "Elder", leaf = Color3.fromRGB(126, 124, 56) },
 	{ name = "Pine", leaf = Color3.fromRGB(96, 116, 62) },
 	{ name = "Birch", leaf = Color3.fromRGB(196, 190, 84) },
 	{ name = "Broadleaf", leaf = Color3.fromRGB(116, 140, 60) },
@@ -160,7 +159,7 @@ function Forest.tree(parent: Instance, name: string, at: Vector3, height: number
 	local lean = CFrame.Angles(random:NextNumber(-0.035, 0.035), 0, random:NextNumber(-0.035, 0.035))
 	local m = Forest.put(parent, name, CFrame.new(at - V(0, 0.8, 0)) * lean * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0), height, clear)
 	for _, kind in TREES do
-		if kind.name == name or kind.name == "Elder" and name:sub(1, 5) == "Elder" then
+		if kind.name == name then
 			m:SetAttribute("Leaf", kind.leaf)
 		end
 	end
@@ -169,7 +168,7 @@ end
 
 -- One of the trees of these woods (Elder.luau), as tall as its kind grows. "small" keeps to those that fit beside a game.
 function Forest.any(parent: Instance, at: Vector3, random: Random, small: boolean?, kind: number?): Model
-	local k = kind or if small then (if random:NextNumber() < 0.5 then 1 else Elder.Young) else random:NextInteger(1, Elder.Kinds)
+	local k = kind or if small then (if random:NextNumber() < 0.5 then 1 else Elder.Young) else Elder.pick(random)
 	return Forest.tree(parent, "Elder" .. k, at, if small then random:NextNumber(24, 29) else Elder.height(k, random), random)
 end
 

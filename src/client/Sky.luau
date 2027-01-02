@@ -20,9 +20,9 @@ type Mood = { clock: number, sun: number, stars: number, haze: number, density: 
 
 -- The last sun comes in flat from the west (-X), where the sky is brightest.
 local FIELD: Mood = {
-	clock = 17.45, sun = 3.7, stars = 0, haze = 1.35, density = 0.27, exposure = 0.16, snow = 7,
+	clock = 17.45, sun = 3.7, stars = 0, haze = 1.05, density = 0.225, exposure = 0.24, snow = 7,
 	-- Warm where the sun falls, cool and a little violet in the shade: one against the other, or all of it turns yellow.
-	air = Color3.fromRGB(255, 206, 164), decay = Color3.fromRGB(196, 160, 172), tint = Color3.fromRGB(255, 249, 243), ambient = Color3.fromRGB(150, 150, 172),
+	air = Color3.fromRGB(255, 208, 172), decay = Color3.fromRGB(206, 178, 196), tint = Color3.fromRGB(255, 249, 243), ambient = Color3.fromRGB(170, 166, 184),
 }
 local STOP: Mood = {
 	clock = 17.45, sun = 2.4, stars = 0, haze = 1.5, density = 0.3, exposure = 0.25, snow = 16,
@@ -182,7 +182,7 @@ function Sky.run()
 				(heaven :: any)[face] = if base.stars > 0 then NIGHT[face] else image
 			end
 			Lighting.ColorShift_Top = if base.stars > 0 then Color3.new() else GLOW
-			grade.Saturation = if base.stars > 0 then -0.07 else 0.08
+			grade.Saturation = if base.stars > 0 then -0.07 else 0.12
 		end
 		Lighting.ClockTime = base.clock
 		-- Eyes get used to the dim light under the trees, a little slower going in than coming out.

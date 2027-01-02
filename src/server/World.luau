@@ -400,7 +400,7 @@ local function woods(parent: Instance)
 	folder.Parent = parent
 	local random = Random.new(64)
 	-- Every kind keeps its own distance, so slim trees slip in between the wide ones and the crowns grow into each other.
-	local CELL, CLOSE = 27, 0.8
+	local CELL, CLOSE = 27, 0.76
 	local W = Land.Wood
 	local cells: { [string]: { { at: Vector3, room: number } } } = {} -- so a new tree only looks at its neighbours
 	local grown = 0
@@ -428,12 +428,19 @@ local function woods(parent: Instance)
 		end
 		return true
 	end
+	-- Three in blossom, where the path opens and by the water.
+	for _, spot in Land.Blossom do
+		Forest.any(folder, ground(spot[1], spot[2]), random, false, Elder.Blossom)
+		local key = (spot[1] // CELL) .. " " .. (spot[2] // CELL)
+		cells[key] = cells[key] or {}
+		table.insert(cells[key], { at = Vector3.new(spot[1], 0, spot[2]), room = Elder.room(Elder.Blossom) })
+	end
 	for _ = 1, 9000 do
-		if grown >= 112 then
+		if grown >= 104 then
 			break
 		end
 		local x, z = W.x + random:NextNumber(-1.2, 1.2) * W.rx, W.z + random:NextNumber(-1.2, 1.2) * W.rz
-		local kind = random:NextInteger(1, Elder.Kinds)
+		local kind = Elder.pick(random)
 		if x * x + z * z < (Config.PlayRadius - 14) ^ 2 and Land.wood(x, z) > 0 and Land.clear(x, z) > 0 and free(x, z, Elder.room(kind)) and level(x, z) then
 			grown += 1
 			local key = (x // CELL) .. " " .. (z // CELL)
@@ -609,7 +616,7 @@ function World.build(): Folder
 	WorldTree.build(props, Land.Tree.x, Land.Tree.z)
 	Garden.build(world)
 	for i, spot in Land.Giants do
-		local kind = "Elder" .. i % 3 + 1
+		local kind = "Elder" .. ({ 2, 1, 3 })[i % 3 + 1]
 		Forest.tree(props, kind, ground(spot[1], spot[2]), spot[3] * 0.46, Random.new(40 + i))
 	end
 

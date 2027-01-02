@@ -431,13 +431,9 @@ function Christmas.build(parent: Instance)
 		candle(m, ground(Land.Mirror.x + math.cos(a) * (Land.Mirror.r + 3.6), Land.Mirror.z + math.sin(a) * (Land.Mirror.r + 3.6)))
 	end
 
-	for i, spot in Land.Firs do
-		local tall = random:NextNumber(18, 27)
+	for _, spot in Land.Firs do
 		local at = ground(spot[1], spot[2])
-		local small = fir(m, at, { tall = tall, reach = tall * 0.29, lights = 46, turns = 6, bulb = 0.42, baubles = 9 }, random)
-		if i % 2 == 0 then
-			Build.glow(small:FindFirstChild("Trunk") :: Instance, 30, 0.5, Build.Warm)
-		end
+		Forest.any(m, at, random, true) -- one great fir is enough: round it stand the trees of these woods
 	end
 
 	-- The way in from the field.
