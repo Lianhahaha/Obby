@@ -398,7 +398,7 @@ local function woods(parent: Instance)
 	folder.Name = "Woods"
 	folder.Parent = parent
 	local random = Random.new(64)
-	local ROOM = 37 -- few trees with wide crowns: light between them, and quick to draw
+	local ROOM = 31 -- few trees with wide crowns: light between them, and quick to draw
 	local W = Land.Wood
 	local cells: { [string]: { Vector3 } } = {} -- so a new tree only looks at its neighbours
 	local grown = 0
@@ -607,7 +607,7 @@ function World.build(): Folder
 	Garden.build(world)
 	for i, spot in Land.Giants do
 		local kind = "Elder" .. i % 3 + 1
-		Forest.tree(props, kind, ground(spot[1], spot[2]), spot[3] * 0.9, Random.new(40 + i))
+		Forest.tree(props, kind, ground(spot[1], spot[2]), spot[3] * 0.46, Random.new(40 + i))
 	end
 
 	local function west(x: number, z: number): CFrame

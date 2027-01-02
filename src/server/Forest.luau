@@ -169,7 +169,7 @@ end
 
 -- One of the trees of these woods (Elder.luau). "small" keeps to those that fit beside a game.
 function Forest.any(parent: Instance, at: Vector3, random: Random, small: boolean?): Model
-	return Forest.tree(parent, "Elder" .. random:NextInteger(1, Elder.Kinds), at, if small then random:NextNumber(34, 40) else random:NextNumber(50, 68), random)
+	return Forest.tree(parent, "Elder" .. random:NextInteger(1, Elder.Kinds), at, if small then random:NextNumber(26, 30) else random:NextNumber(29, 38), random)
 end
 
 -- Something knee- to shoulder-high.

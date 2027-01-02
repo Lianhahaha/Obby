@@ -46,7 +46,7 @@ function Grove.build(parent: Instance)
 			continue
 		end
 		-- Low trees in front, tall ones behind, so the wood rises like a wall of a hall.
-		local tall = math.clamp(26 + deep * 17, 26, 62) * random:NextNumber(0.85, 1.2)
+		local tall = math.clamp(20 + deep * 7, 20, 32) * random:NextNumber(0.85, 1.2)
 		local at = Build.ground(x, z)
 		local room = 10 + tall * 0.07
 		local free = Grove.free(x, z, at.Y + tall)
@@ -63,7 +63,7 @@ function Grove.build(parent: Instance)
 			grown += 1
 			table.insert(stand, V(x, 0, z))
 			local pick = random:NextNumber()
-			Forest.tree(folder, if pick < 0.84 then "Pine" elseif pick < 0.93 then "Birch" else "Maple", at, if pick < 0.84 then tall else math.min(tall, 40), random, 13)
+			Forest.tree(folder, if pick < 0.84 then "Pine" elseif pick < 0.93 then "Birch" else "Maple", at, if pick < 0.84 then tall else math.min(tall, 28), random, 11)
 			local bx, bz = x + random:NextNumber(-6, 6), z + random:NextNumber(-6, 6)
 			if Land.clear(bx, bz) > -4 then
 				local kind = random:NextNumber()

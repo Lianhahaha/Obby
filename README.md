@@ -38,8 +38,9 @@ and maples stand round the clearing. Nothing but flowers grows on the way the sl
 
 ## The old forest
 
-About ninety wide old trees with light between them (`src/server/Elder.luau`): thick stems with flat sides that bend on their way up, boughs that
+About 130 short, wide old trees with light between them (`src/server/Elder.luau`): thick stems with flat sides that bend on their way up, boughs that
 run out into points, and long feathered leaves. Three kinds are cut once when the world is built and then only copied, so they are quick to draw.
+Fog lies in the dips of the land and between the stems (`src/client/Fog.luau`).
 
 Two leaning stems make the gate. The path goes on under a giant that fell long ago, past mushrooms, ferns and foxgloves, to a
 glade with a fire, a teller's chair, bulbs on posts and a ring of stones with runes that glow.
@@ -152,7 +153,8 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/shared/Courses.luau` | The course behind the gate, "The Way Out" |
 | `assets/Nature.rbxm` | The scanned plants and rocks, scaled and placed by `Forest.luau` |
 | `assets/Sleigh.rbxm` | The reindeer and the body of Santa's sleigh |
-| `src/server/World.luau`, `Forest.luau` | The field and the one forest of about 800 trees: pine, slim beech, oak, redwood, maple and beech, no leaf lower than 15 studs |
+| `src/server/World.luau`, `Forest.luau`, `Elder.luau` | The field and the one forest of short, wide old trees |
+| `src/client/Sky.luau`, `Fog.luau` | The light, which softens when somebody looks into the sun, and the fog |
 | `src/shared/TreePlan.luau`, `src/server/WorldTree.luau` | The great tree: where its limbs grow, the stairs, bridges and houses |
 | `src/server/Canopy.luau` | What grows over the houses and round the trunk: boughs, ivy, vines |
 | `src/server/Settle.luau` | The long bench of the court and the square |

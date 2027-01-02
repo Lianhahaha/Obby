@@ -48,7 +48,7 @@ local function limb(a: Vector3, b: Vector3, r0: number, r1: number, turn: number
 	return cut(table.remove(slabs, 1) :: BasePart, slabs, true)
 end
 
--- About sixty-five studs wide and fifty tall; Forest.luau scales it.
+-- Low and round, about forty-five studs wide and thirty-two tall; Forest.luau scales it.
 function Elder.make(kind: number): Model
 	local random = Random.new(300 + kind * 17)
 	local n = random
@@ -56,39 +56,39 @@ function Elder.make(kind: number): Model
 	m.Name = "Elder" .. kind
 	m.WorldPivot = CFrame.new()
 	m:SetAttribute("Kind", "tree")
-	m:SetAttribute("Tall", 50)
-	m:SetAttribute("Wide", 6.4)
+	m:SetAttribute("Tall", 32)
+	m:SetAttribute("Wide", 5.4)
 
 	local lean = n:NextNumber(0, 6.28)
 	local function out(angle: number, far: number, high: number): Vector3
 		return V(math.cos(angle) * far, high, math.sin(angle) * far)
 	end
 	-- The stem leans one way, then the other.
-	local knee, fork, top = out(lean, 1.6, 12.5), out(lean + 2.6, 1.3, 23), out(lean + 1.2, 2.2, 35)
+	local knee, fork, top = out(lean, 1.3, 8), out(lean + 2.6, 1, 14), out(lean + 1.2, 1.6, 20.5)
 	local wood: { BasePart } = {
-		limb(V(0, -2, 0), out(lean, 0.3, 2.6), 3.9, 2.95, 0.2),
-		limb(out(lean, 0.3, 2.6), knee, 2.95, 2.45, 0.2),
-		limb(knee, fork, 2.45, 1.95, 0.3),
-		limb(fork, top, 1.95, 0.95, 0.1),
-		limb(top, top + out(lean + 3.4, 2.6, 9), 0.95, 0.16, 0.1),
+		limb(V(0, -2, 0), out(lean, 0.3, 2), 3.3, 2.5, 0.2),
+		limb(out(lean, 0.3, 2), knee, 2.5, 2.05, 0.2),
+		limb(knee, fork, 2.05, 1.6, 0.3),
+		limb(fork, top, 1.6, 0.8, 0.1),
+		limb(top, top + out(lean + 3.4, 1.8, 5), 0.8, 0.14, 0.1),
 	}
-	local tufts: { { any } } = { { top + V(0, 7, 0), 29, 0, 0.1 }, { top + V(0, 13, 0), 20, 0, 0.1 } } -- where, how wide, which way it leans out and how far
+	local tufts: { { any } } = { { top + V(0, 4.5, 0), 21, 0, 0.1 }, { top + V(0, 8.5, 0), 14, 0, 0.1 } } -- where, how wide, which way it leans out and how far
 	for i = 0, 2 do
 		local a = lean + i * 2.1
-		table.insert(tufts, { top + out(a, 6, 3), 27, a, 0.75 })
+		table.insert(tufts, { top + out(a, 4.5, 3.6), 19, a, 0.5 })
 	end
 	local boughs = 5
 	for i = 1, boughs do
 		local a = lean + 0.9 + i * 6.283 / boughs + n:NextNumber(-0.25, 0.25)
-		local low = 15.5 + i * 2.5
-		local from = if low < 23 then knee:Lerp(fork, (low - 12.5) / 10.5) else fork:Lerp(top, (low - 23) / 12)
-		local thick = 1.45 - i * 0.1
-		local elbow = from + out(a, n:NextNumber(8.5, 10.5), n:NextNumber(5.5, 8))
-		local tip = elbow + out(a + n:NextNumber(-0.5, 0.5), n:NextNumber(3, 6), n:NextNumber(7.5, 10))
+		local low = 10.5 + i * 1.6
+		local from = if low < 14 then knee:Lerp(fork, (low - 8) / 6) else fork:Lerp(top, (low - 14) / 6.5)
+		local thick = 1.25 - i * 0.09
+		local elbow = from + out(a, n:NextNumber(6.5, 8), n:NextNumber(4.2, 5.8))
+		local tip = elbow + out(a + n:NextNumber(-0.5, 0.5), n:NextNumber(2, 4), n:NextNumber(4, 5.5))
 		table.insert(wood, limb(from, elbow, thick, thick * 0.72, i))
 		table.insert(wood, limb(elbow, tip, thick * 0.72, 0.12, i))
-		table.insert(tufts, { elbow + out(a, 2.5, 5), n:NextNumber(26, 30), a, 0.85 })
-		table.insert(tufts, { tip + out(a, 1, 0), n:NextNumber(25, 29), a, 0.8 })
+		table.insert(tufts, { elbow + out(a, 1.8, 5.8), n:NextNumber(17, 20), a, 0.5 })
+		table.insert(tufts, { tip + out(a, 1, 0.5), n:NextNumber(17, 20), a, 0.6 })
 	end
 	local first = table.remove(wood, 1) :: BasePart
 	local trunk = cut(first, wood, false)

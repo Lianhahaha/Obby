@@ -234,7 +234,7 @@ local function fallen(parent: Instance, random: Random)
 	end
 	-- The neighbour that caught it.
 	local foot = high + side * 5.6
-	Forest.tree(m, "Redwood", ground(foot.X, foot.Z), 104, random, Forest.Clear)
+	Forest.tree(m, "Elder2", ground(foot.X, foot.Z), 40, random)
 	Rooms.hanging(m, low:Lerp(high, 0.64) - V(0, 3.8, 0), 2.4, 26, 0.08)
 end
 
