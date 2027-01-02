@@ -39,6 +39,7 @@ for _, h in Plan.Houses do
 	go(h.name .. " over", porch, 2.4) go(h.name .. " back", on(h.angle, Plan.Ring.outer - 4, Plan.Ring.y), 2.4)
 	go("square", on(h.angle, 38.6, Plan.Ring.y))
 	local n = Plan.Houses[_ % 5 + 1]
+	if _ == 1 then go("out round the stairwell", on(h.angle, 48, Plan.Ring.y)) end
 	for k = 1, 4 do local a = h.angle + math.pi * 0.4 * k / 4 go("square to " .. n.name, on(a, if _ == 1 then 47.6 else 38.6, Plan.Ring.y)) end
 end
 do local h = Plan.Houses[1] go("square", on(h.angle, 40, Plan.Ring.y)) go("lane", on(h.angle, Plan.Ring.outer - 2, Plan.Ring.y)) end
