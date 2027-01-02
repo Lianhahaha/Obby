@@ -1,8 +1,8 @@
-# Last Light: game plan
+# Grove: game plan
 
 A place to sit with people while the sky burns. The clouds are coral, orange and gold with dusty blue between them, and the last sun lies flat over the grass. The land is flat to the horizon, with small hills no higher than about four people. A few flakes hang in the air and none lie on the ground.
 When somebody wants to play, there is a sleigh waiting under the Christmas lights.
-"Last Light" is a working title.
+The game is called "Grove". The Studio file and the test scripts still carry its first name, LastLight.
 
 ## The field (the main game)
 
