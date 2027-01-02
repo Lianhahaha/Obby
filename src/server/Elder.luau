@@ -7,8 +7,8 @@ local Models = game:GetService("ServerStorage"):WaitForChild("Nature")
 local Elder = {}
 local V = Vector3.new
 Elder.Kinds = 3
-local LEAF = { "Broadleaf", "Maple", "BeechSlim" }
-local TINT = { Color3.fromRGB(226, 232, 150), Color3.fromRGB(226, 240, 140), Color3.fromRGB(232, 232, 156) }
+local LEAF = { "Broadleaf", "Maple", "Maple" }
+local TINT = { Color3.fromRGB(226, 232, 150), Color3.fromRGB(226, 240, 140), Color3.fromRGB(250, 226, 128) }
 
 local function cut(first: BasePart, others: { BasePart }, cross: boolean): PartOperation
 	first.Parent = workspace

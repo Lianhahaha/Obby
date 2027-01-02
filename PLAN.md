@@ -10,7 +10,7 @@ The game is called "Grove". The Studio file and the test scripts still carry its
   Its lights belong to everybody: each gift won on the sleigh lights another one.
 - **Places to talk.** A campfire with log seats, benches in pairs, a swing, a pond. Seats face each other.
 - **Wind.** A draught at the roots lifts you to the crown. Hold jump in the air to glide down.
-- **The woods.** One forest of about 1,400 redwoods, beeches, maples and broadleaf trees with eleven giants, north of the wires. A lit path leads to a glade with benches. Everywhere else is open grass.
+- **The woods.** One small, close forest of about 90 short, wide old trees, north of the wires. A lit path leads to a glade with benches. Everywhere else is open grass.
 - **Weight.** Grass bends under feet, bushes give way, trees sway in travelling gusts and shake when somebody runs into them.
 - **The old gate.** An ancient stone arch with glowing runes. It is the only way to the obby, which lies
   in a violet dusk of its own. Gold stones hold while you look at the glow in the west, blue while you look away.

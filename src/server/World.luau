@@ -398,7 +398,7 @@ local function woods(parent: Instance)
 	folder.Name = "Woods"
 	folder.Parent = parent
 	local random = Random.new(64)
-	local ROOM = 31 -- few trees with wide crowns: light between them, and quick to draw
+	local ROOM = 26 -- few trees, near enough that their crowns just meet: a small forest, but a whole one
 	local W = Land.Wood
 	local cells: { [string]: { Vector3 } } = {} -- so a new tree only looks at its neighbours
 	local grown = 0
@@ -427,7 +427,7 @@ local function woods(parent: Instance)
 		return true
 	end
 	for _ = 1, 9000 do
-		if grown >= 130 then
+		if grown >= 84 then
 			break
 		end
 		local x, z = W.x + random:NextNumber(-1.2, 1.2) * W.rx, W.z + random:NextNumber(-1.2, 1.2) * W.rz
@@ -468,7 +468,7 @@ local function litter(parent: Instance)
 		end
 		return nil
 	end
-	for i = 1, 60 do
+	for i = 1, 48 do
 		local at = spot(i > 26, 6)
 		if at then
 			local name = ({ "BoulderMoss", "BoulderWide", "Boulder" })[random:NextInteger(1, 3)]

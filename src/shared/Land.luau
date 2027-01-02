@@ -75,7 +75,7 @@ do
 end
 
 -- All the woods stand in one place, north of the wires. Everything else is open grass.
-Land.Wood = { x = -20, z = -392, rx = 340, rz = 184 }
+Land.Wood = { x = -5, z = -345, rx = 200, rz = 158 }
 Land.Glade = { x = -30, z = -385, r = 30 }
 Land.Fallen = { -27, -247, 27, -292 } -- a giant that lies over the path (Woodland.luau)
 -- Small places to rest beside the forest path (Nooks.luau). "from" is where one comes from.
@@ -87,8 +87,7 @@ Land.Nooks = {
 	{ name = "pond", x = 18, z = -396, r = 18, bare = 13, from = { -6, -368 } },
 }
 Land.Giants = {
-	{ -120, -262, 82 }, { 96, -272, 88 }, { -30, -440, 104 }, { -200, -350, 92 }, { 150, -390, 94 }, { 230, -330, 80 },
-	{ -270, -430, 84 }, { 70, -500, 90 }, { -120, -510, 96 }, { 60, -340, 78 }, { -115, -400, 88 },
+	{ -120, -262, 82 }, { 96, -272, 88 }, { -30, -440, 104 }, { 150, -390, 94 }, { 60, -340, 78 }, { -115, -400, 88 },
 }
 
 -- Firs round the clearing. The row of cars and the way it flies out (z = 130) stays open.
@@ -428,7 +427,7 @@ function Land.clear(x: number, z: number): number
 	local lying = toLine(x, z, Land.Fallen[1], Land.Fallen[2], Land.Fallen[3], Land.Fallen[4])
 	best = math.min(best, lying - 6)
 	for _, giant in Land.Giants do
-		best = math.min(best, from(giant[1], giant[2], giant[3] * 0.17))
+		best = math.min(best, from(giant[1], giant[2], giant[3] * 0.24))
 	end
 	-- The lane the sleigh lands and leaves in, and the wires.
 	if x > -80 and x < 360 then
