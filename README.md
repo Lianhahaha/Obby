@@ -1,6 +1,6 @@
 # Last Light
 
-A Roblox place to sit around in under a burning orange and coral sky. Talk by the fire, swing under a world tree, ride warm air
+A Roblox place to sit around in at golden hour, with a low glowing sun over rolling hills. Talk by the fire, swing under a world tree, ride warm air
 up to its crown and glide down. When you want a game, walk to the Christmas lights and hop in Santa's sleigh.
 
 ## The land
@@ -96,6 +96,9 @@ the only obstacle course in the game, "The Way Out". The gate on its last deck b
 stays below 26 frames a second for nine seconds steps down by itself, unless its player chose a level. The lower levels leave out what cannot be seen from
 where you stand: small things far away, every second flower and cloud of leaves in the distance, trees deep in the forest,
 the shadows of small things. Only the land around a player is sent to their device (streaming, set in `default.project.json`).
+What stands behind a hill, the great trunk or the deck of the square is not drawn either (`src/client/Hidden.luau`); the grass
+carpet lies where the camera looks; the middle of the forest is left out while its edge stands before it. The great tree is always
+drawn whole. Land further than 448 studs leaves the device again, and a coarse copy of the hills stands in for it.
 Solid wood shuts the library in, so from inside the land is not drawn, and from outside the library is not. Bridges nobody
 stands on take turns to swing, and trees move less when a device is late.
 `src/server/Near.luau` asks for the ground at the other end before anybody is carried there.
@@ -118,6 +121,7 @@ The land is built by code when the game starts, so the file looks empty in Studi
 
 To work inside one open Studio window, turn on its MCP server and start `python3 dev/live/bridge.py`. Run `dev/live/live.py library` once for the books. Then
 `dev/live/live.py` puts the scripts on disk into the place, plays, stops and takes pictures (its first lines list the commands).
+`dev/live/light.py` does the same for the light and the streaming in `default.project.json`.
 
 ## Controls
 
@@ -169,7 +173,8 @@ To work inside one open Studio window, turn on its MCP server and start `python3
 | `src/client/Nature.luau` | Spring physics: grass bends under feet, trees sway, shake when hit and lose leaves |
 | `src/client/Wings.luau` | Butterflies |
 | `src/client/Bridges.luau` | Rope bridges that sag, roll and carry a wave |
-| `src/client/Sky.luau` | The burning sky, the colours of the stops and of the place behind the gate |
+| `src/client/Hidden.luau` | What hills, trunk and deck hide from the eye |
+| `src/client/Sky.luau` | The golden hour, dust in the light, the colours of the stops and of the place behind the gate |
 | `src/client/Hud.luau` | Everything written on the screen |
 
 To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `Trip.luau`.
@@ -188,6 +193,7 @@ To add a mini game, copy a file in `Stops/` and add it to the `STOPS` list in `T
 - `dev/bot/Headroom.luau` (on the server) checks that no leaf of any tree hangs at head height and that the sleigh's way is clear.
 - `dev/bot/Play.luau` uses everything on the playground and scores a goal.
 - `dev/bot/Court.luau` sits in every chair of the fairy court and waits for the fairies.
+- `dev/bot/Hidden.luau` looks for anything that `Hidden.luau` hides although it can be seen.
 - `dev/bot/Crowd.luau` puts 30 moving avatars in one place to measure how smooth a full server is. It checks nothing by itself.
 
 ## Outside code
