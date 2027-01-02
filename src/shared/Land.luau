@@ -81,7 +81,7 @@ Land.Fallen = { -27, -247, 27, -292 } -- a giant that lies over the path (Woodla
 -- Small places to rest beside the forest path (Nooks.luau). "from" is where one comes from.
 Land.Nooks = {
 	{ name = "picnic", x = -9, z = -222, r = 16, bare = 12.5, from = { 19, -235 } },
-	{ name = "hammocks", x = 47, z = -253, r = 16, bare = 12, from = { 15, -242 } },
+	{ name = "hammocks", x = 47, z = -253, r = 16, bare = 5.5, from = { 15, -242 } },
 	{ name = "camp", x = -52, z = -309, r = 18, bare = 14.5, from = { -18, -320 } },
 	{ name = "swings", x = 19, z = -331, r = 17, bare = 7, from = { -20, -329 } },
 	{ name = "pond", x = 18, z = -396, r = 18, bare = 13, from = { -6, -368 } },

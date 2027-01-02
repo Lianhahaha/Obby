@@ -22,6 +22,13 @@ Keeping.run()
 Four.run()
 Library.run()
 Playground.run()
+-- Hammocks (Square.luau) take whoever asks for it and is near.
+game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt, player)
+	local seat, human = prompt.Parent, player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if prompt:GetAttribute("Use") == "lie" and seat and seat:IsA("Seat") and not seat.Occupant and human and human.Health > 0 and not human.Sit then
+		seat:Sit(human)
+	end
+end)
 workspace:SetAttribute("Ready", true)
 
 -- Characters wait for the ground (CharacterAutoLoads is off in the project file).

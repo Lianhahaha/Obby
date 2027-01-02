@@ -17,7 +17,7 @@ local WorldTree = {}
 local V = Vector3.new
 local part, rod, ball, egg = Build.part, Build.rod, Build.ball, Build.egg
 local TIMBER, PALE, ROPE = Color3.fromRGB(90, 74, 62), Color3.fromRGB(130, 112, 94), Color3.fromRGB(158, 130, 92)
-local HONEY = Color3.fromRGB(176, 146, 112)
+local TEAK, DARK, HONEY = Color3.fromRGB(150, 120, 92), Color3.fromRGB(98, 74, 56), Color3.fromRGB(180, 148, 110) -- the floor of the square
 local wood = Enum.Material.Wood
 
 local function still(p: BasePart): any
@@ -314,19 +314,19 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 			end
 			local long = far - near + (if b == #ring.bands - 1 then random:NextNumber(-0.25, 0.3) else 0)
 			local middle = on(a, near + long / 2, ring.y - 0.17)
-			local tone = PALE:Lerp(TIMBER, (b % 2) * 0.3 + random:NextNumber(0.1, 0.26))
+			local tone = TEAK:Lerp(DARK, (b % 2) * 0.14 + random:NextNumber(0, 0.34))
 			if b == 3 and i % 5 < 2 or b == 5 and i % 8 == 0 then
 				tone = HONEY:Lerp(tone, random:NextNumber(0, 0.3)) -- rays run out from the trunk
 			elseif b == 1 or b == 4 and i % 4 == 0 then
-				tone = TIMBER:Lerp(Color3.fromRGB(70, 50, 42), 0.45)
+				tone = DARK
 			end
-			part(m, "Board", V(TAU * far / count + 0.04, 0.32 + (i % 2) * 0.02, long), CFrame.lookAt(middle, middle + V(math.cos(a), 0, math.sin(a))), tone, wood)
+			part(m, "Board", V(TAU * far / count + 0.04, 0.32 + (i % 2) * 0.02, long), CFrame.lookAt(middle, middle + V(math.cos(a), 0, math.sin(a))), tone, Enum.Material.WoodPlanks)
 		end
 		if b > 1 then
 			for i = 0, 71 do
 				local a = Plan.Open + (i + 0.5) * TAU / 72
 				local p = on(a, near, ring.y - 0.1)
-				still(part(m, "Seam", V(TAU * near / 72 + 0.1, 0.3, 0.7), CFrame.lookAt(p, V(base.X, p.Y, base.Z)), TIMBER, wood)).CastShadow = false
+				still(part(m, "Seam", V(TAU * near / 72 + 0.1, 0.3, 0.7), CFrame.lookAt(p, V(base.X, p.Y, base.Z)), DARK, wood)).CastShadow = false
 			end
 		end
 	end

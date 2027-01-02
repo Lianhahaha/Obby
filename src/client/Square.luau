@@ -188,6 +188,30 @@ local function sip()
 	end
 end
 
+-- Whoever is in a hammock stretches out: legs along the cloth, one hand on the belly, the other behind the head ------------------
+local LYING = {
+	{ "LeftUpperLeg", "LeftHip", CFrame.Angles(math.rad(35), 0, math.rad(-3)) }, { "RightUpperLeg", "RightHip", CFrame.Angles(math.rad(42), 0, math.rad(3)) },
+	{ "LeftLowerLeg", "LeftKnee", CFrame.Angles(math.rad(-10), 0, 0) }, { "RightLowerLeg", "RightKnee", CFrame.Angles(math.rad(-22), 0, 0) },
+	{ "LeftUpperArm", "LeftShoulder", CFrame.Angles(math.rad(22), 0, math.rad(-6)) }, { "LeftLowerArm", "LeftElbow", CFrame.Angles(math.rad(62), 0, math.rad(36)) },
+	{ "RightUpperArm", "RightShoulder", CFrame.Angles(math.rad(168), 0, math.rad(24)) }, { "RightLowerArm", "RightElbow", CFrame.Angles(math.rad(96), 0, 0) },
+	{ "Head", "Neck", CFrame.Angles(math.rad(-6), 0, 0) },
+}
+local function lie()
+	for _, seat in CollectionService:GetTagged("Hammock") do
+		local human = (seat :: Seat).Occupant
+		local character = human and human.Parent
+		if character then
+			for _, l in LYING do
+				local limb = character:FindFirstChild(l[1] :: string)
+				local j = limb and limb:FindFirstChild(l[2] :: string) :: any
+				if j and j:IsA("Motor6D") then
+					j.Transform = l[3]
+				end
+			end
+		end
+	end
+end
+
 -- The lines down --------------------------------------------------------------------------------------------------------------
 local riding = false
 local function ride(grip: BasePart)
@@ -304,6 +328,7 @@ function Square.run()
 			(ReplicatedStorage:WaitForChild("Wish") :: RemoteEvent):FireServer()
 		end
 	end)
+	RunService.PreSimulation:Connect(lie)
 	RunService.PreSimulation:Connect(sip)
 	RunService.RenderStepped:Connect(function(delta)
 		local now = os.clock()

@@ -450,20 +450,12 @@ local function woods(parent: Instance)
 			if grown % 60 == 0 then
 				task.wait()
 			end
-			-- Low green and flowers between the stems, nothing above the waist of a tall avatar.
-			local bx, bz = x + random:NextNumber(-7, 7), z + random:NextNumber(-7, 7)
-			if random:NextNumber() < 0.5 and Land.clear(bx, bz) > 0 then
-				Forest.bush(folder, ground(bx, bz), random:NextNumber(0.5, 0.85), random)
-			end
-			if random:NextNumber() < 0.3 and Land.clear(bx, bz) > -6 then
-				Forest.flowers(folder, bx, bz, random, ground)
-			end
 		end
 	end
 	folder:SetAttribute("Trees", grown)
 end
 
--- Boulders, dead wood and flowers. Few in the open, more under the trees.
+-- Boulders and dead wood, and flowers in the open.
 local function litter(parent: Instance)
 	local folder = Instance.new("Folder")
 	folder.Name = "Litter"
@@ -498,8 +490,8 @@ local function litter(parent: Instance)
 			end
 		end
 	end
-	for i = 1, 150 do
-		local at = spot(i > 105, -3)
+	for _ = 1, 105 do -- only in the open: the forest floor is grass
+		local at = spot(false, -3)
 		if at then
 			Forest.flowers(folder, at.X, at.Z, random, ground)
 		end

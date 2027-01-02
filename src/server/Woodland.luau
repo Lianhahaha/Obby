@@ -103,23 +103,12 @@ local function wayside(parent: Instance, random: Random)
 			local kind = turn % 6
 			if kind == 0 then
 				mushrooms(m, p.X, p.Z, 5, random:NextNumber(1.3, 2), false, random)
-			elseif kind == 1 or kind == 4 then
-				for _ = 1, 3 do
-					local q = ground(p.X + random:NextNumber(-2.6, 2.6), p.Z + random:NextNumber(-2.6, 2.6))
-					Forest.put(m, "Fern", CFrame.new(q - V(0, 0.2, 0)) * CFrame.Angles(0, random:NextNumber(0, 6), 0), random:NextNumber(2.4, 4))
-				end
 			elseif kind == 2 then
 				Forest.rock(m, "BoulderMoss", at, random:NextNumber(2.4, 3.8), random)
-				Forest.put(m, "Clover", CFrame.new(ground(p.X + 2.4, p.Z + 1)), 1.1)
 				Forest.put(m, "FernTall", CFrame.new(ground(p.X - 1.8, p.Z - 1.4) - V(0, 0.3, 0)) * CFrame.Angles(0, turn, 0), 4.6)
 			elseif kind == 3 then
 				Forest.rock(m, if turn % 4 == 1 then "LogMossy" else "Stump", at, random:NextNumber(2.6, 3.4), random)
 				mushrooms(m, p.X + across.X * -side * 2.6, p.Z + across.Z * -side * 2.6, 4, 0.9, true, random)
-			else
-				for _ = 1, 4 do
-					local q = ground(p.X + random:NextNumber(-2, 2), p.Z + random:NextNumber(-2, 2))
-					Forest.put(m, "Bellflower", CFrame.new(q) * CFrame.Angles(0, random:NextNumber(0, 6), 0), random:NextNumber(2.4, 3.8))
-				end
 			end
 			if turn % 4 == 0 then
 				shaft(m, a:Lerp(b, (k - 0.5) / count) + across * -side * 6 + V(0, at.Y, 0), random:NextNumber(5, 9), 0.2)
@@ -217,8 +206,8 @@ local function fallen(parent: Instance, random: Random)
 	end
 	for i = 1, 15 do
 		local spot = on(i / 16 + random:NextNumber(-0.02, 0.02), random:NextNumber(-0.6, 0.6), 3.5)
-		local name = ({ "Fern", "Clover", "Fern", "FlowerA", "Clover" })[i % 5 + 1]
-		Forest.put(m, name, CFrame.new(spot.Position) * CFrame.Angles(random:NextNumber(-0.2, 0.2), i * 2, random:NextNumber(-0.2, 0.2)), if name == "Fern" then random:NextNumber(1.8, 3.2) else 1.4)
+		local name = ({ "Fern", "Fern", "FernTall", "Fern", "Fern" })[i % 5 + 1]
+		Forest.put(m, name, CFrame.new(spot.Position) * CFrame.Angles(random:NextNumber(-0.2, 0.2), i * 2, random:NextNumber(-0.2, 0.2)), random:NextNumber(1.6, 2.8))
 	end
 	for _, s in { { 0.3, 9 }, { 0.62, 7 }, { 0.8, 11 } } do -- young trees that found light up here
 		Forest.put(m, "BeechSlim", CFrame.new(on(s[1], 0.1, 3.4).Position) * CFrame.Angles(0, s[2], 0), s[2])
@@ -276,7 +265,6 @@ local function glade(parent: Instance, random: Random)
 			small(part(m, "Rune", V(0.14, 0.9, 0.06), cf * CFrame.new(0, tall * 0.62 - k * 1.2, -0.76) * CFrame.Angles(0, 0, (i + k) % 3 * 0.5 - 0.5), rune, Enum.Material.Neon))
 			small(part(m, "Rune", V(0.12, 0.6, 0.06), cf * CFrame.new(0.22, tall * 0.62 - k * 1.2 + 0.2, -0.76) * CFrame.Angles(0, 0, 0.9 - (i * k) % 3 * 0.8), rune, Enum.Material.Neon))
 		end
-		Forest.put(m, if i % 2 == 0 then "Fern" else "Bellflower", CFrame.new(ground(x + math.cos(a + 1.5) * 2.6, z + math.sin(a + 1.5) * 2.6)), random:NextNumber(2.6, 3.8))
 	end
 	-- A chair cut out of a stump, for whoever has a story.
 	local at = ground(G.x, G.z - 14.4)

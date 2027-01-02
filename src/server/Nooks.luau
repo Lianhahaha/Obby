@@ -1,7 +1,6 @@
 --!strict
 -- Five small places beside the forest path, each for another way of doing nothing: hammocks, a picnic with a game, a camp
--- with tents, swings in a meadow of flowers, and a lily pond with deck chairs. Land.Nooks says where; no tree grows there.
-local CollectionService = game:GetService("CollectionService")
+-- with tents, swings in the grass, and a lily pond with deck chairs. Land.Nooks says where; no tree grows there.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Land = require(ReplicatedStorage:WaitForChild("Shared").Land)
 local Build = require(script.Parent.Build)
@@ -15,7 +14,7 @@ local Workshop = require(script.Parent.Workshop)
 local Nooks = {}
 local V, C = Vector3.new, Color3.fromRGB
 local part, rod, egg, ground, group, small = Build.part, Build.rod, Build.egg, Build.ground, Build.group, Fairy.small
-local wood, planks, cloth, smooth = Enum.Material.Wood, Enum.Material.WoodPlanks, Enum.Material.Fabric, Enum.Material.SmoothPlastic
+local wood, planks, cloth, smooth = Enum.Material.Wood, Enum.Material.WoodPlanks, Enum.Material.Carpet, Enum.Material.SmoothPlastic
 local WALNUT, OAK, LINEN = C(92, 68, 50), C(176, 138, 96), C(222, 208, 180)
 local SEA, OCHRE, RUST, MOSS = C(58, 104, 108), C(196, 146, 66), C(160, 82, 50), C(98, 118, 70)
 local TAU = math.pi * 2
@@ -24,33 +23,6 @@ local TAU = math.pi * 2
 local function on(cf: CFrame, x: number, z: number, turn: number?): CFrame
 	local p = cf * V(x, 0, z)
 	return CFrame.new(p.X, Land.height(p.X, p.Z), p.Z) * cf.Rotation * CFrame.Angles(0, math.rad(turn or 0), 0)
-end
-
--- Flowers in drifts of one kind, where butterflies like to sit (Wings.luau).
-local function drift(m: Instance, at: Vector3, name: string, count: number, wide: number, tall: number, random: Random)
-	for _ = 1, count do
-		local a, r = random:NextNumber(0, TAU), wide * math.sqrt(random:NextNumber())
-		local p = ground(at.X + math.cos(a) * r, at.Z + math.sin(a) * r)
-		local f = Forest.put(m, name, CFrame.new(p - V(0, 0.12, 0)) * CFrame.Angles(0, random:NextNumber(0, TAU), 0), tall * random:NextNumber(0.8, 1.2))
-		CollectionService:AddTag(f, "Perch")
-	end
-end
-
-local FLOWERS = { "Cosmos", "Lavender", "BluePoppy", "Iris", "Bellflower", "Tulip", "Delphinium" }
--- A wreath of flowers and ferns round the edge, open toward the path.
-local function edge(m: Instance, cf: CFrame, r: number, random: Random)
-	for i = 0, 13 do
-		local a = i / 14 * TAU
-		if math.cos(a) > 0.8 then
-			continue -- the way in
-		end
-		local p = (cf * CFrame.Angles(0, a, 0)) * V(0, 0, -r)
-		if i % 3 == 0 then
-			Forest.put(m, "Fern", CFrame.new(ground(p.X, p.Z) - V(0, 0.2, 0)) * CFrame.Angles(0, i, 0), random:NextNumber(2.4, 3.2))
-		else
-			drift(m, p, FLOWERS[i % #FLOWERS + 1], 6, 2.2, if FLOWERS[i % #FLOWERS + 1] == "Delphinium" then 4 else 2.2, random)
-		end
-	end
 end
 
 -- A lantern on a crook, warm and low.
@@ -182,16 +154,7 @@ List.camp = function(m: Instance, cf: CFrame, random: Random)
 end
 
 List.swings = function(m: Instance, cf: CFrame, random: Random)
-	Square.bower(group(m, "Bower"), on(cf, 0, 7.4), random)
-	-- The meadow in front of it, with a trodden way through.
-	for i = 0, 11 do
-		local a = math.rad(-200 + i * 20)
-		local r = 6 + (i % 3) * 2.6
-		local p = cf * V(math.cos(a) * r * 1.2, 0, math.sin(a) * r * 0.75 - 1)
-		if math.abs((cf:PointToObjectSpace(p)).X) > 3 then
-			drift(m, p, FLOWERS[i % 5 + 1], 7, 2, 2, random)
-		end
-	end
+	Square.bower(group(m, "Bower"), on(cf, 0, 7.4), random, true)
 	Build.bench(m, on(cf, -11.4, 3, -100))
 	Square.telescope(m, on(cf, 11.4, 2, 40))
 end
@@ -222,11 +185,6 @@ List.pond = function(m: Instance, cf: CFrame, random: Random)
 			end
 		end
 	end
-	for i = 0, 5 do
-		local a = 0.4 + i * 0.36
-		local p = (at * CFrame.Angles(0, a - 1.3, 0)) * V(0, 0, 10) -- on the far side, clear of the pier
-		Forest.put(m, if i % 2 == 0 then "Iris" else "Fern", CFrame.new(ground(p.X, p.Z)), 3)
-	end
 	-- A little pier from the near side, and two chairs that lean back.
 	local pier = at * CFrame.new(0, 0, -8.4)
 	for i = 0, 6 do
@@ -254,7 +212,7 @@ end
 
 local WORDS = {
 	hammocks = { "Hammocks", "Lie down a while" }, picnic = { "The picnic", "Sit, eat, play a game" }, camp = { "The camp", "Two tents and a fire" },
-	swings = { "The swings", "Mind the flowers" }, pond = { "Lily pond", "Quiet water" },
+	swings = { "The swings", "Swing a while" }, pond = { "Lily pond", "Quiet water" },
 }
 
 function Nooks.build(parent: Instance)
@@ -265,12 +223,8 @@ function Nooks.build(parent: Instance)
 		local mid = ground(n.x, n.z)
 		local cf = CFrame.lookAt(mid, V(n.from[1], mid.Y, n.from[2]))
 		List[n.name](m, cf, random)
-		edge(m, cf, n.r - 1.5, random)
 		board(m, cf, n.r, WORDS[n.name][1], WORDS[n.name][2])
-		-- Two urns at the way in, light through the leaves, and fireflies.
-		for k, x in { -3.9, 3.9 } do
-			Fairy.urn(m, on(cf, x, -n.r + (if k == 1 then 2.6 else 4.4), k * 40), 2.1, i, 1.9)
-		end
+		-- Light through the leaves, and fireflies.
 		Woodland.shaft(m, on(cf, -3, 3).Position, 8, 0.16)
 		Woodland.fireflies(m, mid + V(0, 4, 0), V(n.r * 1.7, 6, n.r * 1.7), 4)
 		-- Somebody small lives behind every one of them.

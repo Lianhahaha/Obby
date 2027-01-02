@@ -38,7 +38,14 @@ local function step(delta: number)
 
 	local seat = humanoid.SeatPart
 	if seat then
-		if CollectionService:HasTag(seat, "Swing") and humanoid.MoveDirection.Magnitude > 0.1 then
+		if CollectionService:HasTag(seat, "Hammock") then
+			-- It rocks slowly by itself, and wider for whoever pushes along. Most of the weight is held, or it would jerk.
+			local across = seat.CFrame.RightVector
+			local v, lean = seat.AssemblyLinearVelocity:Dot(across), across.Y * 6
+			local much = v * v + lean * lean -- how wide it rocks: about seven degrees to each side is pleasant
+			local push = humanoid.MoveDirection:Dot(across) * 9 + (if much < 0.15 then math.sin(os.clock() * 2.4) * 2.3 else v * math.clamp(0.6 - much, -0.5, 0.6))
+			seat:ApplyImpulse((across * push + Vector3.yAxis * workspace.Gravity * 0.84) * seat.AssemblyMass * delta)
+		elseif CollectionService:HasTag(seat, "Swing") and humanoid.MoveDirection.Magnitude > 0.1 then
 			seat:ApplyImpulse(humanoid.MoveDirection * seat.AssemblyMass * 26 * delta)
 		end
 		return

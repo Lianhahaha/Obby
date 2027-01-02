@@ -7,7 +7,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Plan = require(Shared.TreePlan)
 local Market = require(Shared.Market)
 local Build = require(script.Parent.Build)
-local Fairy = require(script.Parent.Fairy)
 local Forest = require(script.Parent.Forest)
 local Rooms = require(script.Parent.Rooms)
 local Runes = require(script.Parent.Runes)
@@ -16,7 +15,7 @@ local Settle = require(script.Parent.Settle)
 local Square = {}
 local V, C = Vector3.new, Color3.fromRGB
 local part, rod, ball, egg, group = Build.part, Build.rod, Build.ball, Build.egg, Build.group
-local wood, planks, cloth, metal, tile = Enum.Material.Wood, Enum.Material.WoodPlanks, Enum.Material.Fabric, Enum.Material.Metal, Enum.Material.CeramicTiles
+local wood, planks, cloth, metal, tile = Enum.Material.Wood, Enum.Material.WoodPlanks, Enum.Material.Carpet, Enum.Material.Metal, Enum.Material.CeramicTiles
 local OAK, WALNUT, PALE, LINEN = C(140, 112, 86), C(84, 66, 54), C(176, 150, 120), C(206, 194, 172)
 local MOSS, RUST, OCHRE, SEA, PLUM = C(86, 102, 70), C(142, 68, 44), C(178, 130, 60), C(66, 96, 104), C(92, 74, 104)
 local BRASS, COPPER, IRON, CREAM = C(176, 136, 74), C(128, 72, 44), Build.Iron, C(214, 204, 184)
@@ -121,10 +120,31 @@ local function outlook(m: Instance, cf: CFrame, random: Random, left: Color3)
 	small(rod(m, "Lamp", cf * V(6.3, 4.1, 0.6), cf * V(6.3, 4.24, 0.6), 0.95, BRASS, metal))
 end
 
+-- One of our own shapes (dev/props), its middle on the ground at cf.
+local function shape(m: Instance, name: string, cf: CFrame, color: Color3, material: Enum.Material): MeshPart
+	local from = game:GetService("ServerStorage"):WaitForChild("Nature"):WaitForChild(name) :: Model
+	local p = (from:FindFirstChild("Shape") :: MeshPart):Clone()
+	p.Name, p.Anchored = name, true
+	p.Color, p.Material = color, material
+	p.CFrame = cf * CFrame.new(from:GetAttribute("Mid") :: Vector3)
+	p.Parent = m
+	return p
+end
+
+-- A round tub of stone with one tall plant in the middle and low ones round it.
+local STONE = C(168, 158, 142)
+local TALL, LOW = { "Hydrangea", "Delphinium", "Laurel", "Iris" }, { "Lavender", "Fern", "BluePoppy", "Lavender" }
 local planted = 0
-local function planter(m: Instance, cf: CFrame, long: number)
+local function planter(m: Instance, cf: CFrame)
 	planted += 1
-	Fairy.trough(m, cf, long, 1.8, 2.4, planted, 2.1)
+	local k = planted % 4 + 1
+	shape(m, "Planter", cf, STONE, Enum.Material.Limestone)
+	small(rod(m, "Soil", cf * V(0, 1.7, 0), cf * V(0, 1.96, 0), 3.5, C(62, 48, 38), Enum.Material.Ground))
+	Forest.put(m, TALL[k], cf * CFrame.new(0, 1.8, 0) * CFrame.Angles(0, planted, 0), if k == 2 then 3.8 else 2.9)
+	for i = 0, 4 do
+		local a = (i + planted * 0.3) / 5 * math.pi * 2
+		Forest.put(m, LOW[k], cf * CFrame.new(math.cos(a) * 1.2, 1.8, math.sin(a) * 1.2) * CFrame.Angles(0, a * 3, 0), 1.3 + (i % 2) * 0.25)
+	end
 end
 
 -- The bones of every stall: counter in front, shelves at its back, a striped roof. Faces -Z; the keeper stands in the middle.
@@ -412,47 +432,65 @@ local function stage(m: Instance, cf: CFrame)
 	end
 end
 
--- A gilded acorn on a stone, standing in still water.
+-- A fountain of pale stone: water runs from bowl to bowl into the basin, and its wide rim is a bench.
+local STREAM = "rbxassetid://1190623231"
+local function pour(holder: BasePart, mid: CFrame, count: number, turn: number, r: number, top: number, out: number, low: number, wide: number)
+	for i = 0, count - 1 do
+		local way = (mid * CFrame.Angles(0, (i + turn) / count * math.pi * 2, 0)).LookVector
+		local from, to = mid.Position + way * r + V(0, top, 0), mid.Position + way * out + V(0, low, 0)
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		a.Parent, b.Parent = holder, holder
+		a.WorldCFrame = CFrame.lookAlong(from, way) * CFrame.Angles(0, math.rad(90), 0) -- X points outward
+		b.WorldCFrame = CFrame.lookAlong(to, -Vector3.yAxis, way) * CFrame.Angles(0, math.rad(90), 0) -- and down
+		local beam = Instance.new("Beam")
+		beam.Attachment0, beam.Attachment1 = a, b
+		beam.CurveSize0, beam.CurveSize1 = (out - r) * 0.9, (top - low) * 0.5
+		beam.Width0, beam.Width1 = wide, wide * 0.8
+		beam.Segments, beam.FaceCamera = 8, true
+		beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = STREAM, Enum.TextureMode.Static, 6, 0.9
+		beam.Color = ColorSequence.new(C(206, 214, 216))
+		beam.LightInfluence, beam.LightEmission = 1, 0
+		beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.85), NumberSequenceKeypoint.new(0.2, 0.6), NumberSequenceKeypoint.new(1, 0.75) })
+		beam.Parent = holder
+	end
+end
 local function pool(m: Instance, cf: CFrame)
-	local stone = Enum.Material.Slate
-	for i = 0, 17 do
-		local a = i / 18 * math.pi * 2
-		local at = cf * CFrame.Angles(0, a, 0)
-		part(m, "Basin", V(2.14, 1.7, 1.1), at * CFrame.new(0, 0.85, -5.6), C(122, 116, 114):Lerp(C(98, 96, 100), (i * 5 % 7) / 7), stone)
-		small(part(m, "Cope", V(2.3, 0.26, 1.5), at * CFrame.new(0, 1.8, -5.6), C(146, 138, 130), stone))
-		if i % 3 == 0 then
-			Build.seat(m, "Sit", at * CFrame.new(0, 2, -5.7), V(1.9, 0.2, 1.4))
-		end
+	shape(m, "Fountain", cf, STONE, Enum.Material.Limestone)
+	small(rod(m, "Bed", cf * V(0, 0.1, 0), cf * V(0, 0.5, 0), 11.1, C(150, 152, 140), Enum.Material.Pebble))
+	local water: BasePart = nil :: any
+	for _, w in { { 1.66, 11.2 }, { 4.84, 5.8 }, { 7.04, 2.9 } } do -- the basin and the two bowls
+		water = small(rod(m, "Water", cf * V(0, w[1] - 0.1, 0), cf * V(0, w[1], 0), w[2], C(128, 168, 166), Enum.Material.Glass))
+		water.Transparency, water.Reflectance = 0.55, 0.12
 	end
-	rod(m, "Bed", cf * V(0, 0, 0), cf * V(0, 0.4, 0), 10.6, C(44, 62, 70), Enum.Material.Pebble)
-	local water = small(rod(m, "Water", cf * V(0, 1.2, 0), cf * V(0, 1.36, 0), 10.4, C(74, 116, 124), Enum.Material.Glass))
-	water.Transparency, water.Reflectance = 0.35, 0.25
-	for i = 0, 15 do
-		small(rod(m, "Coin", cf * V(math.cos(i * 2.4) * (1.6 + i % 4), 0.42, math.sin(i * 2.4) * (1.6 + i % 4) * 0.9), cf * V(math.cos(i * 2.4) * (1.6 + i % 4), 0.47, math.sin(i * 2.4) * (1.6 + i % 4) * 0.9), 0.36, BRASS, metal))
+	for i = 1, 9 do -- what others wished with
+		local p = cf * V(math.cos(i * 2.4) * (2.6 + i % 3), 0.5, math.sin(i * 2.4) * (2.6 + i % 3))
+		small(rod(m, "Coin", p, p + V(0, 0.05, 0), 0.4, BRASS, metal))
 	end
-	part(m, "Plinth", V(2, 2.6, 2), cf * CFrame.new(0, 1.3, 0), C(116, 110, 108), stone)
-	small(part(m, "Plinth", V(2.4, 0.3, 2.4), cf * CFrame.new(0, 2.7, 0), C(140, 132, 126), stone))
-	local nut = small(egg(m, "Acorn", V(2.1, 2.7, 2.1), cf * CFrame.new(0, 4.1, 0), C(214, 158, 66), metal))
-	nut.Reflectance = 0.18
-	small(egg(m, "Cap", V(2.5, 1.5, 2.5), cf * CFrame.new(0, 5, 0), C(132, 92, 48), metal))
-	small(rod(m, "Stem", cf * V(0, 5.6, 0), cf * V(0.3, 6.5, 0), 0.26, C(110, 78, 44), wood))
-	Build.glow(nut, 22, 0.2, C(255, 196, 110))
-	for i = 0, 6 do
-		local a = i / 7 * math.pi * 2 + 0.3
-		local at = cf * CFrame.new(math.cos(a) * 3.5, 1.36, math.sin(a) * 3.3)
-		small(rod(m, "Leaf", at.Position, at * V(0, 0.06, 0), 1, MOSS, Enum.Material.Grass))
-		small(rod(m, "Candle", at * V(0, 0.06, 0), at * V(0, 0.3, 0), 0.34, CREAM, Enum.Material.SmoothPlastic))
-		small(egg(m, "Wick", V(0.12, 0.3, 0.12), at * CFrame.new(0, 0.44, 0), Build.Flame, Enum.Material.Neon))
+	pour(water, cf, 14, 0, 3.16, 4.97, 3.75, 1.6, 0.6)
+	pour(water, cf, 8, 0.5, 1.66, 7.13, 2.1, 4.8, 0.45)
+	-- Where it falls in, the water is white and moves.
+	local foam = small(rod(m, "Foam", cf * V(0, 1.66, 0), cf * V(0, 1.7, 0), 7.8, CREAM, Enum.Material.SmoothPlastic))
+	foam.Transparency = 1
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Orientation = "rbxassetid://534953301", Enum.ParticleOrientation.VelocityPerpendicular
+	e.Shape, e.ShapeStyle, e.ShapePartial = Enum.ParticleEmitterShape.Cylinder, Enum.ParticleEmitterShapeStyle.Surface, 1
+	e.EmissionDirection = Enum.NormalId.Right -- the axis of a rod is X
+	e.Rate, e.Lifetime, e.Speed = 14, NumberRange.new(1, 1.8), NumberRange.new(0.03, 0.05)
+	e.Size = NumberSequence.new(0.5, 1.7)
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	e.Rotation, e.Color, e.LightInfluence = NumberRange.new(0, 360), ColorSequence.new(C(240, 238, 234)), 1
+	e.Parent = foam
+	local s = Instance.new("Sound")
+	s.SoundId, s.Volume, s.PlaybackSpeed, s.Looped, s.Playing = "rbxassetid://9118187543", 0.16, 1.25, true, true
+	s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 7, 46
+	s.Parent = foam
+	Build.glow(foam, 15, 0.45, C(255, 204, 138))
+	for i = 0, 5 do
+		Build.seat(m, "Sit", cf * CFrame.Angles(0, (i + 0.5) / 6 * math.pi * 2, 0) * CFrame.new(0, 2.2, -6.15), V(2.2, 0.2, 1.2))
 	end
-	local sparkle = Instance.new("ParticleEmitter")
-	sparkle.Rate, sparkle.Lifetime, sparkle.Speed = 7, NumberRange.new(2, 3.4), NumberRange.new(0.5, 1.4)
-	sparkle.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.16), NumberSequenceKeypoint.new(1, 0) })
-	sparkle.Color, sparkle.LightEmission, sparkle.Brightness = ColorSequence.new(C(255, 206, 120)), 1, 2
-	sparkle.SpreadAngle = Vector2.new(60, 60)
-	sparkle.Parent = nut
-	local call = small(part(m, "Wish", V(1, 1, 1), cf * CFrame.new(0, 7.4, 0), CREAM, stone))
+	local call = small(part(m, "Wish", V(1, 1, 1), cf * CFrame.new(0, 7.4, 0), CREAM, wood))
 	call.Transparency = 1
-	prompt(call, "Make a wish", "The wishing pool", 13, "wish")
+	prompt(call, "Make a wish", "The wishing fountain", 13, "wish")
 end
 
 -- A board that stands up between two stools. The rules are in FourRules, the playing in Four.luau.
@@ -561,7 +599,7 @@ local function grove(m: Instance, cf: CFrame, name: string, random: Random)
 end
 
 -- Two swings under a frame that wisteria has grown over. They hang on rods and really swing.
-local function bower(m: Instance, cf: CFrame, random: Random)
+local function bower(m: Instance, cf: CFrame, random: Random, bare: boolean?)
 	for _, x in { -6, 6 } do
 		for _, z in { -2, 2 } do
 			rod(m, "Post", cf * V(x, 0, z), cf * V(x, 10.6, z), 0.55, WALNUT, wood)
@@ -600,24 +638,49 @@ local function bower(m: Instance, cf: CFrame, random: Random)
 	for i = -3, 3 do
 		Forest.put(m, "Laurel", cf * CFrame.new(i * 2.1, 11, random:NextNumber(-1.5, 1.5)) * CFrame.Angles(0, i, 0), 2.3)
 	end
-	for _, x in { -6, 6 } do
+	for _, x in if bare then {} else { -6, 6 } do
 		Forest.put(m, "Hydrangea", cf * CFrame.new(x * 1.2, -0.7, 0), 3)
 	end
 	Rooms.bulbs(m, cf * V(-7, 10.2, -2.2), cf * V(7, 10.2, -2.2), 1.2, 14)
 end
 
+-- Cloth on two posts that one person really lies in: it hangs on a hinge and rocks (Move.luau), and whoever is in it
+-- stretches out (client Square.luau). The head is at -X.
+local LOWEST, AXIS = 1.5, 1.5 + 3.62 -- the lowest point of the cloth, and the line it turns about
 local function hammock(m: Instance, cf: CFrame, color: Color3)
-	for _, x in { -5, 5 } do
-		rod(m, "Post", cf * V(x, 0, 0), cf * V(x * 1.06, 6.4, 0), 0.6, WALNUT, wood)
-		small(rod(m, "Rope", cf * V(x * 1.03, 5, 0), cf * V(x * 0.66, 2.9, 0), 0.16, LINEN, cloth))
+	local post: BasePart
+	for _, s in { -1, 1 } do
+		post = rod(m, "Post", cf * V(s * 5.7, -1.2, 0), cf * V(s * 6.05, 6.3, 0), 0.62, WALNUT, wood)
+		small(rod(m, "Bind", cf * V(s * 5.97, AXIS - 0.2, 0), cf * V(s * 5.99, AXIS + 0.2, 0), 0.72, C(206, 184, 148), Enum.Material.SmoothPlastic))
+		small(ball(m, "Knob", cf * V(s * 6.06, 6.35, 0), 0.78, OAK, wood))
 	end
-	for i = -4, 4 do
-		local y = 1.75 + (i / 4) ^ 2 * 1.15
-		local lean = math.atan(i / 4 * 0.68)
-		small(part(m, "Cloth", V(0.95, 0.12, 2.9), cf * CFrame.new(i * 0.82, y, 0) * CFrame.Angles(0, 0, lean), if i % 2 == 0 then color else LINEN, cloth))
+	local seat = Instance.new("Seat")
+	seat.Name, seat.Size, seat.Transparency, seat.CanCollide = "Hammock", V(1.8, 0.2, 1.4), 1, false
+	local lean = math.rad(26) -- how far the back is raised from lying flat
+	local up = cf:VectorToWorldSpace(V(-math.cos(lean), math.sin(lean), 0))
+	local side = cf:VectorToWorldSpace(V(0, 0, 1))
+	seat.CFrame = CFrame.fromMatrix(cf * V(0.55, LOWEST + 0.66, 0), side, up)
+	seat.Parent = m
+	CollectionService:AddTag(seat, "Swing")
+	CollectionService:AddTag(seat, "Hammock")
+	local hang = cf * CFrame.new(0, LOWEST, 0)
+	local rest = small(part(m, "Cushion", V(0.9, 0.42, 1.5), hang * CFrame.new(-2.95, 1.2, 0) * CFrame.Angles(0, 0, math.rad(-38)), CREAM:Lerp(color, 0.25), cloth))
+	for _, p in { shape(m, "HammockA", hang, color:Lerp(C(255, 244, 220), 0.12), cloth), shape(m, "HammockB", hang, C(226, 214, 190), cloth), shape(m, "HammockRopes", hang, C(206, 184, 148), Enum.Material.SmoothPlastic), rest } :: { any } do
+		p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, true
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1, weld.Parent = seat, p, p
+		p.Anchored = false
 	end
-	Rooms.cushion(m, cf * CFrame.new(-2.6, 2.75, 0) * CFrame.Angles(0, 0, -0.5), V(1.2, 0.5, 2), OCHRE)
-	Build.seat(m, "Sit", cf * CFrame.new(0, 1.95, 0), V(2, 0.2, 2))
+	local axis = cf * CFrame.new(0, AXIS, 0)
+	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+	a.Parent, b.Parent = post, seat
+	a.WorldCFrame, b.WorldCFrame = axis, axis
+	local hinge = Instance.new("HingeConstraint")
+	hinge.Attachment0, hinge.Attachment1 = a, b
+	hinge.LimitsEnabled, hinge.LowerAngle, hinge.UpperAngle, hinge.Restitution = true, -30, 30, 0.1
+	hinge.Parent = seat
+	local call = prompt(seat, "Lie down", "Hammock", 9, "lie")
+	call.UIOffset = Vector2.new(0, -20)
 end
 
 local function flowerCart(m: Instance, cf: CFrame, random: Random)
@@ -712,7 +775,7 @@ function Square.build(parent: Instance, base: Vector3)
 			Rooms.hanging(edge, lamp * V(0, 12.4, 2.3), 1.3, 24, 0.16)
 			Rooms.bulbs(edge, lamp * V(0, 12.8, 0), spot(a + side * 9, Plan.girth(ring.y + 20) - 1) * V(0, 21, 0), 6, 22)
 			for _, r in { 54, 68 } do
-				planter(edge, spot(a + side * 330 / r, r) * CFrame.Angles(0, math.rad(90), 0), 5.4)
+				planter(edge, spot(a + side * 330 / r, r))
 			end
 		end
 		Build.sign(edge, spot(a, 80.6) * CFrame.new(0, 10.4, 0), V(7, 1.9, 0.3), ({ Hearth = "The hearth", Tea = "Tea room", Books = "Story room", Dream = "Dream room", Lookout = "Fairy court" })[h.name] or h.name, "over the bridge")
