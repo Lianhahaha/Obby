@@ -7,8 +7,8 @@
 				"Gravity": 110,
 				"StreamingEnabled": true,
 				"StreamingMinRadius": 160,
-				"StreamingTargetRadius": 560,
-				"StreamOutBehavior": "LowMemory",
+				"StreamingTargetRadius": 448,
+				"StreamOutBehavior": "Opportunistic",
 				"StreamingIntegrityMode": "PauseOutsideLoadedArea",
 				"GlobalWind": [
 					-9,
@@ -55,7 +55,7 @@
 				"PrioritizeLightingQuality": true,
 				"ClockTime": 17.45,
 				"GeographicLatitude": 23.5,
-				"Brightness": 2.4,
+				"Brightness": 3.1,
 				"ExposureCompensation": 0.3,
 				"EnvironmentDiffuseScale": 1,
 				"EnvironmentSpecularScale": 0.35,
@@ -72,42 +72,42 @@
 					0.54
 				],
 				"ColorShift_Top": [
-					0.35,
-					0.12,
-					0.0
+					0.5,
+					0.24,
+					0.03
 				]
 			},
 			"Atmosphere": {
 				"$className": "Atmosphere",
 				"$properties": {
-					"Density": 0.24,
+					"Density": 0.3,
 					"Offset": 0,
 					"Color": [
-						0.94,
-						0.67,
-						0.46
+						1.0,
+						0.74,
+						0.42
 					],
 					"Decay": [
-						0.69,
-						0.42,
-						0.36
+						0.87,
+						0.61,
+						0.45
 					],
-					"Glare": 0.2,
-					"Haze": 0.8
+					"Glare": 1.1,
+					"Haze": 1.7
 				}
 			},
 			"SunRays": {
 				"$className": "SunRaysEffect",
 				"$properties": {
-					"Intensity": 0,
-					"Spread": 0.75
+					"Intensity": 0.11,
+					"Spread": 0.85
 				}
 			},
 			"Bloom": {
 				"$className": "BloomEffect",
 				"$properties": {
 					"Intensity": 0.55,
-					"Size": 26,
+					"Size": 38,
 					"Threshold": 1.5
 				}
 			},
@@ -118,8 +118,8 @@
 					"Saturation": 0.12,
 					"TintColor": [
 						1,
-						0.965,
-						0.95
+						0.95,
+						0.88
 					]
 				}
 			},
@@ -141,10 +141,10 @@
 					"SkyboxLf": "rbxassetid://2673270998",
 					"SkyboxRt": "rbxassetid://2673271813",
 					"SkyboxUp": "rbxassetid://2673271464",
-					"SunAngularSize": 13,
+					"SunAngularSize": 12,
 					"MoonAngularSize": 7,
 					"StarCount": 0,
-					"CelestialBodiesShown": false
+					"CelestialBodiesShown": true
 				}
 			}
 		},

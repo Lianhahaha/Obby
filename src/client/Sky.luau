@@ -1,5 +1,5 @@
 --!strict
--- The whole sky burns: coral and orange clouds with dusty blue between them, and the land dim under it.
+-- Golden hour: a low sun in the west, its glow over half the sky, and every blade of grass lit from behind.
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -19,8 +19,8 @@ type Mood = { clock: number, sun: number, stars: number, haze: number, density: 
 
 -- The last sun comes in flat from the west (-X), where the sky is brightest.
 local FIELD: Mood = {
-	clock = 17.45, sun = 2.4, stars = 0, haze = 0.8, density = 0.24, exposure = 0.18, snow = 10,
-	air = Color3.fromRGB(240, 172, 118), decay = Color3.fromRGB(176, 108, 92), tint = Color3.fromRGB(255, 246, 242), ambient = Color3.fromRGB(150, 126, 138),
+	clock = 17.45, sun = 3.1, stars = 0, haze = 1.7, density = 0.3, exposure = 0.18, snow = 7,
+	air = Color3.fromRGB(255, 190, 106), decay = Color3.fromRGB(222, 156, 116), tint = Color3.fromRGB(255, 242, 224), ambient = Color3.fromRGB(172, 140, 120),
 }
 local STOP: Mood = {
 	clock = 17.45, sun = 2.4, stars = 0, haze = 1.5, density = 0.3, exposure = 0.25, snow = 16,
@@ -101,6 +101,20 @@ function Sky.run()
 	snow.Acceleration = Vector3.new(-1.6, -1.5, 0.8)
 	snow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.1), NumberSequenceKeypoint.new(0.85, 0.1), NumberSequenceKeypoint.new(1, 1) })
 
+	-- Seeds and dust float in the low sun: specks near by, and now and then one so close that it is only a soft disc of light.
+	local dust = specks(Color3.fromRGB(255, 206, 120), 16, 0.09)
+	dust.Acceleration = Vector3.new(-0.5, 0.05, 0.3)
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.25), NumberSequenceKeypoint.new(0.7, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	local disc = specks(Color3.fromRGB(255, 184, 88), 2.5, 1)
+	disc.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	disc.Size = NumberSequence.new(0.9, 1.5)
+	disc.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.8), NumberSequenceKeypoint.new(0.6, 0.8), NumberSequenceKeypoint.new(1, 1) })
+	local function thin() -- fewer on weak devices
+		dust.Rate, disc.Rate = 16 * Ease.Now.air, 2.5 * Ease.Now.air
+	end
+	thin()
+	Ease.Changed.Event:Connect(thin)
+
 	local ground = cloud:Clone()
 	ground:ClearAllChildren()
 	ground.Name = "Mist"
@@ -178,8 +192,7 @@ function Sky.run()
 		Lighting.Brightness = base.sun
 		if heaven.StarCount ~= base.stars then
 			heaven.StarCount = base.stars
-			heaven.CelestialBodiesShown = base.stars > 0
-			clouds.Enabled = base.stars > 0
+						clouds.Enabled = base.stars > 0
 			for face, image in fire do
 				(heaven :: any)[face] = if base.stars > 0 then NIGHT[face] else image
 			end
@@ -201,7 +214,7 @@ function Sky.run()
 		-- A golden haze between the stems: it lights the wood from behind and takes the wall of dark trunks away.
 		local mist = math.clamp((shade - 0.2) / 0.8, 0, 1)
 		bloom.Intensity, bloom.Threshold = 0.55 - mist * 0.35, 1.5 + mist -- or a white shirt glows in the lifted light
-		air.Density = number("density") + mist * 0.09
+		air.Density = number("density") + mist * 0.05
 		air.Haze = number("haze") + mist * 0.25
 		air.Color = color("air"):Lerp(LEAFY, mist * 0.8)
 		air.Decay = color("decay"):Lerp(LEAFY, mist * 0.6)
@@ -216,6 +229,7 @@ function Sky.run()
 		snow.Rate = if inside then 0 else number("snow")
 		if inside ~= indoors then
 			indoors = inside
+			dust.Enabled, disc.Enabled = not inside, not inside
 			if inside then
 				snow:Clear()
 			end
@@ -238,7 +252,7 @@ function Sky.run()
 		for _ = 1, Ease.Level do
 			turn = (turn + 1) % 30
 			for _, l in lights do
-				if l.group == turn and l.part.LocalTransparencyModifier < 1 and (l.part.Position - eye).Magnitude < 130 then
+				if l.group == turn and l.part.LocalTransparencyModifier < 1 and (l.part.Position - eye).Magnitude < 130 and (l.part.Position - eye):Dot(camera.CFrame.LookVector) > 0 then
 					local s = 0.5 + 0.5 * math.sin(now * 1.5 + l.beat * 0.9)
 					l.part.Color = l.color:Lerp(Color3.new(), 0.62 * s * s * s)
 				end

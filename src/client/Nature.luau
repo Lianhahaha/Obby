@@ -292,7 +292,7 @@ end
 
 -- ── Grass ───────────────────────────────────────────────────────────────────
 -- A carpet of tufts follows you. Each one always grows in the same spot, so walking back finds it again.
-type Tuft = { part: BasePart, middle: Vector3, i: number, k: number, x: number, y: number, z: number, turn: CFrame, there: boolean, fresh: boolean, lx: number, lz: number, vx: number, vz: number }
+type Tuft = { part: BasePart, middle: Vector3, i: number, k: number, x: number, y: number, z: number, turn: CFrame, oat: boolean, there: boolean, fresh: boolean, lx: number, lz: number, vx: number, vz: number }
 local STEP = 1.6
 local SPAN = 35 -- tufts across, set by Ease.luau
 local tufts: { Tuft } = {}
@@ -336,7 +336,7 @@ local function root(t: Tuft)
 	end
 	t.turn = CFrame.Angles(0, dice(t.i, t.k, 4) * 6.283, 0)
 	local shade = dice(t.i, t.k, 5)
-	t.part.Color = Color3.fromRGB(50, 82, 52):Lerp(Color3.fromRGB(76, 104, 62), shade * shade)
+	t.part.Color = if t.oat then Color3.fromRGB(150, 126, 74):Lerp(Color3.fromRGB(204, 180, 112), shade) else Color3.fromRGB(64, 86, 42):Lerp(Color3.fromRGB(122, 122, 56), shade * shade)
 end
 
 local function sow()
@@ -350,14 +350,16 @@ local function sow()
 	folder.Name = "Grass"
 	folder.Parent = workspace
 	local kinds = ReplicatedStorage:WaitForChild("Tufts"):GetChildren()
+	local oats = ReplicatedStorage:WaitForChild("Oats"):GetChildren()
 	for n = 0, SPAN * SPAN - 1 do
-		local kind = kinds[n * 7 % #kinds + 1] :: BasePart
+		local oat = (n * 5 + n // SPAN * 3) % 11 == 0
+		local kind = (if oat then oats[n % #oats + 1] else kinds[n * 7 % #kinds + 1]) :: BasePart
 		local part = kind:Clone()
 		part.CFrame = CFrame.new(0, -400, 0)
 		part.Parent = folder
 		table.insert(tufts, {
 			part = part, middle = kind:GetAttribute("Middle") :: Vector3, i = math.huge, k = math.huge, x = 0, y = -400, z = 0,
-			turn = CFrame.identity, there = false, fresh = false, lx = 0, lz = 0, vx = 0, vz = 0,
+			turn = CFrame.identity, oat = oat, there = false, fresh = false, lx = 0, lz = 0, vx = 0, vz = 0,
 		})
 	end
 end
@@ -365,16 +367,22 @@ end
 local frame = 0
 local function grass(focus: Vector3, ahead: Vector3, dt: number, now: number)
 	frame = (frame + 1) % 4
-	local ci, ck = focus.X // STEP, focus.Z // STEP
 	local half = SPAN // 2
 	local edge = half * STEP
+	-- A small carpet lies where you look: grass behind your back is not worth its price.
+	local shift = if Ease.Level < 3 then edge * 0.55 else 0
+	local flat = math.max(0.2, math.sqrt(ahead.X * ahead.X + ahead.Z * ahead.Z))
+	local mx, mz = focus.X + ahead.X / flat * shift, focus.Z + ahead.Z / flat * shift
+	local ci, ck = mx // STEP, mz // STEP
+	local sown = 0 -- new ones in this frame, or a quick turn would hitch
 	local once = math.min(dt, 1 / 30)
 	for n, t in tufts do
 		-- Cells wrap round, so only the row that falls behind is planted again in front.
 		local a, b = (n - 1) % SPAN, (n - 1) // SPAN
 		local i = ci - half + (a - (ci - half)) % SPAN
 		local k = ck - half + (b - (ck - half)) % SPAN
-		if i ~= t.i or k ~= t.k then
+		if (i ~= t.i or k ~= t.k) and (sown < 90 or t.i == math.huge) then
+			sown += 1
 			t.i, t.k = i, k
 			root(t)
 			if not t.there then
@@ -413,7 +421,7 @@ local function grass(focus: Vector3, ahead: Vector3, dt: number, now: number)
 				size = 1.25
 			end
 			-- Toward the border the tufts sit deeper, so none of them pops up.
-			local far = math.max(math.abs(t.x - focus.X), math.abs(t.z - focus.Z)) / edge
+			local far = math.max(math.abs(t.x - mx), math.abs(t.z - mz)) / edge
 			local sink = math.max(0, far - 0.62) / 0.38 * 3.2
 			local bent = if size > 1e-3 then CFrame.fromAxisAngle(Vector3.new(t.lz / size, 0, -t.lx / size), size) else CFrame.identity
 			table.insert(parts, t.part)

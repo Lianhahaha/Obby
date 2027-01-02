@@ -41,8 +41,8 @@ end
 local function terrain()
 	local t = workspace.Terrain
 	t:Clear()
-	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(80, 112, 84))
-	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(72, 104, 62))
+	t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(96, 112, 62))
+	t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(88, 104, 50))
 	t:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(84, 72, 62))
 	t:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(104, 82, 64))
 	t:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(62, 56, 48))

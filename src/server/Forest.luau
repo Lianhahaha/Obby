@@ -323,6 +323,33 @@ function Forest.tufts()
 		tuft:SetAttribute("Middle", tuft.Position) -- the root is at the origin
 		tuft.Parent = folder
 	end
+	-- Wild oats: a few thin stems that nod under their seeds. Against the low sun they shine.
+	local oats = Instance.new("Folder")
+	oats.Name = "Oats"
+	for kind = 1, 2 do
+		local random = Random.new(740 + kind)
+		local pieces: { BasePart } = {}
+		local function blade(at: CFrame, size: Vector3)
+			local w = Instance.new("WedgePart")
+			w.Anchored, w.Size, w.CFrame = true, size, at
+			table.insert(pieces, w)
+		end
+		for i = 1, 5 do
+			local tall = random:NextNumber(2.7, 4.1)
+			local stem = CFrame.Angles(0, i * 2.4 + random:NextNumber(-0.4, 0.4), 0) * CFrame.new(0, 0, 0.25) * CFrame.Angles(math.rad(random:NextNumber(4, 15)), 0, 0)
+			blade(stem * CFrame.new(0, tall / 2, 0), V(0.05, tall, 0.07))
+			for k = 0, 10 do -- seeds to the left and right, smaller toward the nodding tip
+				local up = tall - 0.1 + k * 0.1
+				local nod = stem * CFrame.new(0, up, k * k * 0.009) * CFrame.Angles(k * 0.1, k * 2.1, 0)
+				blade(nod * CFrame.new(0, 0, 0.05) * CFrame.Angles(0.32, 0, 0), V(0.05, 0.27 - k * 0.012, 0.075))
+			end
+		end
+		local tuft = joined(pieces)
+		tuft.Name, tuft.Material, tuft.CastShadow = "Oat", Enum.Material.SmoothPlastic, false
+		tuft:SetAttribute("Middle", tuft.Position)
+		tuft.Parent = oats
+	end
+	oats.Parent = ReplicatedStorage
 	folder.Parent = ReplicatedStorage
 end
 
