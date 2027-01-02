@@ -1,7 +1,7 @@
 --!strict
 -- Trees, bushes, flowers and rocks. The meshes are scans from Roblox's own free Forest Pack (assets/Nature.rbxm).
 local CollectionService = game:GetService("CollectionService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Land = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Land)
 local Models = game:GetService("ServerStorage"):WaitForChild("Nature")
 
 local Forest = {}
@@ -298,35 +298,11 @@ local function joined(pieces: { BasePart }): PartOperation
 	return whole
 end
 
--- Tufts of grass for Nature.luau. Players cannot cut unions, so the server makes them once.
-function Forest.tufts()
-	local folder = Instance.new("Folder")
-	folder.Name = "Tufts"
-	for kind = 1, 4 do
-		local random = Random.new(700 + kind)
-		local pieces: { BasePart } = {}
-		for i = 1, 26 do
-			local a = i * 2.39996
-			local r = math.sqrt(i / 26)
-			local tall = random:NextNumber(2.2, 3.7) * (1.1 - r * 0.4)
-			local lean = math.rad(6 + r * random:NextNumber(14, 34))
-			local w = Instance.new("WedgePart")
-			w.Anchored = true
-			w.Size = V(0.05, tall, random:NextNumber(0.16, 0.26))
-			w.CFrame = CFrame.new(math.cos(a) * r * 0.95, 0, math.sin(a) * r * 0.95) * CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, -lean) * CFrame.Angles(0, random:NextNumber(-0.9, 0.9), 0) * CFrame.new(0, tall / 2, 0)
-			table.insert(pieces, w)
-		end
-		local tuft = joined(pieces)
-		tuft.Name = "Tuft"
-		tuft.Material = Enum.Material.SmoothPlastic -- the grass texture sparkles on something this thin
-		tuft.CastShadow = false
-		tuft:SetAttribute("Middle", tuft.Position) -- the root is at the origin
-		tuft.Parent = folder
-	end
-	-- Wild oats: a few thin stems that nod under their seeds. Against the low sun they shine.
-	local oats = Instance.new("Folder")
-	oats.Name = "Oats"
-	for kind = 1, 2 do
+-- Wild oats in the open grass: a few thin stems that nod under their seeds. Against the low sun they shine. Each grows in
+-- one place for good and is seen from far away. They are unions, which are made when the server starts.
+function Forest.meadow(world: Instance)
+	local kinds: { BasePart } = {}
+	for kind = 1, 3 do
 		local random = Random.new(740 + kind)
 		local pieces: { BasePart } = {}
 		local function blade(at: CFrame, size: Vector3)
@@ -346,11 +322,36 @@ function Forest.tufts()
 		end
 		local tuft = joined(pieces)
 		tuft.Name, tuft.Material, tuft.CastShadow = "Oat", Enum.Material.SmoothPlastic, false
-		tuft:SetAttribute("Middle", tuft.Position)
-		tuft.Parent = oats
+		tuft.CanCollide, tuft.CanTouch, tuft.CanQuery = false, false, false
+		kinds[kind] = tuft
 	end
-	oats.Parent = ReplicatedStorage
-	folder.Parent = ReplicatedStorage
+	local folder = Instance.new("Folder")
+	folder.Name = "Meadow"
+	local random = Random.new(88)
+	local patches = 0
+	for _ = 1, 4000 do
+		if patches >= 230 then
+			break
+		end
+		local a, r = random:NextNumber(0, math.pi * 2), 560 * math.sqrt(random:NextNumber())
+		local x, z = math.cos(a) * r, math.sin(a) * r
+		if Land.clear(x, z) < 4 or Land.wood(x, z) > -0.12 or Land.grove(x, z) > -0.4 then
+			continue
+		end
+		patches += 1
+		for _ = 1, random:NextInteger(5, 10) do
+			local b, far = random:NextNumber(0, math.pi * 2), 11 * math.sqrt(random:NextNumber())
+			local px, pz = x + math.cos(b) * far, z + math.sin(b) * far
+			local kind = kinds[random:NextInteger(1, 3)]
+			local oat = kind:Clone()
+			local size = random:NextNumber(0.85, 1.2)
+			oat.Size *= size
+			oat.Color = Color3.fromRGB(150, 126, 74):Lerp(Color3.fromRGB(204, 180, 112), random:NextNumber())
+			oat.CFrame = CFrame.new(px, Land.height(px, pz) - 0.15, pz) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0) * CFrame.new(kind.Position * size)
+			oat.Parent = folder
+		end
+	end
+	folder.Parent = world
 end
 
 return Forest

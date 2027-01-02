@@ -313,7 +313,7 @@ local function ringAndStairs(m: Instance, base: Vector3, random: Random)
 			end
 			local long = far - near + (if b == #ring.bands - 1 then random:NextNumber(-0.25, 0.3) else 0)
 			local middle = on(a, near + long / 2, ring.y - 0.17)
-			local tone = PALE:Lerp(TIMBER, (b % 2) * 0.35 + random:NextNumber(0, 0.4))
+			local tone = PALE:Lerp(TIMBER, (b % 2) * 0.3 + random:NextNumber(0.1, 0.26))
 			if b == 3 and i % 5 < 2 or b == 5 and i % 8 == 0 then
 				tone = HONEY:Lerp(tone, random:NextNumber(0, 0.3)) -- rays run out from the trunk
 			elseif b == 1 or b == 4 and i % 4 == 0 then

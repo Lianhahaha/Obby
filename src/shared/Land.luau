@@ -37,7 +37,7 @@ Land.Pitch = { x = -222, z = 268, wide = 27, deep = 17 } -- and a small football
 
 -- Open land that rolls like dunes. No two hills are alike: each has its own length, width, height, turn and bend.
 Land.Level = 7
-Land.HillMost = 32
+Land.HillMost = 54
 local BUMPS: { Bump } = {
 	{ x = 70, z = 0, r = 60, h = 5 },
 	{ x = -150, z = 20, r = 200, h = 7 },
@@ -58,7 +58,7 @@ do
 		local x, z = math.cos(a) * d, math.sin(a) * d
 		local wide = 48 + dice() ^ 1.6 * 82
 		local long = wide * (1 + dice() ^ 1.4 * 1.5)
-		local h = math.min(wide * (0.17 + dice() * 0.17), 8 + dice() * 26)
+		local h = math.min(wide * (0.26 + dice() * 0.15), 16 + dice() * 36)
 		local turn = dice() * math.pi
 		local apart = true
 		for _, o in Land.Hills do
@@ -238,7 +238,7 @@ local function open(x: number, z: number): number
 		return smooth((math.sqrt((x - px) ^ 2 + (z - pz) ^ 2) - r) / soft)
 	end
 	local calm = from(Land.Tree.x, Land.Tree.z, 178, 80)
-	calm = math.min(calm, from(Land.Spawn.x, Land.Spawn.z, 34, 70), from(Land.Station.x, Land.Station.z, 80, 70), from(F.x, F.z, 92, 50))
+	calm = math.min(calm, from(Land.Spawn.x, Land.Spawn.z, 34, 56), from(Land.Station.x, Land.Station.z, 80, 70), from(F.x, F.z, 92, 50))
 	calm = math.min(calm, from(Land.Pond.x, Land.Pond.z, 70, 60), from(Land.Gate.x, Land.Gate.z, 26, 50), from(Land.Draught.x, Land.Draught.z, 14, 40))
 	if x > 0 then -- the sleigh comes in low over this side
 		calm = math.min(calm, smooth((math.abs(z - Land.Station.z) - 22) / 60 + math.max(0, x - 250) / 130))

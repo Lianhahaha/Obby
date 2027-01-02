@@ -1,5 +1,5 @@
 --!strict
--- The market square round the trunk: three stalls with their keepers, a terrace, a long table, a stage you play with
+-- The market square round the trunk: three stalls with their keepers, a terrace round a fire, a stage you play with
 -- your feet, a wishing pool, game tables and the two lines down. Broad lanes to every bridge stay empty.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +10,8 @@ local Build = require(script.Parent.Build)
 local Fairy = require(script.Parent.Fairy)
 local Forest = require(script.Parent.Forest)
 local Rooms = require(script.Parent.Rooms)
+local Runes = require(script.Parent.Runes)
+local Settle = require(script.Parent.Settle)
 
 local Square = {}
 local V, C = Vector3.new, Color3.fromRGB
@@ -82,75 +84,41 @@ local function prompt(at: BasePart, action: string, object: string, reach: numbe
 	return p
 end
 
--- Chairs with a round back. Faces -Z.
-local function chair(m: Instance, cf: CFrame, color: Color3)
-	for _, x in { -0.72, 0.72 } do
-		small(rod(m, "Leg", cf * V(x * 1.1, 0, -0.75), cf * V(x, 1.6, -0.62), 0.2, WALNUT, wood))
-		small(rod(m, "Leg", cf * V(x * 1.1, 0, 0.9), cf * V(x * 1.02, 3.9, 0.98), 0.22, WALNUT, wood))
+-- A low bowl of bronze on a ring of slate, with a small fire in it, and four settles round it.
+local function hearth(m: Instance, cf: CFrame, random: Random)
+	small(rod(m, "Slate", cf * V(0, -0.05, 0), cf * V(0, 0.07, 0), 25, C(74, 72, 70), Enum.Material.Concrete))
+	small(rod(m, "Inlay", cf * V(0, -0.05, 0), cf * V(0, 0.1, 0), 11.6, BRASS, metal))
+	small(rod(m, "Slate", cf * V(0, -0.05, 0), cf * V(0, 0.13, 0), 11.2, C(64, 66, 72), Enum.Material.Concrete))
+	for i = 0, 7 do -- letters round the fire
+		Runes.carve(m, cf * CFrame.Angles(0, i / 8 * math.pi * 2, 0) * CFrame.new(0, 0.1, -4.7) * CFrame.Angles(math.rad(90), 0, 0), 1, i + 3, BRASS, false)
 	end
-	soft(rod(m, "Chair", cf * V(0, 1.5, 0), cf * V(0, 1.7, 0), 1.95, OAK, wood))
-	small(egg(m, "Cushion", V(1.7, 0.42, 1.7), cf * CFrame.new(0, 1.76, 0), color:Lerp(LINEN, 0.35), Enum.Material.Carpet))
-	for _, y in { 2.7, 3.7 } do
-		small(part(m, "Slat", V(1.7, 0.42, 0.12), cf * CFrame.new(0, y, 0.95), OAK, wood))
+	rod(m, "Foot", cf.Position, cf * V(0, 0.7, 0), 3, C(70, 70, 76), Enum.Material.Slate)
+	rod(m, "Bowl", cf * V(0, 0.7, 0), cf * V(0, 1.5, 0), 4.6, C(122, 84, 48), metal)
+	small(rod(m, "Rim", cf * V(0, 1.42, 0), cf * V(0, 1.58, 0), 4.9, BRASS, metal))
+	small(rod(m, "Coal", cf * V(0, 1.5, 0), cf * V(0, 1.62, 0), 4.2, C(34, 28, 28), Enum.Material.Slate))
+	for i = 0, 4 do
+		local a = i / 5 * math.pi * 2
+		small(rod(m, "Log", cf * V(math.cos(a) * 1.3, 1.65, math.sin(a) * 1.3), cf * V(0, 2.35, 0), 0.34, C(58, 42, 34), wood))
 	end
-	Build.seat(m, "Sit", cf * CFrame.new(0, 1.95, 0), V(1.7, 0.2, 1.7))
-end
-
-local function posy(m: Instance, at: CFrame, name: string)
-	small(rod(m, "Vase", at.Position, at * V(0, 0.5, 0), 0.36, SEA, tile))
-	Forest.put(m, name, at * CFrame.new(0, 0.4, 0), 0.9)
-end
-
-local function plate(m: Instance, at: CFrame, what: string)
-	small(rod(m, "Plate", at.Position, at * V(0, 0.07, 0), 1, CREAM, tile))
-	if what == "cookie" then
-		for i = 0, 2 do
-			small(rod(m, "Cookie", at * V(i * 0.2 - 0.2, 0.1 + i * 0.07, 0), at * V(i * 0.2 - 0.2, 0.18 + i * 0.07, 0.02), 0.46, CRUST, Enum.Material.Sandstone))
-		end
-	else
-		small(egg(m, "Roll", V(0.66, 0.42, 0.66), at * CFrame.new(0, 0.24, 0), DOUGH, Enum.Material.Sandstone))
-		small(egg(m, "Glaze", V(0.5, 0.16, 0.5), at * CFrame.new(0, 0.42, 0), LINEN, Enum.Material.SmoothPlastic))
+	local ember = small(egg(m, "Ember", V(2, 0.5, 2), cf * CFrame.new(0, 1.68, 0), C(220, 78, 24), Enum.Material.Neon))
+	local fire = Instance.new("Fire")
+	fire.Size, fire.Heat = 5, 7
+	fire.Color, fire.SecondaryColor = C(255, 164, 82), C(214, 70, 34)
+	fire.Parent = ember
+	Build.glow(ember, 26, 0.7, C(255, 170, 96))
+	for i = 0, 3 do
+		Settle(m, cf * CFrame.Angles(0, (i + 0.5) / 4 * math.pi * 2, 0) * CFrame.new(0, 0.07, -9.4) * CFrame.Angles(0, math.pi, 0), random, { left = if i % 2 == 0 then RUST else SEA, right = OCHRE })
 	end
 end
 
--- A round table with chairs, and over some of them a cloth umbrella.
-local function table4(m: Instance, cf: CFrame, chairs: number, color: Color3, shade: Color3?, n: number)
-	-- A round mat of two colours under every table keeps the wide floor from looking empty.
-	small(rod(m, "Mat", cf * V(0, 0, 0), cf * V(0, 0.07, 0), 10.4, color:Lerp(Color3.new(), 0.1), Enum.Material.Carpet))
-	small(rod(m, "Mat", cf * V(0, 0, 0), cf * V(0, 0.1, 0), 9.4, LINEN, Enum.Material.Carpet))
-	small(rod(m, "Mat", cf * V(0, 0, 0), cf * V(0, 0.13, 0), 8.6, color:Lerp(LINEN, 0.25), Enum.Material.Carpet))
-	Rooms.tableAt(m, cf, 3.5, 2.6, OAK)
-	small(rod(m, "Runner", cf * V(0, 2.74, 0), cf * V(0, 2.77, 0), 2.2, color, cloth))
-	Rooms.mug(m, cf * V(1.1, 2.75, 0.3), if n % 2 == 0 then SEA else RUST)
-	plate(m, cf * CFrame.new(-1, 2.74, -0.5), if n % 2 == 0 then "cookie" else "roll")
-	if not shade then
-		posy(m, cf * CFrame.new(0, 2.76, 0), ({ "FlowerA", "FlowerC", "FlowerD" })[n % 3 + 1])
-		Rooms.candles(m, cf * CFrame.new(0.3, 2.76, -1), 2)
-	end
-	for i = 0, chairs - 1 do
-		chair(m, cf * CFrame.Angles(0, (i + 0.5) / chairs * math.pi * 2, 0) * CFrame.new(0, 0, 3), color)
-	end
-	if shade then
-		rod(m, "Pole", cf * V(0, 0, 0), cf * V(0, 10.4, 0), 0.26, WALNUT, wood)
-		for i = 0, 7 do
-			local a = i / 8 * math.pi * 2
-			local out = cf * CFrame.Angles(0, a, 0)
-			local tone = if i % 2 == 0 then shade else CREAM
-			-- Two wedges make one leaf of the umbrella.
-			for _, s in { -1, 1 } do
-				local w = Instance.new("WedgePart")
-				w.Name, w.Anchored, w.Material, w.Color = "Shade", true, cloth, tone
-				w.Size = V(0.12, 5, 2.08)
-				local face = out * CFrame.new(0, 9.9, 0) * CFrame.Angles(math.rad(-68), 0, 0)
-				w.CFrame = face * CFrame.new(s * 1.04, -2.5, 0) * CFrame.Angles(0, math.rad(s * -90), 0)
-				soft(w)
-				w.Parent = m
-			end
-			small(egg(m, "Fringe", V(4, 0.7, 0.12), out * CFrame.new(0, 7.86, -4.7), tone, cloth))
-		end
-		small(ball(m, "Knob", cf * V(0, 10.5, 0), 0.4, BRASS, metal))
-		Rooms.hanging(m, cf * V(0.6, 8.6, 0), 1, 16, 0.16)
-	end
+-- A settle at the rail that looks out over the land, with a lantern beside it.
+local function outlook(m: Instance, cf: CFrame, random: Random, left: Color3)
+	Settle(m, cf, random, { left = left, right = OCHRE })
+	rod(m, "Post", cf * V(6.3, 0, 0.6), cf * V(6.3, 3, 0.6), 0.34, WALNUT, wood)
+	small(rod(m, "Lamp", cf * V(6.3, 3, 0.6), cf * V(6.3, 3.16, 0.6), 0.95, BRASS, metal))
+	small(egg(m, "Flame", V(0.3, 0.66, 0.3), cf * CFrame.new(6.3, 3.5, 0.6), Build.Flame, Enum.Material.Neon))
+	small(rod(m, "Glass", cf * V(6.3, 3.16, 0.6), cf * V(6.3, 4.1, 0.6), 0.74, C(236, 214, 170), Enum.Material.Glass)).Transparency = 0.66
+	small(rod(m, "Lamp", cf * V(6.3, 4.1, 0.6), cf * V(6.3, 4.24, 0.6), 0.95, BRASS, metal))
 end
 
 local planted = 0
@@ -371,42 +339,25 @@ local function lights(m: Instance, cf: CFrame, data: Market.Stall)
 	chalk(s, cf * CFrame.new(0, 1.9, -4.1) * CFrame.Angles(math.rad(4), 0, 0), 4.2, 2.3, "Take one home", { "Lanterns  5", "Balloons  5" })
 end
 
-local function longTable(m: Instance, cf: CFrame)
-	local long = 15
-	part(m, "Table", V(long, 0.3, 3.8), cf * CFrame.new(0, 2.6, 0), OAK, planks)
-	for _, x in { -5.6, 0, 5.6 } do
-		part(m, "Leg", V(0.5, 2.5, 2.6), cf * CFrame.new(x, 1.25, 0), WALNUT, wood)
+-- Two settles face each other under a beam with lanterns and ferns.
+local function arbour(m: Instance, cf: CFrame, random: Random)
+	for _, side in { -1, 1 } do
+		Settle(m, cf * CFrame.new(0, 0, side * 5) * CFrame.Angles(0, if side < 0 then math.pi else 0, 0), random, { left = MOSS, right = if side < 0 then RUST else OCHRE })
 	end
-	small(part(m, "Runner", V(long + 0.5, 0.05, 1.2), cf * CFrame.new(0, 2.78, 0), RUST, cloth))
-	for _, z in { -3.1, 3.1 } do
-		part(m, "Bench", V(long - 0.6, 0.3, 1.5), cf * CFrame.new(0, 1.55, z), OAK, wood)
-		for _, x in { -5.4, 0, 5.4 } do
-			small(part(m, "Leg", V(0.4, 1.4, 1.2), cf * CFrame.new(x, 0.7, z), WALNUT, wood))
-		end
-		for i = -2, 2 do
-			Build.seat(m, "Sit", cf * CFrame.new(i * 2.8, 1.82, z) * CFrame.Angles(0, if z < 0 then math.pi else 0, 0), V(1.9, 0.2, 1.5))
-			plate(m, cf * CFrame.new(i * 2.8, 2.76, z * 0.36), if (i + (if z < 0 then 1 else 0)) % 2 == 0 then "cookie" else "roll")
-			if i % 2 == 0 then
-				Rooms.mug(m, cf * V(i * 2.8 + 0.8, 2.76, z * 0.4), if z < 0 then SEA else OCHRE)
-			end
-		end
+	Forest.put(m, "Trough", cf, 1.5)
+	for i = -1, 1 do
+		Forest.put(m, "Fern", cf * CFrame.new(i * 0.9, 1, 0) * CFrame.Angles(0, i * 2, 0), 1.7)
 	end
-	for _, x in { -4.2, 1.4, 5.8 } do
-		Rooms.candles(m, cf * CFrame.new(x, 2.8, 0), 3)
-	end
-	posy(m, cf * CFrame.new(-1.4, 2.8, 0), "FlowerA")
-	posy(m, cf * CFrame.new(3.6, 2.8, 0), "FlowerD")
-	-- A frame over it with bulbs and leaves.
 	for _, x in { -8.4, 8.4 } do
-		rod(m, "Post", cf * V(x, 0, 0), cf * V(x, 10, 0), 0.5, WALNUT, wood)
-		small(rod(m, "Brace", cf * V(x, 8, 0), cf * V(x * 0.78, 9.9, 0), 0.32, WALNUT, wood))
+		rod(m, "Post", cf * V(x, 0, 0), cf * V(x, 11, 0), 0.5, WALNUT, wood)
+		small(rod(m, "Brace", cf * V(x, 9, 0), cf * V(x * 0.78, 10.9, 0), 0.32, WALNUT, wood))
 	end
-	small(rod(m, "Beam", cf * V(-9, 10, 0), cf * V(9, 10, 0), 0.5, WALNUT, wood))
+	small(rod(m, "Beam", cf * V(-9, 11, 0), cf * V(9, 11, 0), 0.5, WALNUT, wood))
 	for i = -3, 3 do
-		Forest.put(m, "Fern", cf * CFrame.new(i * 2.5, 9.9, 0), 1.5)
+		Forest.put(m, "Fern", cf * CFrame.new(i * 2.5, 10.9, 0), 1.5)
 	end
 	for _, x in { -5, 0, 5 } do
-		Rooms.hanging(m, cf * V(x, 9.8, 0), 2.2, 20, 0.18)
+		Rooms.hanging(m, cf * V(x, 10.8, 0), 2, 20, 0.18)
 	end
 end
 
@@ -529,7 +480,12 @@ local function four(m: Instance, cf: CFrame, n: number)
 	end
 	for i, z in { -3.4, 3.4 } do
 		local at = cf * CFrame.new(0, 0, z) * CFrame.Angles(0, if z < 0 then math.pi else 0, 0)
-		chair(g, at, if i == 1 then RUST else OCHRE)
+		part(g, "Stool", V(2.9, 0.24, 1.7), at * CFrame.new(0, 1.42, 0), OAK, wood).CanTouch = false
+		small(part(g, "Cushion", V(2.7, 0.26, 1.5), at * CFrame.new(0, 1.67, 0), if i == 1 then RUST else OCHRE, Enum.Material.SmoothPlastic))
+		for _, x in { -1.1, 1.1 } do
+			small(part(g, "Leg", V(0.24, 1.36, 1.4), at * CFrame.new(x, 0.68, 0), WALNUT, wood))
+		end
+		Build.seat(g, "Sit", at * CFrame.new(0, 1.9, 0), V(1.8, 0.2, 1.5))
 		for _, s in g:GetChildren() do
 			if s:IsA("Seat") and s.Name == "Sit" then
 				s.Name = "Player" .. i
@@ -594,8 +550,8 @@ local function grove(m: Instance, cf: CFrame, name: string, random: Random)
 		end
 	end
 	small(rod(m, "Earth", cf * V(0, 1.3, 0), cf * V(0, 1.7, 0), 6, C(66, 50, 40), Enum.Material.Ground))
-	local tree = Forest.put(m, name, cf * CFrame.new(0, 1.2, 0), 16)
-	Forest.tint(tree, if name == "BeechSlim" then C(170, 236, 120) else C(255, 232, 240))
+	local tree = Forest.put(m, "BeechSlim", cf * CFrame.new(0, 1.2, 0), 16)
+	Forest.tint(tree, if name == "BeechSlim" then C(170, 236, 120) else C(255, 206, 104))
 	for i = 0, 6 do
 		local a = i * 0.9
 		Forest.put(m, ({ "Tulip", "Lavender", "Cosmos", "Iris" })[i % 4 + 1], cf * CFrame.new(math.cos(a) * 2.1, 1.6, math.sin(a) * 2.1) * CFrame.Angles(0, a * 3, 0), random:NextNumber(1.5, 2.1))
@@ -714,21 +670,20 @@ function Square.build(parent: Instance, base: Vector3)
 		builders[data.id](m, spot(data.angle, 30.6), data)
 	end
 
+	-- The terrace is for sitting: a fire in the middle, and settles at the rail that look out into the evening.
 	local terrace = group(m, "Terrace")
-	for i, t in { { 66, 49, 4, SEA }, { 84, 57, 4, RUST, SEA }, { 102, 49, 4, OCHRE }, { 69, 66, 4, RUST }, { 99, 66, 3, MOSS }, { 84, 74, 4, PLUM }, { 62, 76, 3, OCHRE }, { 106, 76, 3, SEA } } :: { any } do
-		table4(terrace, spot(t[1], t[2]), t[3], t[4], t[5], i)
+	hearth(group(m, "Hearth"), spot(84, 58), random)
+	for i, t in { { 62, 75.5, SEA }, { 84, 77, RUST }, { 106, 75.5, SEA }, { 174, 75.5, MOSS } } :: { any } do
+		outlook(terrace, spot(t[1], t[2]), random, t[3])
 	end
-	longTable(group(m, "Long table"), spot(156, 53))
-	for i, a in { 138, 174 } do
-		table4(terrace, spot(a, 65), 4, if i == 1 then OCHRE else RUST, if i == 1 then RUST else OCHRE, i + 5)
-	end
+	arbour(group(m, "Arbour"), spot(156, 55), random)
 	stage(group(m, "Stage"), spot(228, 64) * CFrame.Angles(0, math.pi, 0))
 	pool(group(m, "Pool"), spot(12, 50))
 	four(m, spot(-46, 54) * CFrame.Angles(0, math.rad(90), 0), 1)
 	four(m, spot(-72, 58) * CFrame.Angles(0, math.rad(90), 0), 2)
 
 	-- Trees in round tubs, each with a bench all the way round it.
-	for i, t in { { 131, 74, "Cherry" }, { 141, 47, "BeechSlim" }, { 30, 64, "Cherry" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "BeechSlim" }, { 165, 74, "BeechSlim" } } :: { any } do
+	for i, t in { { 131, 72, "Gold" }, { 141, 47, "BeechSlim" }, { 30, 64, "Gold" }, { -38, 70, "BeechSlim" }, { 204, 58, "BeechSlim" }, { 247, 71, "BeechSlim" }, { 165, 74, "BeechSlim" } } :: { any } do
 		grove(group(m, "Grove"), spot(t[1], t[2]), t[3], random)
 	end
 	-- Swings under wisteria, hammocks and a telescope, along the quiet edge.
@@ -765,8 +720,7 @@ function Square.build(parent: Instance, base: Vector3)
 			rod(edge, "Post", spot(a, 80.6) * V(x * 1.25, 0, 0), spot(a, 80.6) * V(x * 1.25, 11.6, 0), 0.42, WALNUT, wood)
 		end
 	end
-	-- Garlands of bulbs and flags from lamp to lamp, all the way round.
-	local FLAGS = { RUST, OCHRE, SEA, MOSS, PLUM }
+	-- Garlands of bulbs from lamp to lamp, all the way round.
 	for i, h in Plan.Houses do
 		local from, to = math.deg(h.angle) + 5, math.deg(Plan.Houses[i % 5 + 1].angle) - 5
 		to += if to < from then 360 else 0
@@ -780,20 +734,10 @@ function Square.build(parent: Instance, base: Vector3)
 				small(ball(edge, "Knob", next_ + V(0, 0.6, 0), 0.7, BRASS, metal))
 				-- A basket of flowers on every post, at the height of the eyes.
 				small(egg(edge, "Basket", V(2, 1.3, 2), foot * CFrame.new(0, 7, 1.1), C(150, 112, 74), cloth))
-				Forest.put(edge, if k == 1 then "Hydrangea" else "Rose", foot * CFrame.new(0, 7.2, 1.1), 1.9)
+				Forest.put(edge, if k == 1 then "Hydrangea" else "Bellflower", foot * CFrame.new(0, 7.2, 1.1), 1.9)
 				Forest.wisteria(edge, foot * V(0, 7, 1.7), 1.7, random)
 			end
 			Rooms.bulbs(edge, last, next_, 1.7, 13)
-			for f = 1, 9 do
-				local t = f / 10
-				local p = last:Lerp(next_, t) - V(0, 4 * 1.7 * t * (1 - t) + 0.75, 0)
-				local flag = Instance.new("WedgePart")
-				flag.Name, flag.Anchored, flag.Material, flag.Color = "Flag", true, cloth, FLAGS[(f + k) % 5 + 1]
-				flag.Size = V(0.06, 1.1, 1.1)
-				flag.CFrame = CFrame.lookAt(p, V(next_.X, p.Y, next_.Z)) * CFrame.Angles(math.rad(135), 0, 0)
-				small(flag)
-				flag.Parent = edge
-			end
 			last = next_
 		end
 	end

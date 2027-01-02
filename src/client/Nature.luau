@@ -1,6 +1,7 @@
 --!strict
 --!native
--- Grass and trees with weight. Everything here is a spring: the wind leans on it, people push it, and it swings back.
+-- Trees and flowers with weight. Everything here is a spring: the wind leans on it and it swings back. Only running into a
+-- trunk moves a tree; flowers and grass stay as they are when somebody walks by.
 -- Runs on each player's own machine, only round the camera, so it costs the server nothing.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -170,15 +171,7 @@ local function swing(tree: Tree, dt: number, now: number)
 	for _, b in bodies do
 		local dx, dz = tree.x - b.x, tree.z - b.z
 		local d = math.sqrt(dx * dx + dz * dz)
-		if tree.bush then
-			-- You wade through a bush and it gives way.
-			local reach = 3.4 + tree.tall * 0.25
-			if d < reach and math.abs(b.y - tree.y) < 5 then
-				local push = (1 - d / reach) * 0.9 / math.max(d, 0.3)
-				tx += dx * push
-				tz += dz * push
-			end
-		elseif tree.wide > 0 and d < tree.wide + 2.6 and now - tree.hit > 0.7 and math.abs(b.y - tree.y) < 12 then
+		if tree.wide > 0 and d < tree.wide + 2.6 and now - tree.hit > 0.7 and math.abs(b.y - tree.y) < 12 then
 			local speed = (b.vx * dx + b.vz * dz) / math.max(d, 0.3)
 			if speed > 7 then
 				-- Running into a trunk shakes the whole tree and loosens some leaves.
@@ -290,146 +283,6 @@ local function trees(camera: CFrame, now: number)
 	end
 end
 
--- ── Grass ───────────────────────────────────────────────────────────────────
--- A carpet of tufts follows you. Each one always grows in the same spot, so walking back finds it again.
-type Tuft = { part: BasePart, middle: Vector3, i: number, k: number, x: number, y: number, z: number, turn: CFrame, oat: boolean, there: boolean, fresh: boolean, lx: number, lz: number, vx: number, vz: number }
-local STEP = 1.6
-local SPAN = 35 -- tufts across, set by Ease.luau
-local tufts: { Tuft } = {}
-
-local function dice(i: number, k: number, n: number): number
-	local s = math.sin(i * 127.1 + k * 311.7 + n * 74.7) * 43758.5453
-	return s - math.floor(s)
-end
-
-local BARE = { { Land.Mirror.x, Land.Mirror.z, Land.Mirror.r + 5 }, { Land.Fire.x, Land.Fire.z, 17 }, { Land.Gate.x, Land.Gate.z, 9 }, { Land.Tree.x, Land.Tree.z, 40 }, { Land.Rotunda.x, Land.Rotunda.z, Land.Rotunda.r }, { Land.Workshop.x, Land.Workshop.z, 22 }, { Land.Glade.x, Land.Glade.z, 9 } }
-for _, n in Land.Nooks do
-	table.insert(BARE, { n.x, n.z, n.bare })
-end
-local function root(t: Tuft)
-	local x, z = (t.i + dice(t.i, t.k, 1)) * STEP, (t.k + dice(t.i, t.k, 2)) * STEP
-	local h = Land.height(x, z)
-	t.x, t.y, t.z = x, h - 0.12, z
-	t.lx, t.lz, t.vx, t.vz = 0, 0, 0, 0
-	t.fresh = true
-	t.there = math.abs(x) < 640 and h > 3 and Land.pathDistance(x, z) > 5.5 and dice(t.i, t.k, 3) < 0.9
-	if x < 20 and z < -30 and t.there then -- the hill and its water
-		local _, bank = Land.water(x, z)
-		t.there = bank > 1.2 and Land.trail(x, z) > 3.6 and Land.steep(x, z) < 1.2
-	end
-	if Land.play(x, z) < 1 or (x - Land.Spawn.x) ^ 2 + (z - Land.Spawn.z) ^ 2 < 12.5 ^ 2 then
-		t.there = false
-	end
-	-- The sleigh's lane is trodden flat.
-	if math.abs(z - Land.Station.z) < 13 and math.abs(x - Land.Station.x) < 78 then
-		t.there = false
-	end
-	-- Round the sleigh the grass is mown. It grows back in a soft edge under the ring of lights.
-	local far = math.sqrt((x - Land.Station.x) ^ 2 + (z - Land.Station.z) ^ 2)
-	if far < 78 and dice(t.i, t.k, 6) > (far - 64) / 14 then
-		t.there = false
-	end
-	for _, b in BARE do
-		if (x - b[1]) ^ 2 + (z - b[2]) ^ 2 < b[3] ^ 2 then
-			t.there = false
-		end
-	end
-	t.turn = CFrame.Angles(0, dice(t.i, t.k, 4) * 6.283, 0)
-	local shade = dice(t.i, t.k, 5)
-	t.part.Color = if t.oat then Color3.fromRGB(150, 126, 74):Lerp(Color3.fromRGB(204, 180, 112), shade) else Color3.fromRGB(64, 86, 42):Lerp(Color3.fromRGB(122, 122, 56), shade * shade)
-end
-
-local function sow()
-	SPAN = Ease.Now.tufts
-	table.clear(tufts)
-	local before = workspace:FindFirstChild("Grass")
-	if before then
-		before:Destroy()
-	end
-	local folder = Instance.new("Folder")
-	folder.Name = "Grass"
-	folder.Parent = workspace
-	local kinds = ReplicatedStorage:WaitForChild("Tufts"):GetChildren()
-	local oats = ReplicatedStorage:WaitForChild("Oats"):GetChildren()
-	for n = 0, SPAN * SPAN - 1 do
-		local oat = (n * 5 + n // SPAN * 3) % 11 == 0
-		local kind = (if oat then oats[n % #oats + 1] else kinds[n * 7 % #kinds + 1]) :: BasePart
-		local part = kind:Clone()
-		part.CFrame = CFrame.new(0, -400, 0)
-		part.Parent = folder
-		table.insert(tufts, {
-			part = part, middle = kind:GetAttribute("Middle") :: Vector3, i = math.huge, k = math.huge, x = 0, y = -400, z = 0,
-			turn = CFrame.identity, oat = oat, there = false, fresh = false, lx = 0, lz = 0, vx = 0, vz = 0,
-		})
-	end
-end
-
-local frame = 0
-local function grass(focus: Vector3, ahead: Vector3, dt: number, now: number)
-	frame = (frame + 1) % 4
-	local half = SPAN // 2
-	local edge = half * STEP
-	-- A small carpet lies where you look: grass behind your back is not worth its price.
-	local shift = if Ease.Level < 3 then edge * 0.55 else 0
-	local flat = math.max(0.2, math.sqrt(ahead.X * ahead.X + ahead.Z * ahead.Z))
-	local mx, mz = focus.X + ahead.X / flat * shift, focus.Z + ahead.Z / flat * shift
-	local ci, ck = mx // STEP, mz // STEP
-	local sown = 0 -- new ones in this frame, or a quick turn would hitch
-	local once = math.min(dt, 1 / 30)
-	for n, t in tufts do
-		-- Cells wrap round, so only the row that falls behind is planted again in front.
-		local a, b = (n - 1) % SPAN, (n - 1) // SPAN
-		local i = ci - half + (a - (ci - half)) % SPAN
-		local k = ck - half + (b - (ck - half)) % SPAN
-		if (i ~= t.i or k ~= t.k) and (sown < 90 or t.i == math.huge) then
-			sown += 1
-			t.i, t.k = i, k
-			root(t)
-			if not t.there then
-				table.insert(parts, t.part)
-				table.insert(frames, CFrame.new(0, -400, 0))
-			end
-		end
-		-- Tufts further off move every second frame, and those behind you not at all.
-		local ox, oz = t.x - focus.X, t.z - focus.Z
-		local d = ox * ox + oz * oz
-		if t.there and (t.fresh or d < 90 or (if d < 260 then n % 2 == frame % 2 else n % 4 == frame) and ox * ahead.X + oz * ahead.Z > -9) then
-			local lean = gust(t.x, t.z, now) * 0.42
-			local tx, tz = WIND.X * lean, WIND.Z * lean
-			local stiff = 46
-			t.fresh = false
-			local h = if d < 90 then once elseif d < 260 then math.min(once * 2, 1 / 30) else math.min(once * 4, 1 / 24)
-			for _, o in bodies do
-				local dx, dz = t.x - o.x, t.z - o.z
-				local d2 = dx * dx + dz * dz
-				if d2 < o.wide * o.wide and o.y - t.y < 2.2 then
-					local apart = math.sqrt(d2)
-					local push = (1 - apart / o.wide) * 2 + 0.25
-					-- Away from the feet, and along with the way they go.
-					tx += dx / math.max(apart, 0.2) * push + o.vx * 0.018
-					tz += dz / math.max(apart, 0.2) * push + o.vz * 0.018
-					stiff = 190
-				end
-			end
-			t.vx += ((tx - t.lx) * stiff - t.vx * 4.4) * h
-			t.vz += ((tz - t.lz) * stiff - t.vz * 4.4) * h
-			t.lx += t.vx * h
-			t.lz += t.vz * h
-			local size = math.sqrt(t.lx * t.lx + t.lz * t.lz)
-			if size > 1.25 then
-				t.lx, t.lz = t.lx / size * 1.25, t.lz / size * 1.25
-				size = 1.25
-			end
-			-- Toward the border the tufts sit deeper, so none of them pops up.
-			local far = math.max(math.abs(t.x - mx), math.abs(t.z - mz)) / edge
-			local sink = math.max(0, far - 0.62) / 0.38 * 3.2
-			local bent = if size > 1e-3 then CFrame.fromAxisAngle(Vector3.new(t.lz / size, 0, -t.lx / size), size) else CFrame.identity
-			table.insert(parts, t.part)
-			table.insert(frames, CFrame.new(t.x, t.y - sink, t.z) * bent * t.turn * CFrame.new(t.middle))
-		end
-	end
-end
-
 function Nature.run()
 	for _, item in CollectionService:GetTagged("Sway") do
 		add(item)
@@ -438,25 +291,18 @@ function Nature.run()
 		task.defer(add, item)
 	end)
 	CollectionService:GetInstanceRemovedSignal("Sway"):Connect(remove)
-	sow()
-	Ease.Changed.Event:Connect(function()
-		if SPAN ~= Ease.Now.tufts then
-			sow()
-		end
-	end)
 
 	local still = GuiService.ReducedMotionEnabled -- "Reduce motion" in the Roblox menu
 	GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(function()
 		still = GuiService.ReducedMotionEnabled
 	end)
 	local nextLeaf = 0
-	local lying = true -- whether the carpet of grass is out
 	local room = 1 -- share of the trees that may move in one frame; less of them when the device is late
 	RunService.PreRender:Connect(function(dt)
 		debug.profilebegin("Nature")
 		local begun = os.clock()
 		local camera = workspace.CurrentCamera.CFrame
-		-- The carpet lies round your own feet, or in front of the camera when that is somewhere else.
+		-- Who can push a tree is looked for round your own feet, or in front of the camera when that is somewhere else.
 		local me = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local focus = if me and (me.Position - camera.Position).Magnitude < 60 then me.Position else camera.Position + camera.LookVector * 12
 		local now = workspace:GetServerTimeNow() % 7200 -- the same gust reaches everybody
@@ -464,17 +310,6 @@ function Nature.run()
 		table.clear(frames)
 		gather(focus)
 		FAR = if Ease.Indoors then LIBRARY else OUTSIDE -- in there only the lanterns swing
-		if math.abs(focus.X) < 1800 and focus.Y - Land.height(focus.X, focus.Z) < 42 then
-			lying = true
-			grass(focus, camera.LookVector, dt, now)
-		elseif lying then -- up on the square nobody is near the grass
-			lying = false
-			for _, t in tufts do
-				t.i, t.k, t.there = math.huge, math.huge, false
-				table.insert(parts, t.part)
-				table.insert(frames, CFrame.new(0, -400, 0))
-			end
-		end
 		local count = #parts
 		room = if dt > 1 / 48 then math.max(0.3, room - 0.03) else math.min(1, room + 0.004)
 		MOST = (if still then 0 else Ease.Now.sway * room) + count
